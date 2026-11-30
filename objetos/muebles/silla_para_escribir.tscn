@@ -20,7 +20,7 @@ collision_mask = 8
 position = Vector3(-0.000000, 0.000000, -0.000000)
 shape = SubResource("Solido")
 
-[node name="ZonaInteraccion" type="Area3D" parent="." groups=["objetos_detectables"]]
+[node name="ZonaInteraccion" type="Area3D" parent="." groups=["objetos_detectables", "asientos"]]
 collision_layer = 4
 collision_mask = 0
 monitoring = false

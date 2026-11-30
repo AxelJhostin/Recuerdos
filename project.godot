@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="TrabajoClase"
-run/main_scene="res://node_3d.tscn"
+run/main_scene="res://escenas/seleccion_personaje.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://interfaz/icon.svg"
+
+[autoload]
+
+Partida="*res://scripts/partida.gd"
 
 [display]
 

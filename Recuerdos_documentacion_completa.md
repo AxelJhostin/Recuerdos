@@ -6,7 +6,7 @@
 
 - El proyecto de Godot está en esta carpeta. Se abre importando `project.godot` y su escena principal es `node_3d.tscn`.
 - Los editables de Blender y recursos de origen están en `/Users/hernandezaxel/Documents/Blender-Organizado/`. Los modelos de los personajes están en `Prueba-Tripo/` y los escenarios en `Recursos/DisenioCasa/`.
-- La demostración revisada controla a la Abuelita. El Abuelito y Estudiante PUCE cuentan con modelos y acciones; el cambio de personaje no está implementado en la escena revisada.
+- La pantalla inicial permite elegir a la Abuelita o al Abuelito. Ambos pueden explorar, transportar objetos seleccionados y sentarse. El papel de Estudiante PUCE sigue pendiente de definición.
 - Hay 72 escenas individuales en `objetos/`. Cada una incluye un área de detección y 29 incluyen además un cuerpo sólido. La casa y el oso se colocan por separado.
 - El proyecto permite caminar, mover la cámara, detectar objetos cercanos, transportar objetos seleccionados y cambiar las imágenes de ocho marcos desde el Inspector. Con **E** se recoge el objeto cercano y con **E** se coloca de nuevo sobre una superficie libre. Puede transportarse uno a la vez.
 - Hay 31 objetos transportables: el oso y 30 escenas marcadas con el grupo `objetos_transportables`. Incluyen juguetes, macetas, suculentas y objetos pequeños. El transporte mantiene el objeto delante del personaje; todavía no utiliza una animación de agarre.
@@ -201,7 +201,11 @@ Acciones originales:
 | `Armature\|sit.001` | sentarse | 7,17 | `Armature\|sit_001` | Disponible |
 | `Armature\|walk.001` | caminar | 2,33 | `Armature\|walk_001` | Al desplazarse |
 
-### Abuelito · 17 acciones
+### Abuelito · 21 acciones
+
+Además de las 17 acciones originales enumeradas abajo, el Abuelito dispone de `Armature|afraid_001`, `Armature|agree_001`, `Armature|greet_02_001` y `Armature|heart_pose_001`, adaptadas de la Abuelita. Se pueden seleccionar en su AnimationPlayer; no se han asignado nuevas acciones de juego a estas cuatro animaciones.
+
+Acciones originales:
 
 | Acción en Blender y GLB | Gesto según el nombre | Duración GLB (s) |
 | --- | --- | --- |

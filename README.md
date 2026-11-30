@@ -17,7 +17,7 @@ git lfs pull
 
 En el gestor de proyectos de Godot, selecciona **Importar**, elige `project.godot` y espera a que termine la importación. Pulsa **F5** para ejecutar la escena principal.
 
-Controles: flechas para caminar, mantener clic derecho y mover el ratón para girar la cámara, y **E** o clic sobre un objeto transportable cercano para recogerlo. Pulsa **E** otra vez para colocarlo delante de la Abuelita sobre una superficie libre. Puede llevar un objeto a la vez.
+El juego empieza con la selección de la Abuelita o el Abuelito (flechas o clic e Intro). Durante la partida usa las flechas para caminar, mantén clic derecho para girar la cámara, y pulsa **E** o haz clic sobre un objeto cercano para recogerlo. Usa **E** o **Q** para colocarlo sobre una superficie libre. **F** permite sentarse en un asiento cercano y **F** o las flechas sirven para levantarse. Se puede llevar un objeto a la vez.
 
 ## Organización
 
@@ -33,7 +33,7 @@ Controles: flechas para caminar, mantener clic derecho y mover el ratón para gi
 
 Los escenarios principales de Blender son `Fuentes_Blender/Recursos/DisenioCasa/Casa_y_patio_base.blend` y `sala_recuerdos_patio_ampliada_v2.blend`. La carpeta de fuentes de este repositorio contiene copias de los originales existentes en el equipo de Axel. Para compartir modificaciones, trabajar sobre estas copias versionadas o actualizar explícitamente la copia correspondiente antes del commit.
 
-La Abuelita dispone de 21 animaciones: sus ocho originales y 13 movimientos añadidos a partir del Abuelito. Están en su `AnimationPlayer` y en el editable de Blender; las nuevas aún no tienen controles asignados durante la partida.
+La Abuelita y el Abuelito disponen de 21 acciones cada uno: ambos tienen los mismos tipos de movimiento, conservando sus propias versiones de las acciones que ya compartían. Están en su `AnimationPlayer` y en el editable de Blender; las nuevas aún no tienen controles asignados durante la partida.
 
 Los objetos transportables incluyen el oso, la pelota, el triciclo, el carrito, macetas, suculentas y una selección de recuerdos pequeños. Se identifican por el grupo `objetos_transportables` en sus escenas; el oso se agrega desde el script. El transporte es una primera versión: el objeto se mantiene delante del personaje y aún no usa una animación específica para agarrarlo.
 

@@ -5,10 +5,9 @@ const GRUPO_TRANSPORTABLE := &"objetos_transportables"
 
 @onready var oso: Node3D = $Osito_Innerscene
 @onready var area_oso: Area3D = $Osito_Innerscene/AreaOso
-@onready var zona_interaccion: Area3D = $"Jugadora/Abuelitaclase/Zona cara"
-@onready var jugadora: CharacterBody3D = $Jugadora
-@onready var personaje: Node3D = $Jugadora/Abuelitaclase
-@onready var anim_personaje: AnimationPlayer = $Jugadora/Abuelitaclase/AnimationPlayer
+var zona_interaccion: Area3D
+@onready var jugadora: Jugadora = $Jugadora
+var personaje: Node3D
 @onready var indicacion: Label = $Interfaz/Indicacion
 
 var objeto_en_manos: Node3D
@@ -22,6 +21,8 @@ var mensaje_colocacion := ""
 var tiempo_indicacion := 0.0
 
 func _ready() -> void:
+	zona_interaccion = jugadora.zona_interaccion
+	personaje = jugadora.personaje
 	$Jugadora/SoporteCamara/Camera3D.make_current()
 	oso.add_to_group(GRUPO_TRANSPORTABLE)
 	zona_interaccion.area_entered.connect(_actualizar_indicacion, CONNECT_DEFERRED)
@@ -30,12 +31,16 @@ func _ready() -> void:
 		var area := _area_de(objeto)
 		if area:
 			area.input_event.connect(_al_pulsar_objeto.bind(area))
-	anim_personaje.play("Armature|greet_02_001")
+	jugadora.reproducir("saludo")
 	_actualizar_indicacion()
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
-		_interactuar.call_deferred()
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_E: _interactuar.call_deferred()
+			KEY_Q:
+				if is_instance_valid(objeto_en_manos): _colocar_objeto.call_deferred()
+			KEY_F: _alternar_asiento.call_deferred()
 
 func _process(delta: float) -> void:
 	if is_instance_valid(objeto_en_manos):
@@ -63,6 +68,8 @@ func _objeto_cercano() -> Area3D:
 	return cercano
 
 func _interactuar() -> void:
+	if jugadora.sentada:
+		return
 	if is_instance_valid(objeto_en_manos):
 		_colocar_objeto()
 	else:
@@ -78,7 +85,7 @@ func _al_pulsar_objeto(_camera: Node, event: InputEvent, _position: Vector3,
 			_recoger_objeto.call_deferred(area)
 
 func _recoger_objeto(area: Area3D) -> void:
-	if is_instance_valid(objeto_en_manos) or not is_instance_valid(area) or not zona_interaccion.overlaps_area(area):
+	if jugadora.sentada or is_instance_valid(objeto_en_manos) or not is_instance_valid(area) or not zona_interaccion.overlaps_area(area):
 		return
 	var objeto := area.get_parent() as Node3D
 	if not objeto or not objeto.is_in_group(GRUPO_TRANSPORTABLE):
@@ -160,6 +167,10 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 	if not is_inside_tree() or not zona_interaccion.is_inside_tree():
 		return
 	var detalles := PackedStringArray(["Flechas para caminar"])
+	if jugadora.sentada:
+		detalles.append("F o flechas para levantarse")
+	elif not is_instance_valid(objeto_en_manos) and _asiento_cercano():
+		detalles.append("F para sentarse en " + _asiento_cercano().name)
 	if is_instance_valid(objeto_en_manos):
 		detalles.append("Llevas: " + objeto_en_manos.name)
 		detalles.append("E para colocar")
@@ -182,3 +193,24 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 			if cercano:
 				detalles.append("Cerca de " + str(cercano.get_parent().name))
 	indicacion.text = "\n".join(detalles)
+
+func _asiento_cercano() -> Node3D:
+	var cercano: Area3D
+	var distancia_minima := INF
+	for area in zona_interaccion.get_overlapping_areas():
+		if not area.is_in_group("asientos"):
+			continue
+		var distancia := zona_interaccion.global_position.distance_squared_to(area.global_position)
+		if distancia < distancia_minima:
+			cercano = area
+			distancia_minima = distancia
+	return cercano.get_parent() as Node3D if cercano else null
+
+func _alternar_asiento() -> void:
+	if jugadora.sentada:
+		jugadora.levantarse()
+	elif not is_instance_valid(objeto_en_manos):
+		var asiento := _asiento_cercano()
+		if asiento:
+			jugadora.sentarse(asiento)
+	_actualizar_indicacion()

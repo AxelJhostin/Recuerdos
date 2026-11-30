@@ -1,13 +1,43 @@
+class_name Jugadora
 extends CharacterBody3D
+## Movimiento de la jugadora, cambio de personaje según la selección y
+## estado sentado sobre los muebles.
 
 @export_range(0.5, 4.0) var velocidad := 1.8
+## Cuánto se adelanta el punto de asiento desde el centro del mueble hacia
+## el lado por donde se acercó el personaje (para no sentarse sobre el respaldo).
+@export_range(0.0, 0.5) var adelanto_asiento := 0.15
+
 @onready var soporte_camara: SpringArm3D = $SoporteCamara
+@onready var colision: CollisionShape3D = $CollisionShape3D
 @onready var personaje: Node3D = $Abuelitaclase
 @onready var animaciones: AnimationPlayer = $Abuelitaclase/AnimationPlayer
-const CAMINAR := &"Armature|walk_001"
+@onready var zona_interaccion: Area3D = $"Abuelitaclase/Zona cara"
+@onready var agarre_mano: BoneAttachment3D = $Abuelitaclase/Abuelita/Skeleton3D/AgarreMano
+@onready var punto_agarre: Marker3D = $Abuelitaclase/Abuelita/Skeleton3D/AgarreMano/PuntoAgarre
+
+var anim_caminar: StringName
+var anim_reposo: StringName
+var anim_sentarse: StringName
+
+var sentada := false
+var asiento_actual: Node3D = null
+var _posicion_antes_de_sentarse := Vector3.ZERO
+
+func _ready() -> void:
+	if Partida.personaje != "Abuelita":
+		_cambiar_personaje(Partida.personaje)
+	anim_caminar = Partida.animacion(animaciones, "caminar")
+	anim_reposo = Partida.animacion(animaciones, "reposo")
+	anim_sentarse = Partida.animacion(animaciones, "sentarse")
 
 func _physics_process(delta: float) -> void:
 	var direccion := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if sentada:
+		# Cualquier flecha hace que el personaje se levante.
+		if direccion.length_squared() > 0.01:
+			levantarse()
+		return
 	var movimiento := soporte_camara.global_basis * Vector3(direccion.x, 0.0, direccion.y)
 	movimiento.y = 0.0
 	movimiento = movimiento.normalized() * direccion.length()
@@ -20,9 +50,104 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if direccion.length_squared() > 0.01:
 		personaje.rotation.y = lerp_angle(personaje.rotation.y, atan2(movimiento.x, movimiento.z), minf(delta * 12.0, 1.0))
-		if animaciones.current_animation != CAMINAR or not animaciones.is_playing():
-			animaciones.play(CAMINAR, 0.12)
-	elif animaciones.current_animation == CAMINAR:
-		animaciones.play(&"Armature|agree_001")
-		animaciones.seek(animaciones.current_animation_length, true)
-		animaciones.pause()
+		if animaciones.current_animation != anim_caminar or not animaciones.is_playing():
+			animaciones.play(anim_caminar, 0.12)
+	elif animaciones.current_animation == anim_caminar:
+		quedarse_quieta()
+
+func reproducir(clave: String, mezcla := -1.0) -> void:
+	var animacion := Partida.animacion(animaciones, clave)
+	if not animacion.is_empty():
+		animaciones.play(animacion, mezcla)
+
+## Sostiene el último fotograma de la animación de reposo como pose quieta.
+func quedarse_quieta() -> void:
+	if anim_reposo.is_empty():
+		animaciones.stop()
+		return
+	animaciones.play(anim_reposo)
+	animaciones.seek(animaciones.current_animation_length, true)
+	animaciones.pause()
+
+## Sienta al personaje en el mueble. «asiento» es la raíz de la escena del mueble.
+## Si el mueble tiene un hijo Marker3D llamado «PuntoAsiento», se usa su posición
+## y su eje +Z como dirección hacia donde mira el personaje sentado. Si no, se
+## calcula a partir de la caja de colisión del mueble y del lado por donde llega.
+func sentarse(asiento: Node3D) -> void:
+	if sentada or asiento == null:
+		return
+	var destino := _calcular_asiento(asiento)
+	_posicion_antes_de_sentarse = global_position
+	sentada = true
+	asiento_actual = asiento
+	velocity = Vector3.ZERO
+	colision.set_deferred("disabled", true)
+	global_position = Vector3(destino.origin.x, global_position.y, destino.origin.z)
+	var frente := destino.basis.z
+	personaje.rotation.y = atan2(frente.x, frente.z)
+	personaje.position.y = -float(Partida.datos()["descenso_sentado"])
+	if not anim_sentarse.is_empty():
+		animaciones.play(anim_sentarse, 0.25)
+
+func levantarse() -> void:
+	if not sentada:
+		return
+	sentada = false
+	asiento_actual = null
+	personaje.position.y = 0.0
+	global_position = _posicion_antes_de_sentarse
+	colision.set_deferred("disabled", false)
+	quedarse_quieta()
+
+func _calcular_asiento(asiento: Node3D) -> Transform3D:
+	var marcador := asiento.get_node_or_null("PuntoAsiento") as Node3D
+	if marcador:
+		return marcador.global_transform.orthonormalized()
+	# Caja sólida del mueble (Cuerpo/CollisionShape3D en las escenas de objetos/).
+	var forma_nodo := asiento.get_node_or_null("Cuerpo/CollisionShape3D") as CollisionShape3D
+	var mitad := Vector3(0.25, 0.5, 0.25)
+	var centro_local := Vector3.ZERO
+	if forma_nodo and forma_nodo.shape is BoxShape3D:
+		mitad = (forma_nodo.shape as BoxShape3D).size * 0.5
+		centro_local = forma_nodo.position
+	var local := asiento.global_transform.affine_inverse() * global_position - centro_local
+	# Se elige la cara de la caja más próxima al personaje.
+	var normal := Vector3(signf(local.x), 0.0, 0.0)
+	var mitad_eje := mitad.x
+	if absf(local.z) / maxf(mitad.z, 0.01) > absf(local.x) / maxf(mitad.x, 0.01):
+		normal = Vector3(0.0, 0.0, signf(local.z))
+		mitad_eje = mitad.z
+	if normal == Vector3.ZERO:
+		normal = Vector3.BACK
+	var punto_local := centro_local + normal * minf(mitad_eje * 0.5, adelanto_asiento)
+	# A lo largo del mueble (sofá, banco) el personaje se sienta frente a donde llegó.
+	var lateral := Vector3(normal.z, 0.0, normal.x).abs()
+	var limite := (mitad * lateral).length() - 0.3
+	punto_local += lateral * clampf(local.dot(lateral), -maxf(limite, 0.0), maxf(limite, 0.0))
+	var frente_global := (asiento.global_basis * normal).normalized()
+	frente_global.y = 0.0
+	return Transform3D(Basis.looking_at(-frente_global.normalized()), asiento.global_transform * punto_local)
+
+func _cambiar_personaje(nombre: String) -> void:
+	var escena := load(Partida.datos(nombre)["modelo"]) as PackedScene
+	if escena == null:
+		push_warning("No se pudo cargar el modelo de " + nombre)
+		return
+	var nuevo := escena.instantiate() as Node3D
+	nuevo.name = nombre
+	nuevo.transform = personaje.transform
+	add_child(nuevo)
+	var esqueletos := nuevo.find_children("*", "Skeleton3D", true, false)
+	var reproductores := nuevo.find_children("*", "AnimationPlayer", true, false)
+	if esqueletos.is_empty() or reproductores.is_empty():
+		push_warning("El modelo de " + nombre + " no tiene esqueleto o animaciones")
+		nuevo.queue_free()
+		return
+	# Se trasladan la zona de interacción y el punto de agarre de la mano.
+	zona_interaccion.reparent(nuevo, false)
+	var esqueleto := esqueletos[0] as Skeleton3D
+	agarre_mano.reparent(esqueleto, false)
+	agarre_mano.bone_idx = esqueleto.find_bone(agarre_mano.bone_name)
+	personaje.queue_free()
+	personaje = nuevo
+	animaciones = reproductores[0] as AnimationPlayer
