@@ -11,6 +11,8 @@ var personaje: Node3D
 @onready var indicacion: Label = $Interfaz/Indicacion
 
 var objeto_en_manos: Node3D
+var padre_original: Node3D
+var base_original: Basis
 var area_en_manos: Area3D
 var cuerpo_en_manos: StaticBody3D
 var capa_original := 0
@@ -43,8 +45,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			KEY_F: _alternar_asiento.call_deferred()
 
 func _process(delta: float) -> void:
-	if is_instance_valid(objeto_en_manos):
-		_actualizar_posicion_en_manos()
 	tiempo_indicacion += delta
 	if tiempo_indicacion >= 0.2:
 		tiempo_indicacion = 0.0
@@ -93,8 +93,18 @@ func _recoger_objeto(area: Area3D) -> void:
 	var forma := area.get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if not forma or not forma.shape:
 		return
-	# La zona de detección describe el tamaño y el centro de cada pieza.
-	limites_objeto = forma.global_transform * forma.shape.get_debug_mesh().get_aabb()
+	# La zona de detección puede ser más grande que la pieza visible.
+	var mallas := objeto.find_children("*", "MeshInstance3D", true, false)
+	var tiene_malla := false
+	for nodo in mallas:
+		var malla := nodo as MeshInstance3D
+		if not malla.mesh or not malla.is_visible_in_tree():
+			continue
+		var caja := malla.global_transform * malla.get_aabb()
+		limites_objeto = limites_objeto.merge(caja) if tiene_malla else caja
+		tiene_malla = true
+	if not tiene_malla:
+		limites_objeto = forma.global_transform * forma.shape.get_debug_mesh().get_aabb()
 	centro_relativo = limites_objeto.get_center() - objeto.global_position
 	objeto_en_manos = objeto
 	area_en_manos = area
@@ -107,7 +117,13 @@ func _recoger_objeto(area: Area3D) -> void:
 	area_en_manos.monitorable = false
 	area_en_manos.input_ray_pickable = false
 	mensaje_colocacion = ""
-	_actualizar_posicion_en_manos()
+	# Ancla la parte superior de la pieza a la palma y conserva su tamaño.
+	padre_original = objeto.get_parent_node_3d()
+	base_original = objeto.global_basis
+	var palma := jugadora.punto_agarre
+	var contacto := centro_relativo + Vector3.UP * limites_objeto.size.y * 0.35
+	objeto.reparent(palma, true)
+	objeto.global_position = palma.global_position - contacto
 	_actualizar_indicacion()
 
 func _direccion_frente() -> Vector3:
@@ -115,16 +131,10 @@ func _direccion_frente() -> Vector3:
 	frente.y = 0.0
 	return frente.normalized() if frente.length_squared() > 0.001 else Vector3.FORWARD
 
-func _actualizar_posicion_en_manos() -> void:
-	# Se mantiene la orientación del objeto y se sostiene delante del personaje.
-	var distancia := 0.55 + maxf(limites_objeto.size.x, limites_objeto.size.z) * 0.5
-	var centro := jugadora.global_position + _direccion_frente() * distancia
-	centro.y += 0.85 + limites_objeto.size.y * 0.5
-	objeto_en_manos.global_position = centro - centro_relativo
-
 func _colocar_objeto() -> void:
 	var espacio := get_world_3d().direct_space_state
-	var centro := objeto_en_manos.global_position + centro_relativo
+	var distancia := 0.55 + maxf(limites_objeto.size.x, limites_objeto.size.z) * 0.5
+	var centro := jugadora.global_position + _direccion_frente() * distancia
 	var excluir: Array[RID] = [jugadora.get_rid()]
 	if cuerpo_en_manos:
 		excluir.append(cuerpo_en_manos.get_rid())
@@ -152,7 +162,9 @@ func _colocar_objeto() -> void:
 	if not espacio.intersect_shape(consulta, 1).is_empty():
 		mensaje_colocacion = "Busca un lugar libre para colocarlo"
 		return
-	objeto_en_manos.global_position = centro_destino - centro_relativo
+	objeto_en_manos.reparent(padre_original, true)
+	objeto_en_manos.global_transform = Transform3D(base_original, centro_destino - centro_relativo)
+	padre_original = null
 	if cuerpo_en_manos:
 		cuerpo_en_manos.collision_layer = capa_original
 		cuerpo_en_manos.collision_mask = mascara_original

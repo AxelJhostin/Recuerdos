@@ -9,7 +9,7 @@
 - La pantalla inicial permite elegir a la Abuelita o al Abuelito. Ambos pueden explorar, transportar objetos seleccionados y sentarse. El papel de Estudiante PUCE sigue pendiente de definición.
 - Hay 72 escenas individuales en `objetos/`. Cada una incluye un área de detección y 29 incluyen además un cuerpo sólido. La casa y el oso se colocan por separado.
 - El proyecto permite caminar, mover la cámara, detectar objetos cercanos, transportar objetos seleccionados y cambiar las imágenes de ocho marcos desde el Inspector. Con **E** se recoge el objeto cercano y con **E** se coloca de nuevo sobre una superficie libre. Puede transportarse uno a la vez.
-- Hay 31 objetos transportables: el oso y 30 escenas marcadas con el grupo `objetos_transportables`. Incluyen juguetes, macetas, suculentas y objetos pequeños. El transporte mantiene el objeto delante del personaje; todavía no utiliza una animación de agarre.
+- Hay 31 objetos transportables: el oso y 30 escenas marcadas con el grupo `objetos_transportables`. Incluyen juguetes, macetas, suculentas y objetos pequeños. El objeto transportado sigue la mano derecha; todavía no utiliza una animación de agarre.
 - El usuario indicó posteriormente que preparó una animación por etapas para recoger el oso. No se ha localizado ni integrado en los archivos de Godot revisados el 30 de noviembre, por lo que su formato, ubicación y estado de integración quedan por confirmar.
 - La historia completa, los objetivos, los diálogos, los recuerdos activados y la integración de la temática del Alzheimer siguen pendientes de definición y evaluación.
 
