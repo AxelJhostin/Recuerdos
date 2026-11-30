@@ -32,6 +32,7 @@ scene={
 3d_physics/layer_2="Oso"
 3d_physics/layer_3="Objetos detectables"
 3d_physics/layer_4="Personaje"
+3d_physics/layer_5="Limites invisibles"
 
 [physics]
 
