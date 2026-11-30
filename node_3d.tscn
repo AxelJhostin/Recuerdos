@@ -106,7 +106,7 @@ shape = SubResource("CapsulaJugadora")
 [node name="Abuelitaclase" parent="Jugadora" unique_id=1348036735 instance=ExtResource("2_jka67")]
 transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 0, 0, 0)
 
-[node name="Skeleton3D" parent="Jugadora/Abuelitaclase/Abuelita" parent_id_path=PackedInt32Array(1348036735, 403660017) index="0" unique_id=1982129169]
+[node name="Skeleton3D" parent="Jugadora/Abuelitaclase/Abuelita" parent_id_path=PackedInt32Array(1348036735, 740878038) index="0" unique_id=1157902544]
 bones/0/position = Vector3(0.0019089906, 0.51705843, -0.04008853)
 bones/0/rotation = Quaternion(0.001716398, -0.7071153, -0.00081481494, 0.70709574)
 bones/1/rotation = Quaternion(0.9858335, -0.039697334, -0.15400209, 0.053289447)
@@ -284,10 +284,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.240599, 0.0421227, -0.9118
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 0.4128, 0.7)
 
 [node name="Cojin familiar 0" parent="Objetos/Muebles" unique_id=1551601997 instance=ExtResource("obj_14")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.92, 0.78, -1.84)
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -2.786000, 0.624000, -1.855963)
 
 [node name="Cojin familiar 1" parent="Objetos/Muebles" unique_id=101060408 instance=ExtResource("obj_15")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0.78, -1.84)
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -1.690000, 0.624000, -1.855963)
 
 [node name="Consola de recuerdos" parent="Objetos/Muebles" unique_id=226263496 instance=ExtResource("obj_16")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5503979, 0.3700401, 0.5000004)
@@ -305,7 +305,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 0.7834299, -0.35)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.05, 0.8782093, -1.7000002)
 
 [node name="Manta del sofa" parent="Objetos/Muebles" unique_id=1027782216 instance=ExtResource("obj_21")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0697126, 0.5864997, -1.8297775)
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -2.905770, 0.469200, -1.847785)
 
 [node name="CollisionShape3D" parent="Objetos/Muebles/Manta del sofa/ZonaInteraccion" index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.000287, -0.013536, 0.003662)
@@ -323,12 +323,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 0.26, -0.35)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6500001, 0.46, 2.6)
 
 [node name="Sofa mostaza" parent="Objetos/Muebles" unique_id=763157990 instance=ExtResource("obj_26")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.5463501, -1.9198159)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.437080, -1.9198159)
 
 [node name="Patio" type="Node3D" parent="Objetos" unique_id=472814241]
 
 [node name="Banco del jardin" parent="Objetos/Patio" unique_id=891800031 instance=ExtResource("obj_27")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.595, -15.153749)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.483000, -15.153749)
 
 [node name="Bandeja de sobremesa" parent="Objetos/Patio" unique_id=1337230305 instance=ExtResource("obj_28")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.22, 0.71, -6.5)

@@ -416,25 +416,25 @@ Cada nombre de nodo se transcribe tal como aparece en la escena, incluidos los n
 | --- | --- | --- | --- | --- |
 | Alfombra de sala | [alfombra_de_sala.tscn](Godot/objetos/muebles/alfombra_de_sala.tscn) · [GLB](Godot/modelos/muebles/alfombra_de_sala.glb) | Caja | — | -2.24, 0.04, -0.91 |
 | Butaca de lectura | [butaca_de_lectura.tscn](Godot/objetos/muebles/butaca_de_lectura.tscn) · [GLB](Godot/modelos/muebles/butaca_de_lectura.glb) | Caja | Caja | -3.1, 0.41, 0.7 |
-| Cojin familiar 0 | [cojin_familiar_0.tscn](Godot/objetos/muebles/cojin_familiar_0.tscn) · [GLB](Godot/modelos/muebles/cojin_familiar_0.glb) | Caja | — | -2.92, 0.78, -1.84 |
-| Cojin familiar 1 | [cojin_familiar_1.tscn](Godot/objetos/muebles/cojin_familiar_1.tscn) · [GLB](Godot/modelos/muebles/cojin_familiar_1.glb) | Caja | — | -1.55, 0.78, -1.84 |
+| Cojin familiar 0 | [cojin_familiar_0.tscn](Godot/objetos/muebles/cojin_familiar_0.tscn) · [GLB](Godot/modelos/muebles/cojin_familiar_0.glb) | Caja | — | -2.79, 0.62, -1.86 |
+| Cojin familiar 1 | [cojin_familiar_1.tscn](Godot/objetos/muebles/cojin_familiar_1.tscn) · [GLB](Godot/modelos/muebles/cojin_familiar_1.glb) | Caja | — | -1.69, 0.62, -1.86 |
 | Consola de recuerdos | [consola_de_recuerdos.tscn](Godot/objetos/muebles/consola_de_recuerdos.tscn) · [GLB](Godot/modelos/muebles/consola_de_recuerdos.glb) | Caja | Caja | 3.55, 0.37, 0.5 |
 | Cortinas derecha | [cortinas_derecha.tscn](Godot/objetos/muebles/cortinas_derecha.tscn) · [GLB](Godot/modelos/muebles/cortinas_derecha.glb) | Caja | — | 4.07, 1.75, -4.1 |
 | Cortinas izquierda | [cortinas_izquierda.tscn](Godot/objetos/muebles/cortinas_izquierda.tscn) · [GLB](Godot/modelos/muebles/cortinas_izquierda.glb) | Caja | — | -4.03, 1.75, -4.1 |
 | Lampara de pie | [lampara_de_pie.tscn](Godot/objetos/muebles/lampara_de_pie.tscn) · [GLB](Godot/modelos/muebles/lampara_de_pie.glb) | Caja | Caja | -3.75, 0.78, -0.35 |
 | Librero | [librero.tscn](Godot/objetos/muebles/librero.tscn) · [GLB](Godot/modelos/muebles/librero.glb) | Caja | Caja | 4.05, 0.88, -1.7 |
-| Manta del sofa | [manta_del_sofa.tscn](Godot/objetos/muebles/manta_del_sofa.tscn) · [GLB](Godot/modelos/muebles/manta_del_sofa.glb) | Caja | — | -3.07, 0.59, -1.83 |
+| Manta del sofa | [manta_del_sofa.tscn](Godot/objetos/muebles/manta_del_sofa.tscn) · [GLB](Godot/modelos/muebles/manta_del_sofa.glb) | Caja | — | -2.91, 0.47, -1.85 |
 | Mesa de centro | [mesa_de_centro.tscn](Godot/objetos/muebles/mesa_de_centro.tscn) · [GLB](Godot/modelos/muebles/mesa_de_centro.glb) | Caja | Caja | -2.25, 0.2, -0.55 |
 | Mesa de las cartas | [mesa_de_las_cartas.tscn](Godot/objetos/muebles/mesa_de_las_cartas.tscn) · [GLB](Godot/modelos/muebles/mesa_de_las_cartas.glb) | Caja | Caja | 2.55, 0.37, 2.6 |
 | Mesita para lectura | [mesita_para_lectura.tscn](Godot/objetos/muebles/mesita_para_lectura.tscn) · [GLB](Godot/modelos/muebles/mesita_para_lectura.glb) | Caja | Caja | -3.65, 0.26, -0.35 |
 | Silla para escribir | [silla_para_escribir.tscn](Godot/objetos/muebles/silla_para_escribir.tscn) · [GLB](Godot/modelos/muebles/silla_para_escribir.glb) | Caja | Caja | 1.65, 0.46, 2.6 |
-| Sofa mostaza | [sofa_mostaza.tscn](Godot/objetos/muebles/sofa_mostaza.tscn) · [GLB](Godot/modelos/muebles/sofa_mostaza.glb) | Caja | Caja | -2.25, 0.55, -1.92 |
+| Sofa mostaza | [sofa_mostaza.tscn](Godot/objetos/muebles/sofa_mostaza.tscn) · [GLB](Godot/modelos/muebles/sofa_mostaza.glb) | Caja | Caja | -2.25, 0.44, -1.92 |
 
 ### Patio
 
 | Nombre en el árbol | Escena y modelo | Zona | Sólido | X, Y, Z |
 | --- | --- | --- | --- | --- |
-| Banco del jardin | [banco_del_jardin.tscn](Godot/objetos/patio/banco_del_jardin.tscn) · [GLB](Godot/modelos/patio/banco_del_jardin.glb) | Caja | Caja | 0, 0.59, -15.15 |
+| Banco del jardin | [banco_del_jardin.tscn](Godot/objetos/patio/banco_del_jardin.tscn) · [GLB](Godot/modelos/patio/banco_del_jardin.glb) | Caja | Caja | 0, 0.48, -15.15 |
 | Bandeja de sobremesa | [bandeja_de_sobremesa.tscn](Godot/objetos/patio/bandeja_de_sobremesa.tscn) · [GLB](Godot/modelos/patio/bandeja_de_sobremesa.glb) | Caja | — | 4.22, 0.71, -6.5 |
 | Guirnalda | [guirnalda.tscn](Godot/objetos/patio/guirnalda.tscn) · [GLB](Godot/modelos/patio/guirnalda.glb) | Caja | — | 0, 2.62, -13.1 |
 | Mesa de jardineria | [mesa_de_jardineria.tscn](Godot/objetos/patio/mesa_de_jardineria.tscn) · [GLB](Godot/modelos/patio/mesa_de_jardineria.glb) | Caja | Caja | -4.55, 0.43, -5.65 |

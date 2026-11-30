@@ -3,14 +3,15 @@
 [ext_resource type="PackedScene" path="res://modelos/muebles/butaca_de_lectura.glb" id="modelo"]
 
 [sub_resource type="BoxShape3D" id="Deteccion"]
-size = Vector3(1.793905, 0.825600, 1.755718)
+size = Vector3(0.896953, 0.825600, 0.877859)
 
 [sub_resource type="BoxShape3D" id="Solido"]
-size = Vector3(1.793905, 0.825600, 1.755718)
+size = Vector3(0.896953, 0.825600, 0.877859)
 
 [node name="Butaca de lectura" type="Node3D"]
 
 [node name="Modelo" parent="." instance=ExtResource("modelo")]
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 0.5, 0, 0, 0)
 
 [node name="Cuerpo" type="StaticBody3D" parent="."]
 collision_layer = 1
