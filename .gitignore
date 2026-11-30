@@ -1,0 +1,11 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Archivos locales y cachés generadas
+.DS_Store
+**/.DS_Store
+*.blend1
+*.blend2
+graphify-out/
+.codex/

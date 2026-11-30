@@ -1,0 +1,101 @@
+RECUERDOS — FUENTES Y LICENCIAS DE LOS RECURSOS INCORPORADOS
+Fecha de incorporación: 14 de noviembre de 2026
+
+1. Tricycle — Poly by Google, vía Poly Pizza
+https://poly.pizza/m/fj-aQ4hAbNr
+Autor: https://poly.pizza/u/Poly%20by%20Google
+Licencia: Creative Commons Attribution 3.0 (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+Archivo: Bicicletas_y_juguetes/Triciclo_PolyByGoogle.glb
+Cambios: escala, orientación y ubicación para el patio.
+
+2. Bicycle — Poly by Google, vía Poly Pizza
+https://poly.pizza/m/0Lk0xuhWE3b
+Autor: https://poly.pizza/u/Poly%20by%20Google
+Licencia: Creative Commons Attribution 3.0 (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+Archivo: Bicicletas_y_juguetes/Bicicleta_PolyByGoogle.glb
+Cambios: escala, orientación y ubicación para el patio.
+
+Para estos dos modelos, conservar autor, fuente, licencia y aviso de cambios
+en los créditos del juego y al compartir el proyecto. No se presentan como
+modelos originales del estudiante ni como modelos generados con Hunyuan.
+
+3. Tree Small 02 — Rico Cilliers, Poly Haven
+https://polyhaven.com/a/tree_small_02
+Licencia CC0: https://polyhaven.com/license
+Archivo: Arboles/tree_small_02/tree_small_02_1k.blend
+Se incorporó la malla LOD1 y texturas 1K. Altura adaptada: 3,5 m.
+Es un árbol ornamental; no se identifica como naranjo.
+
+4. Potted Plant 02 — Rico Cilliers, Poly Haven
+https://polyhaven.com/a/potted_plant_02
+Licencia CC0: https://polyhaven.com/license
+Archivo: Plantas_y_macetas/potted_plant_02/potted_plant_02_1k.blend
+Cambios: instancias a diferentes tamaños y orientaciones; simplificación de
+la tierra mediante modificador. Una hoja se reutilizó para la enredadera.
+
+5. Potted Plant 04 — James Ray Cock, Poly Haven
+https://polyhaven.com/a/potted_plant_04
+Licencia CC0: https://polyhaven.com/license
+Archivo: Plantas_y_macetas/potted_plant_04/potted_plant_04_1k.blend
+Cambios: tres instancias ajustadas a la mesa de cultivo.
+
+Los modelos y texturas originales están organizados dentro de:
+/Users/hernandezaxel/Documents/Blender-Organizado/Recursos/Modelos_3D_Ambientacion
+Las texturas empleadas también están empaquetadas dentro del escenario.
+
+Este listado complementa los créditos preexistentes del mobiliario y las
+imágenes familiares; no los sustituye.
+
+
+ACTUALIZACION — OBJETOS DEL INTERIOR
+
+Standing Picture Frame 02
+https://polyhaven.com/a/standing_picture_frame_02
+Autores: James Ray Cock
+Licencia CC0 — https://polyhaven.com/license
+
+Hanging Picture Frame 02
+https://polyhaven.com/a/hanging_picture_frame_02
+Autores: James Ray Cock
+Licencia CC0 — https://polyhaven.com/license
+
+Cassette Player
+https://polyhaven.com/a/cassette_player
+Autores: Oday Abuzaeed
+Licencia CC0 — https://polyhaven.com/license
+
+Wicker Basket 01
+https://polyhaven.com/a/wicker_basket_01
+Autores: Kuutti Siitonen
+Licencia CC0 — https://polyhaven.com/license
+
+Ceramic Vase 01
+https://polyhaven.com/a/ceramic_vase_01
+Autores: James Ray Cock
+Licencia CC0 — https://polyhaven.com/license
+
+Teddy bear — Innerscene, modelo original CC0
+https://www.innerscene.com/tools/library/3d-parts/teddy-bear-8cc03913
+Archivo: Bicicletas_y_juguetes/Osito_Innerscene.glb
+Cambios: tamaño y orientación para colocarlo en el baúl.
+
+Toy Car — Guido Odendahl (modelo inicial) y Eric Chadwick (materiales y escena)
+Khronos glTF Sample Assets, CC0
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar
+Archivo: Bicicletas_y_juguetes/Carrito_Khronos.glb
+Cambios: se retiraron de la vista la base de presentación y las cámaras del
+recurso; se ajustaron orientación y tamaño para usarlo como juguete.
+
+Marcos: se conservó la geometría descargada y se reemplazó la ilustración
+original por las cinco fotografías familiares existentes y los dos dibujos.
+Se modificaron escala, orientación, UV y material de cristal para EEVEE.
+El portarretrato de consola utiliza la fotografía familiar 03, ya derecha.
+
+Dibujos infantiles: dos imágenes nuevas generadas con image_gen integrada.
+Ver Prompts_dibujos_infantiles.txt. No son dibujos reales del usuario.
+
+Baúl: geometría existente refinada con vetas procedurales, juntas y remaches.
+Radio original sustituida por un reproductor de casetes. Cesta y florero
+sustituidos por modelos de Poly Haven.

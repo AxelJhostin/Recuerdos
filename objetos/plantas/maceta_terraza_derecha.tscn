@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modelos/plantas/maceta_terraza_derecha.glb" id="modelo"]
+
+[sub_resource type="BoxShape3D" id="Deteccion"]
+size = Vector3(0.993782, 0.900000, 0.971094)
+
+[sub_resource type="CylinderShape3D" id="Solido"]
+height = 0.359647
+radius = 0.346495
+
+[node name="Maceta terraza derecha" type="Node3D"]
+
+[node name="Modelo" parent="." instance=ExtResource("modelo")]
+
+[node name="Cuerpo" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 8
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cuerpo"]
+position = Vector3(0.010103, -0.270176, -0.116107)
+shape = SubResource("Solido")
+
+[node name="ZonaInteraccion" type="Area3D" parent="." groups=["objetos_detectables"]]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ZonaInteraccion"]
+position = Vector3(0.000000, -0.000000, 0.000000)
+shape = SubResource("Deteccion")

@@ -1,0 +1,15 @@
+DIBUJOS INFANTILES — GENERACION E INTEGRACION
+
+Herramienta: image_gen integrada (no CLI).
+Uso: texturas de dibujos ficticios conservados como recuerdos en la casa.
+No son dibujos reales aportados por el usuario.
+
+Archivos del proyecto: Recursos/Modelos_3D_Ambientacion/Dibujos_infantiles/
+Dibujo_familia.png y Dibujo_casa.png
+
+PROMPT FAMILIA
+Use case: illustration-story. Asset type: flat image texture for a framed childhood drawing in a 3D family home. Create one landscape 4:3 sheet of warm ivory paper, seen perfectly front-on, filling the entire image, without frame, border, table, hands, perspective or shadows. Authentic simple wax crayon drawing by a young child: smiling mother, father and one small child holding hands, imperfect round heads, stick arms, simple colored clothing, yellow sun in one corner, green grass. Cheerful and naive, visibly irregular crayon marks and paper grain, restrained faded red, blue, green and yellow. The kind of treasured old drawing parents keep after children have grown up. No lettering, no names, no watermark. Keep all people comfortably inside the central 80 percent.
+
+PROMPT CASA
+Use case: illustration-story. Asset type: flat image texture for a framed childhood drawing in a 3D family home. Create one landscape 4:3 sheet of warm ivory paper seen perfectly front-on, filling the entire image, without frame, border, table, hands, perspective or shadows. Authentic simple wax crayon drawing by a young child of their family house: red triangular tiled roof, pale cream walls outlined in red, green front door, two blue windows, a garden with three colorful flowers, grass and a yellow sun. Cheerful naive uneven geometry and visibly irregular scribbly crayon marks, soft paper grain, a little faded with age but cared for. No lettering, no names, no watermark. Keep the house inside the central 80 percent.
+

@@ -1,0 +1,37 @@
+ESTADO PARA CONTINUAR — RECUERDOS
+
+Proyecto principal:
+/Users/hernandezaxel/Documents/Blender-Organizado/Recursos/DisenioCasa/sala_recuerdos_patio_ampliada_v2.blend
+
+Copia actualizada:
+Sala_y_patio_Recuerdos.blend
+
+Hecho en esta sesión:
+- Sustituidos bicicleta y triciclo por modelos gratuitos reconocibles.
+- Sustituido árbol de esferas por Tree Small 02 LOD1.
+- Sustituidas siete plantas por macetas con hojas y materiales texturizados.
+- Sustituidas tres plantas pequeñas por suculentas en la mesa de cultivo.
+- Sustituidas las esferas de la enredadera por hojas texturizadas.
+- Recursos originales conservados en Modelos_3D_Ambientacion, con licencias.
+- Los modelos anteriores se conservan ocultos en la colección 99 Archivo.
+- Los modelos nuevos están agrupados por objeto en la colección 12 Recursos externos.
+- Texturas empaquetadas; no se modificaron personajes ni animaciones.
+
+Posibles siguientes pasos:
+- Revisar con Axel si el árbol y las plantas cumplen el estilo que busca.
+- Mejorar flores y pequeños objetos domésticos si lo solicita.
+- Tomar capturas del escenario con el Outliner para su informe.
+- Evaluar geometría y materiales al integrar en el motor; aún no se ha probado
+  rendimiento en el motor de juego. El árbol usa LOD1, no LOD0.
+
+Conservar las atribuciones de Poly Pizza al compartir o entregar el proyecto.
+El informe lo redacta el usuario; estos son recursos externos integrados en
+Blender y deben describirse como tales.
+
+ULTIMA ACTUALIZACION: INTERIOR
+Se añadieron oso y carrito externos, marcos de pared y portarretrato, florero,
+cesta tejida y reproductor de casetes. Se corrigió la foto invertida y se
+crearon dos dibujos de crayones mediante image_gen. Baúl con vetas y remaches.
+Objetos nuevos en colección 13 Recuerdos | detalles del interior.
+Se mantienen los objetos sustituidos en la colección oculta 99 Archivo.
+Capturas actualizadas: Recuerdos_infancia.png y Recuerdos_cartas.png.

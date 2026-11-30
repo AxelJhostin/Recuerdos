@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modelos/cuadros/recuerdo_familiar_cuadro_04.glb" id="modelo"]
+[ext_resource type="Script" path="res://scripts/cuadro.gd" id="personalizar"]
+
+[sub_resource type="BoxShape3D" id="Deteccion"]
+size = Vector3(0.033075, 0.960000, 0.780000)
+
+[node name="Recuerdo familiar cuadro 04" type="Node3D"]
+script = ExtResource("personalizar")
+
+[node name="Modelo" parent="." instance=ExtResource("modelo")]
+
+[node name="ZonaInteraccion" type="Area3D" parent="." groups=["objetos_detectables"]]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ZonaInteraccion"]
+position = Vector3(-0.000000, -0.000000, 0.000000)
+shape = SubResource("Deteccion")

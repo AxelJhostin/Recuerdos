@@ -1,0 +1,46 @@
+# Recuerdos
+
+Prototipo de videojuego 3D que representa la sala y el patio de una pareja de adultos mayores. El escenario contiene fotografías, dibujos y objetos que evocan la vida familiar. La demostración actual permite controlar a la Abuelita, explorar el entorno y recoger un oso.
+
+El concepto se relaciona con una persona que vive con Alzheimer de grado intermedio. La historia, los objetivos, los diálogos, la integración de esta temática en la mecánica y la evaluación con usuarios siguen en desarrollo.
+
+## Abrir el proyecto
+
+Se trabajó con **Godot 4.7.2** y **Blender 5.2.3 LTS**. Para obtener los modelos y las texturas es necesario tener Git LFS instalado antes de clonar.
+
+```bash
+git lfs install
+git clone https://github.com/AxelJhostin/Recuerdos.git
+cd Recuerdos
+git lfs pull
+```
+
+En el gestor de proyectos de Godot, selecciona **Importar**, elige `project.godot` y espera a que termine la importación. Pulsa **F5** para ejecutar la escena principal.
+
+Controles de la versión revisada: flechas para caminar, mantener clic derecho y mover el ratón para girar la cámara, y **E** o clic sobre el oso cuando esté al alcance para recogerlo.
+
+## Organización
+
+- `project.godot` y `node_3d.tscn` contienen la configuración y la escena principal.
+- `modelos/` guarda los modelos y texturas utilizados por Godot.
+- `objetos/` reúne escenas de muebles, cuadros, plantas, juguetes y recuerdos con sus zonas y colisiones.
+- `escenas/` contiene la escena de la arquitectura y el entorno.
+- `scripts/` contiene el movimiento, la cámara, la interacción del oso y la personalización de cuadros.
+- `creditos/` documenta fuentes y licencias de los recursos externos.
+- `Fuentes_Blender/Personajes/` incluye los personajes editables, exportaciones y fuentes de conversión.
+- `Fuentes_Blender/Recursos/` incluye los escenarios editables, fotos, modelos descargados y sus licencias. El archivo `.gdignore` evita que Godot importe esta carpeta como parte del juego.
+- `Recuerdos_documentacion_completa.md` contiene el inventario y detalles técnicos. Algunas rutas de su inventario histórico corresponden a una copia anterior distribuida por ZIP.
+
+Los escenarios principales de Blender son `Fuentes_Blender/Recursos/DisenioCasa/Casa_y_patio_base.blend` y `sala_recuerdos_patio_ampliada_v2.blend`. La carpeta de fuentes de este repositorio contiene copias de los originales existentes en el equipo de Axel. Para compartir modificaciones, trabajar sobre estas copias versionadas o actualizar explícitamente la copia correspondiente antes del commit.
+
+## Trabajar en equipo
+
+Antes de comenzar, actualiza tu rama con `git pull`. Coordina con el equipo qué escena o archivo de Blender va a editar cada persona. Los archivos binarios como `.blend` y `.glb` no se pueden fusionar automáticamente como texto, y las escenas compartidas de Godot también pueden necesitar resolución manual si dos personas editan las mismas partes.
+
+Trabaja en una rama, realiza commits con mensajes descriptivos, súbela a GitHub y abre una solicitud de cambios para que el equipo revise la integración. Antes de subir, abre el proyecto en Godot y comprueba la escena modificada. Conserva los archivos `.import`, `.uid` y `.gitattributes`, que ayudan a mantener las referencias y la configuración de importación.
+
+Git LFS guarda los archivos grandes. Cada versión nueva de un binario ocupa almacenamiento adicional y las descargas consumen ancho de banda de la cuenta propietaria. Las personas que clonen el proyecto necesitan Git LFS para recibir el contenido real de esos archivos.
+
+## Créditos
+
+Los recursos de terceros y sus condiciones están documentados en `creditos/Fuentes_y_licencias.txt` y en las licencias incluidas con las fuentes. La bicicleta y el triciclo de Poly by Google se distribuyen bajo CC BY 3.0 y requieren conservar la atribución y el aviso de cambios.
