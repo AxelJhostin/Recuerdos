@@ -181,7 +181,13 @@ Los tres personajes de `Prueba-Tripo` tienen un objeto de armadura con 65 huesos
 
 Las duraciones se calcularon a partir de las claves del GLB indicado para cada personaje y se redondearon a centésimas.
 
-### Abuelita · 8 acciones
+### Abuelita · 21 acciones
+
+La Abuelita conserva sus ocho acciones originales y dispone además de las 13 acciones del Abuelito que le faltaban. Las acciones nuevas están disponibles en el `AnimationPlayer` y en el editable de Blender; todavía no están conectadas a controles ni a situaciones del juego. Los movimientos comunes se conservan en la versión original de cada personaje.
+
+Las acciones añadidas, con el mismo nombre en Godot precedido por `Armature|`, son: `bow`, `complain_01`, `depressed`, `fall`, `fold_arms`, `frustrated_01`, `greet_04`, `laugh_01`, `run`, `run_upstairs`, `swagger`, `wait` y `warm_up`. Al probarlas visualmente conviene revisar el contacto de manos y pies, ya que las proporciones de los personajes son diferentes.
+
+Acciones originales:
 
 | Acción en Blender y GLB | Gesto según el nombre | Duración GLB (s) | Nombre en Godot | Uso en la demo |
 | --- | --- | --- | --- | --- |

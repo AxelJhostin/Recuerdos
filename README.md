@@ -33,6 +33,8 @@ Controles de la versión revisada: flechas para caminar, mantener clic derecho y
 
 Los escenarios principales de Blender son `Fuentes_Blender/Recursos/DisenioCasa/Casa_y_patio_base.blend` y `sala_recuerdos_patio_ampliada_v2.blend`. La carpeta de fuentes de este repositorio contiene copias de los originales existentes en el equipo de Axel. Para compartir modificaciones, trabajar sobre estas copias versionadas o actualizar explícitamente la copia correspondiente antes del commit.
 
+La Abuelita dispone de 21 animaciones: sus ocho originales y 13 movimientos añadidos a partir del Abuelito. Están en su `AnimationPlayer` y en el editable de Blender; las nuevas aún no tienen controles asignados durante la partida.
+
 ## Trabajar en equipo
 
 Antes de comenzar, actualiza tu rama con `git pull`. Coordina con el equipo qué escena o archivo de Blender va a editar cada persona. Los archivos binarios como `.blend` y `.glb` no se pueden fusionar automáticamente como texto, y las escenas compartidas de Godot también pueden necesitar resolución manual si dos personas editan las mismas partes.
