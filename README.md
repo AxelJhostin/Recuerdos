@@ -17,7 +17,9 @@ git lfs pull
 
 En el gestor de proyectos de Godot, selecciona **Importar**, elige `project.godot` y espera a que termine la importación. Pulsa **F5** para ejecutar la escena principal.
 
-Controles de la versión revisada: flechas para caminar, mantener clic derecho y mover el ratón para girar la cámara, y **E** o clic sobre el oso cuando esté al alcance para recogerlo.
+El juego arranca en `escenas/seleccion_personaje.tscn`, donde se elige a la Abuelita o al Abuelito (flechas ← → o clic, **Intro** o «Comenzar» para jugar). La elección se guarda en el autoload `Partida` (`scripts/partida.gd`) y `scripts/caminar.gd` cambia el modelo al cargar `node_3d.tscn`. Si se ejecuta `node_3d.tscn` directamente, se juega con la Abuelita.
+
+Controles: flechas para caminar, mantener clic derecho y mover el ratón para girar la cámara, **E** o clic sobre el oso cuando esté al alcance para recogerlo, **Q** (o **E** de nuevo) para soltarlo delante del personaje, y **F** junto a un mueble del grupo `asientos` (sofá, butaca, silla para escribir, banco y sillas del patio) para sentarse; **F** o las flechas para levantarse. Para ajustar dónde se sienta el personaje en un mueble, añade a su escena un `Marker3D` llamado `PuntoAsiento`: su posición es el asiento y su eje +Z la dirección hacia la que mira el personaje.
 
 ## Organización
 

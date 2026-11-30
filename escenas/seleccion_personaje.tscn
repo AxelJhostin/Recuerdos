@@ -1,0 +1,229 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/seleccion_personaje.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://modelos/personajes/abuelita/Abuelitaclase.glb" id="2_abuelita"]
+[ext_resource type="PackedScene" path="res://modelos/personajes/abuelito/Abuelito.glb" id="3_abuelito"]
+
+[sub_resource type="Environment" id="Ambiente"]
+background_mode = 1
+background_color = Color(0.17, 0.14, 0.13, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.88, 0.74, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="MaterialTarima"]
+albedo_color = Color(0.45, 0.3, 0.22, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="Tarima"]
+material = SubResource("MaterialTarima")
+top_radius = 2.2
+bottom_radius = 2.3
+height = 0.08
+radial_segments = 48
+
+[sub_resource type="StyleBoxFlat" id="EstiloNormal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.98, 0.93, 0.84, 0.88)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="EstiloHover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 0.97, 0.9, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.52, 0.36, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="EstiloElegido"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.3, 0.46, 0.32, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="EstiloComenzar"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.78, 0.5, 0.25, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="EstiloComenzarHover"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.86, 0.58, 0.3, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="ButtonGroup" id="GrupoPersonajes"]
+
+[node name="SeleccionPersonaje" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("Ambiente")
+
+[node name="LuzPrincipal" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 3, 0)
+light_color = Color(1, 0.9, 0.78, 1)
+light_energy = 0.7
+shadow_enabled = true
+
+[node name="Foco" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.75, 3.2, 0.3)
+light_color = Color(1, 0.86, 0.62, 1)
+light_energy = 4.0
+shadow_enabled = true
+spot_range = 5.0
+spot_angle = 22.0
+
+[node name="Tarima" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+mesh = SubResource("Tarima")
+
+[node name="Personajes" type="Node3D" parent="."]
+
+[node name="Abuelita" parent="Personajes" instance=ExtResource("2_abuelita")]
+transform = Transform3D(1.58, 0, 0.47, 0, 1.65, 0, -0.47, 0, 1.58, -0.75, 0, 0)
+
+[node name="Abuelito" parent="Personajes" instance=ExtResource("3_abuelito")]
+transform = Transform3D(1.58, 0, -0.47, 0, 1.65, 0, 0.47, 0, 1.58, 0.75, 0, 0)
+
+[node name="Camara" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.985, 0.174, 0, -0.174, 0.985, 0, 1.45, 4.3)
+current = true
+fov = 42.0
+
+[node name="Interfaz" type="CanvasLayer" parent="."]
+
+[node name="Titulo" type="Label" parent="Interfaz"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 36.0
+offset_bottom = 130.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 52
+text = "Recuerdos"
+horizontal_alignment = 1
+
+[node name="Subtitulo" type="Label" parent="Interfaz"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 104.0
+offset_bottom = 140.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.93, 0.84, 0.7, 1)
+theme_override_font_sizes/font_size = 22
+text = "¿Con quién quieres recordar hoy?"
+horizontal_alignment = 1
+
+[node name="Panel" type="VBoxContainer" parent="Interfaz"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -280.0
+offset_top = -210.0
+offset_right = 280.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 14
+alignment = 2
+
+[node name="Descripcion" type="Label" parent="Interfaz/Panel"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.98, 0.93, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Opciones" type="HBoxContainer" parent="Interfaz/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="BotonAbuelita" type="Button" parent="Interfaz/Panel/Opciones"]
+custom_minimum_size = Vector2(210, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.25, 0.18, 0.14, 1)
+theme_override_colors/font_hover_color = Color(0.25, 0.18, 0.14, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("EstiloNormal")
+theme_override_styles/hover = SubResource("EstiloHover")
+theme_override_styles/pressed = SubResource("EstiloElegido")
+theme_override_styles/hover_pressed = SubResource("EstiloElegido")
+toggle_mode = true
+button_group = SubResource("GrupoPersonajes")
+text = "Abuelita"
+
+[node name="BotonAbuelito" type="Button" parent="Interfaz/Panel/Opciones"]
+custom_minimum_size = Vector2(210, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.25, 0.18, 0.14, 1)
+theme_override_colors/font_hover_color = Color(0.25, 0.18, 0.14, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("EstiloNormal")
+theme_override_styles/hover = SubResource("EstiloHover")
+theme_override_styles/pressed = SubResource("EstiloElegido")
+theme_override_styles/hover_pressed = SubResource("EstiloElegido")
+toggle_mode = true
+button_group = SubResource("GrupoPersonajes")
+text = "Abuelito"
+
+[node name="Comenzar" type="Button" parent="Interfaz/Panel"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("EstiloComenzar")
+theme_override_styles/hover = SubResource("EstiloComenzarHover")
+theme_override_styles/pressed = SubResource("EstiloComenzarHover")
+text = "Comenzar  ▶"
