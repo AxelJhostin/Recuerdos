@@ -5,7 +5,7 @@
 [sub_resource type="SphereShape3D" id="Deteccion"]
 radius = 0.199000
 
-[node name="Pelota" type="Node3D"]
+[node name="Pelota" type="Node3D" groups=["objetos_transportables"]]
 
 [node name="Modelo" parent="." instance=ExtResource("modelo")]
 

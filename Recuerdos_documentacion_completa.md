@@ -8,7 +8,8 @@
 - Los editables de Blender y recursos de origen están en `/Users/hernandezaxel/Documents/Blender-Organizado/`. Los modelos de los personajes están en `Prueba-Tripo/` y los escenarios en `Recursos/DisenioCasa/`.
 - La demostración revisada controla a la Abuelita. El Abuelito y Estudiante PUCE cuentan con modelos y acciones; el cambio de personaje no está implementado en la escena revisada.
 - Hay 72 escenas individuales en `objetos/`. Cada una incluye un área de detección y 29 incluyen además un cuerpo sólido. La casa y el oso se colocan por separado.
-- El proyecto permite caminar, mover la cámara, detectar objetos cercanos, recoger el oso y cambiar las imágenes de ocho marcos desde el Inspector.
+- El proyecto permite caminar, mover la cámara, detectar objetos cercanos, transportar objetos seleccionados y cambiar las imágenes de ocho marcos desde el Inspector. Con **E** se recoge el objeto cercano y con **E** se coloca de nuevo sobre una superficie libre. Puede transportarse uno a la vez.
+- Hay 31 objetos transportables: el oso y 30 escenas marcadas con el grupo `objetos_transportables`. Incluyen juguetes, macetas, suculentas y objetos pequeños. El transporte mantiene el objeto delante del personaje; todavía no utiliza una animación de agarre.
 - El usuario indicó posteriormente que preparó una animación por etapas para recoger el oso. No se ha localizado ni integrado en los archivos de Godot revisados el 30 de noviembre, por lo que su formato, ubicación y estado de integración quedan por confirmar.
 - La historia completa, los objetivos, los diálogos, los recuerdos activados y la integración de la temática del Alzheimer siguen pendientes de definición y evaluación.
 
@@ -30,7 +31,7 @@ flowchart TD
     N --> A[agarre_oso.gd]
     A --> Z
     A --> O
-    A --> H
+    A --> X
     A --> I
     X --> Q[Cuadros · cuadro.gd]
     Q --> F[Fotografía · Texture2D]
@@ -38,7 +39,7 @@ flowchart TD
     X --> B[Cuerpo sólido cuando corresponde]
 ```
 
-Este mapa se obtuvo revisando `node_3d.tscn`, las escenas de objetos y los cuatro scripts. Las flechas muestran relaciones de composición y uso, no una secuencia temporal completa.
+Este mapa se obtuvo revisando `node_3d.tscn`, las escenas de objetos y los cuatro scripts. Las flechas muestran relaciones de composición y uso, no una secuencia temporal completa. El detalle histórico sobre la recogida exclusiva del oso que aparece más abajo describe la versión anterior al transporte de objetos; para la versión actual, consulta la lectura rápida y el README.
 
 ## Graphify y Find Skills
 

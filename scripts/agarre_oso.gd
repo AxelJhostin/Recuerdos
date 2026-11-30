@@ -1,61 +1,184 @@
 extends Node3D
 
+# Las escenas que pertenezcan a este grupo se pueden transportar.
+const GRUPO_TRANSPORTABLE := &"objetos_transportables"
+
 @onready var oso: Node3D = $Osito_Innerscene
 @onready var area_oso: Area3D = $Osito_Innerscene/AreaOso
 @onready var zona_interaccion: Area3D = $"Jugadora/Abuelitaclase/Zona cara"
-@onready var punto_agarre: Marker3D = $Jugadora/Abuelitaclase/Abuelita/Skeleton3D/AgarreMano/PuntoAgarre
+@onready var jugadora: CharacterBody3D = $Jugadora
+@onready var personaje: Node3D = $Jugadora/Abuelitaclase
 @onready var anim_personaje: AnimationPlayer = $Jugadora/Abuelitaclase/AnimationPlayer
 @onready var indicacion: Label = $Interfaz/Indicacion
 
-var oso_agarrado: bool = false
+var objeto_en_manos: Node3D
+var area_en_manos: Area3D
+var cuerpo_en_manos: StaticBody3D
+var capa_original := 0
+var mascara_original := 0
+var limites_objeto: AABB
+var centro_relativo := Vector3.ZERO
+var mensaje_colocacion := ""
+var tiempo_indicacion := 0.0
 
 func _ready() -> void:
 	$Jugadora/SoporteCamara/Camera3D.make_current()
+	oso.add_to_group(GRUPO_TRANSPORTABLE)
 	zona_interaccion.area_entered.connect(_actualizar_indicacion, CONNECT_DEFERRED)
 	zona_interaccion.area_exited.connect(_actualizar_indicacion, CONNECT_DEFERRED)
-	area_oso.input_event.connect(_on_area_oso_input_event)
+	for objeto in get_tree().get_nodes_in_group(GRUPO_TRANSPORTABLE):
+		var area := _area_de(objeto)
+		if area:
+			area.input_event.connect(_al_pulsar_objeto.bind(area))
 	anim_personaje.play("Armature|greet_02_001")
 	_actualizar_indicacion()
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey:
-		if event.pressed and not event.echo and event.physical_keycode == KEY_E:
-			agarrar_oso.call_deferred()
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+		_interactuar.call_deferred()
 
-func agarrar_oso() -> void:
-	if oso_agarrado or not zona_interaccion.overlaps_area(area_oso):
-		return
-	# Conserva el tamaño del oso y lo une al punto que sigue la mano.
-	oso.reparent(punto_agarre, true)
-	oso.global_position = punto_agarre.global_position
-	oso_agarrado = true
-	area_oso.input_ray_pickable = false
-	area_oso.set_deferred("monitorable", false)
-	_actualizar_indicacion()
+func _process(delta: float) -> void:
+	if is_instance_valid(objeto_en_manos):
+		_actualizar_posicion_en_manos()
+	tiempo_indicacion += delta
+	if tiempo_indicacion >= 0.2:
+		tiempo_indicacion = 0.0
+		_actualizar_indicacion()
 
-func _on_area_oso_input_event(_camera: Node, event: InputEvent,
-		_position: Vector3, _normal: Vector3, _shape_idx: int) -> void:
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			agarrar_oso.call_deferred()
+func _area_de(objeto: Node) -> Area3D:
+	if objeto == oso:
+		return area_oso
+	return objeto.get_node_or_null("ZonaInteraccion") as Area3D
 
-func _actualizar_indicacion(_area: Area3D = null) -> void:
-	if not is_inside_tree() or not zona_interaccion.is_inside_tree():
-		return
-	var detalles := PackedStringArray(["Flechas para caminar"])
-	if oso_agarrado:
-		detalles.append("Oso recogido")
-	elif zona_interaccion.overlaps_area(area_oso):
-		detalles.append("E o clic sobre el oso para recogerlo")
-	var cercano: Area3D = null
+func _objeto_cercano() -> Area3D:
+	var cercano: Area3D
 	var distancia_minima := INF
 	for area in zona_interaccion.get_overlapping_areas():
-		if not area.is_inside_tree() or not area.is_in_group("objetos_detectables"):
+		if not is_instance_valid(area) or not area.get_parent().is_in_group(GRUPO_TRANSPORTABLE):
 			continue
 		var distancia := zona_interaccion.global_position.distance_squared_to(area.global_position)
 		if distancia < distancia_minima:
 			cercano = area
 			distancia_minima = distancia
-	if cercano:
-		detalles.append("Cerca de " + str(cercano.get_parent().name))
+	return cercano
+
+func _interactuar() -> void:
+	if is_instance_valid(objeto_en_manos):
+		_colocar_objeto()
+	else:
+		var area := _objeto_cercano()
+		if area:
+			_recoger_objeto(area)
+	_actualizar_indicacion()
+
+func _al_pulsar_objeto(_camera: Node, event: InputEvent, _position: Vector3,
+		_normal: Vector3, _shape_idx: int, area: Area3D) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if not is_instance_valid(objeto_en_manos) and zona_interaccion.overlaps_area(area):
+			_recoger_objeto.call_deferred(area)
+
+func _recoger_objeto(area: Area3D) -> void:
+	if is_instance_valid(objeto_en_manos) or not is_instance_valid(area) or not zona_interaccion.overlaps_area(area):
+		return
+	var objeto := area.get_parent() as Node3D
+	if not objeto or not objeto.is_in_group(GRUPO_TRANSPORTABLE):
+		return
+	var forma := area.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if not forma or not forma.shape:
+		return
+	# La zona de detección describe el tamaño y el centro de cada pieza.
+	limites_objeto = forma.global_transform * forma.shape.get_debug_mesh().get_aabb()
+	centro_relativo = limites_objeto.get_center() - objeto.global_position
+	objeto_en_manos = objeto
+	area_en_manos = area
+	cuerpo_en_manos = objeto.get_node_or_null("Cuerpo") as StaticBody3D
+	if cuerpo_en_manos:
+		capa_original = cuerpo_en_manos.collision_layer
+		mascara_original = cuerpo_en_manos.collision_mask
+		cuerpo_en_manos.collision_layer = 0
+		cuerpo_en_manos.collision_mask = 0
+	area_en_manos.monitorable = false
+	area_en_manos.input_ray_pickable = false
+	mensaje_colocacion = ""
+	_actualizar_posicion_en_manos()
+	_actualizar_indicacion()
+
+func _direccion_frente() -> Vector3:
+	var frente := personaje.global_basis.z
+	frente.y = 0.0
+	return frente.normalized() if frente.length_squared() > 0.001 else Vector3.FORWARD
+
+func _actualizar_posicion_en_manos() -> void:
+	# Se mantiene la orientación del objeto y se sostiene delante del personaje.
+	var distancia := 0.55 + maxf(limites_objeto.size.x, limites_objeto.size.z) * 0.5
+	var centro := jugadora.global_position + _direccion_frente() * distancia
+	centro.y += 0.85 + limites_objeto.size.y * 0.5
+	objeto_en_manos.global_position = centro - centro_relativo
+
+func _colocar_objeto() -> void:
+	var espacio := get_world_3d().direct_space_state
+	var centro := objeto_en_manos.global_position + centro_relativo
+	var excluir: Array[RID] = [jugadora.get_rid()]
+	if cuerpo_en_manos:
+		excluir.append(cuerpo_en_manos.get_rid())
+	# Evita colocar un objeto a través de una pared o de la cerca.
+	var inicio := jugadora.global_position + Vector3.UP * 1.4
+	var fin := Vector3(centro.x, inicio.y, centro.z)
+	var paso := PhysicsRayQueryParameters3D.create(inicio, fin, 17, excluir)
+	if not espacio.intersect_ray(paso).is_empty():
+		mensaje_colocacion = "Busca un lugar libre para colocarlo"
+		return
+	var desde := Vector3(centro.x, jugadora.global_position.y + 2.5, centro.z)
+	var hasta := Vector3(centro.x, jugadora.global_position.y - 1.5, centro.z)
+	var suelo := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(desde, hasta, 1, excluir))
+	if suelo.is_empty() or suelo.normal.y < 0.7:
+		mensaje_colocacion = "Busca una superficie para colocarlo"
+		return
+	var centro_destino := Vector3(centro.x, suelo.position.y + limites_objeto.size.y * 0.5 + 0.03, centro.z)
+	var caja := BoxShape3D.new()
+	caja.size = Vector3(maxf(0.02, limites_objeto.size.x - 0.04), maxf(0.02, limites_objeto.size.y - 0.04), maxf(0.02, limites_objeto.size.z - 0.04))
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.shape = caja
+	consulta.transform = Transform3D(Basis.IDENTITY, centro_destino)
+	consulta.collision_mask = 1 | 8 | 16
+	consulta.exclude = excluir
+	if not espacio.intersect_shape(consulta, 1).is_empty():
+		mensaje_colocacion = "Busca un lugar libre para colocarlo"
+		return
+	objeto_en_manos.global_position = centro_destino - centro_relativo
+	if cuerpo_en_manos:
+		cuerpo_en_manos.collision_layer = capa_original
+		cuerpo_en_manos.collision_mask = mascara_original
+	area_en_manos.monitorable = true
+	area_en_manos.input_ray_pickable = true
+	objeto_en_manos = null
+	area_en_manos = null
+	cuerpo_en_manos = null
+	mensaje_colocacion = ""
+
+func _actualizar_indicacion(_area: Area3D = null) -> void:
+	if not is_inside_tree() or not zona_interaccion.is_inside_tree():
+		return
+	var detalles := PackedStringArray(["Flechas para caminar"])
+	if is_instance_valid(objeto_en_manos):
+		detalles.append("Llevas: " + objeto_en_manos.name)
+		detalles.append("E para colocar")
+		if not mensaje_colocacion.is_empty():
+			detalles.append(mensaje_colocacion)
+	else:
+		var area := _objeto_cercano()
+		if area:
+			detalles.append("E o clic para recoger: " + area.get_parent().name)
+		else:
+			var cercano: Area3D
+			var distancia_minima := INF
+			for candidata in zona_interaccion.get_overlapping_areas():
+				if not candidata.is_in_group("objetos_detectables"):
+					continue
+				var distancia := zona_interaccion.global_position.distance_squared_to(candidata.global_position)
+				if distancia < distancia_minima:
+					cercano = candidata
+					distancia_minima = distancia
+			if cercano:
+				detalles.append("Cerca de " + str(cercano.get_parent().name))
 	indicacion.text = "\n".join(detalles)

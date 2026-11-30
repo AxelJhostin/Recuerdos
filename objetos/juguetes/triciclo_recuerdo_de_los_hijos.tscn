@@ -8,7 +8,7 @@ size = Vector3(0.988176, 0.650000, 0.902869)
 [sub_resource type="BoxShape3D" id="Solido"]
 size = Vector3(0.988176, 0.650000, 0.902869)
 
-[node name="Triciclo recuerdo de los hijos" type="Node3D"]
+[node name="Triciclo recuerdo de los hijos" type="Node3D" groups=["objetos_transportables"]]
 
 [node name="Modelo" parent="." instance=ExtResource("modelo")]
 

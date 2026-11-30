@@ -9,7 +9,7 @@ size = Vector3(1.186552, 1.050000, 1.177638)
 height = 0.419589
 radius = 0.416912
 
-[node name="Maceta jardin derecha" type="Node3D"]
+[node name="Maceta jardin derecha" type="Node3D" groups=["objetos_transportables"]]
 
 [node name="Modelo" parent="." instance=ExtResource("modelo")]
 

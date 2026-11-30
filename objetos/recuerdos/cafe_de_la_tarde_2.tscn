@@ -5,7 +5,7 @@
 [sub_resource type="BoxShape3D" id="Deteccion"]
 size = Vector3(0.225000, 0.134000, 0.210000)
 
-[node name="Cafe de la tarde 2" type="Node3D"]
+[node name="Cafe de la tarde 2" type="Node3D" groups=["objetos_transportables"]]
 
 [node name="Modelo" parent="." instance=ExtResource("modelo")]
 

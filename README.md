@@ -1,6 +1,6 @@
 # Recuerdos
 
-Prototipo de videojuego 3D que representa la sala y el patio de una pareja de adultos mayores. El escenario contiene fotografías, dibujos y objetos que evocan la vida familiar. La demostración actual permite controlar a la Abuelita, explorar el entorno y recoger un oso.
+Prototipo de videojuego 3D que representa la sala y el patio de una pareja de adultos mayores. El escenario contiene fotografías, dibujos y objetos que evocan la vida familiar. La demostración actual permite controlar a la Abuelita, explorar el entorno y transportar una selección de objetos.
 
 El concepto se relaciona con una persona que vive con Alzheimer de grado intermedio. La historia, los objetivos, los diálogos, la integración de esta temática en la mecánica y la evaluación con usuarios siguen en desarrollo.
 
@@ -17,7 +17,7 @@ git lfs pull
 
 En el gestor de proyectos de Godot, selecciona **Importar**, elige `project.godot` y espera a que termine la importación. Pulsa **F5** para ejecutar la escena principal.
 
-Controles de la versión revisada: flechas para caminar, mantener clic derecho y mover el ratón para girar la cámara, y **E** o clic sobre el oso cuando esté al alcance para recogerlo.
+Controles: flechas para caminar, mantener clic derecho y mover el ratón para girar la cámara, y **E** o clic sobre un objeto transportable cercano para recogerlo. Pulsa **E** otra vez para colocarlo delante de la Abuelita sobre una superficie libre. Puede llevar un objeto a la vez.
 
 ## Organización
 
@@ -25,7 +25,7 @@ Controles de la versión revisada: flechas para caminar, mantener clic derecho y
 - `modelos/` guarda los modelos y texturas utilizados por Godot.
 - `objetos/` reúne escenas de muebles, cuadros, plantas, juguetes y recuerdos con sus zonas y colisiones.
 - `escenas/` contiene la escena de la arquitectura y el entorno.
-- `scripts/` contiene el movimiento, la cámara, la interacción del oso y la personalización de cuadros.
+- `scripts/` contiene el movimiento, la cámara, el transporte de objetos y la personalización de cuadros.
 - `creditos/` documenta fuentes y licencias de los recursos externos.
 - `Fuentes_Blender/Personajes/` incluye los personajes editables, exportaciones y fuentes de conversión.
 - `Fuentes_Blender/Recursos/` incluye los escenarios editables, fotos, modelos descargados y sus licencias. El archivo `.gdignore` evita que Godot importe esta carpeta como parte del juego.
@@ -34,6 +34,8 @@ Controles de la versión revisada: flechas para caminar, mantener clic derecho y
 Los escenarios principales de Blender son `Fuentes_Blender/Recursos/DisenioCasa/Casa_y_patio_base.blend` y `sala_recuerdos_patio_ampliada_v2.blend`. La carpeta de fuentes de este repositorio contiene copias de los originales existentes en el equipo de Axel. Para compartir modificaciones, trabajar sobre estas copias versionadas o actualizar explícitamente la copia correspondiente antes del commit.
 
 La Abuelita dispone de 21 animaciones: sus ocho originales y 13 movimientos añadidos a partir del Abuelito. Están en su `AnimationPlayer` y en el editable de Blender; las nuevas aún no tienen controles asignados durante la partida.
+
+Los objetos transportables incluyen el oso, la pelota, el triciclo, el carrito, macetas, suculentas y una selección de recuerdos pequeños. Se identifican por el grupo `objetos_transportables` en sus escenas; el oso se agrega desde el script. El transporte es una primera versión: el objeto se mantiene delante del personaje y aún no usa una animación específica para agarrarlo.
 
 ## Trabajar en equipo
 

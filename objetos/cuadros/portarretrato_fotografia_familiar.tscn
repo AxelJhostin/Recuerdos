@@ -6,7 +6,7 @@
 [sub_resource type="BoxShape3D" id="Deteccion"]
 size = Vector3(0.102289, 0.390000, 0.310000)
 
-[node name="Portarretrato fotografia familiar" type="Node3D"]
+[node name="Portarretrato fotografia familiar" type="Node3D" groups=["objetos_transportables"]]
 script = ExtResource("personalizar")
 
 [node name="Modelo" parent="." instance=ExtResource("modelo")]
