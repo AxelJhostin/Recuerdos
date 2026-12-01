@@ -8,7 +8,8 @@ const GRUPO_TRANSPORTABLE := &"objetos_transportables"
 var zona_interaccion: Area3D
 @onready var jugadora: Jugadora = $Jugadora
 var personaje: Node3D
-@onready var indicacion: Label = $Interfaz/Indicacion
+@onready var indicacion: Label = $Interfaz/Controles/Margen/Contenido/Indicacion
+@onready var guia: Label = $Interfaz/Controles/Margen/Contenido/Guia
 
 var inspeccion: Node3D
 var objeto_en_manos: Node3D
@@ -190,9 +191,11 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 	if not is_inside_tree() or not zona_interaccion.is_inside_tree():
 		return
 	if inspeccion.activo:
-		indicacion.text = "Clic derecho y ratón para girar · Rueda para acercar\nE, Q o Esc para devolver el cuadro"
+		guia.text = "↑ ↓ ← →   Movimiento en pausa\nClic derecho + ratón   Girar cuadro\nRueda del ratón   Acercar / alejar\nE / Q / Esc   Devolver cuadro"
+		indicacion.text = "Observando: " + inspeccion.cuadro.name
 		return
-	var detalles := PackedStringArray(["Flechas para caminar"])
+	guia.text = "↑ ↓ ← →   Caminar\nClic derecho + ratón   Mirar\nE   Recoger / observar / colocar\nQ   Colocar objeto\nF   Sentarse / levantarse"
+	var detalles := PackedStringArray()
 	if not is_instance_valid(objeto_en_manos) and inspeccion.cercano():
 		detalles.append("E para observar: " + inspeccion.cercano().name)
 	if jugadora.sentada:
@@ -220,7 +223,7 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 					distancia_minima = distancia
 			if cercano:
 				detalles.append("Cerca de " + str(cercano.get_parent().name))
-	indicacion.text = "\n".join(detalles)
+	indicacion.text = "\n".join(detalles) if not detalles.is_empty() else "Acércate a un objeto para interactuar"
 
 func _asiento_cercano() -> Node3D:
 	var cercano: Area3D

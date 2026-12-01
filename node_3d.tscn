@@ -89,6 +89,13 @@ radius = 0.8
 [sub_resource type="BoxShape3D" id="BoxShape3D_jgmxa"]
 size = Vector3(0.36, 0.53, 0.3)
 
+[sub_resource type="StyleBoxFlat" id="PanelControles"]
+bg_color = Color(0.08, 0.10, 0.09, 0.78)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [node name="Recuerdos" type="Node3D" unique_id=1968877173]
 script = ExtResource("1_r3fl7")
 
@@ -211,14 +218,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
 
 [node name="Interfaz" type="CanvasLayer" parent="." unique_id=1720920701]
 
-[node name="Indicacion" type="Label" parent="Interfaz" unique_id=715543236]
-offset_left = 20.0
-offset_top = 20.0
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 22
-text = "Acerca el personaje al oso para recogerlo"
+[node name="Controles" type="PanelContainer" parent="Interfaz"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -240.0
+offset_right = 400.0
+offset_bottom = -16.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PanelControles")
+
+[node name="Margen" type="MarginContainer" parent="Interfaz/Controles"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="Contenido" type="VBoxContainer" parent="Interfaz/Controles/Margen"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Guia" type="Label" parent="Interfaz/Controles/Margen/Contenido"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.94, 0.93, 0.87, 1)
+theme_override_font_sizes/font_size = 20
+text = "↑ ↓ ← →   Caminar
+Clic derecho + ratón   Mirar
+E   Recoger / observar / colocar
+Q   Colocar objeto
+F   Sentarse / levantarse"
+
+[node name="Indicacion" type="Label" parent="Interfaz/Controles/Margen/Contenido"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.78, 0.51, 1)
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+text = "Acércate a un objeto para interactuar"
 
 [node name="Objetos" type="Node3D" parent="." unique_id=1417573513]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0109694, 0, 2.0497186)
