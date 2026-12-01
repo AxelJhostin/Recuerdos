@@ -10,6 +10,7 @@ var zona_interaccion: Area3D
 var personaje: Node3D
 @onready var indicacion: Label = $Interfaz/Indicacion
 
+var inspeccion: Node3D
 var objeto_en_manos: Node3D
 var padre_original: Node3D
 var base_original: Basis
@@ -23,6 +24,9 @@ var mensaje_colocacion := ""
 var tiempo_indicacion := 0.0
 
 func _ready() -> void:
+	inspeccion = Node3D.new()
+	inspeccion.set_script(preload("res://scripts/inspeccion_cuadro.gd"))
+	add_child(inspeccion)
 	zona_interaccion = jugadora.zona_interaccion
 	personaje = jugadora.personaje
 	$Jugadora/SoporteCamara/Camera3D.make_current()
@@ -37,6 +41,8 @@ func _ready() -> void:
 	_actualizar_indicacion()
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if inspeccion.activo:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_E: _interactuar.call_deferred()
@@ -68,6 +74,11 @@ func _objeto_cercano() -> Area3D:
 	return cercano
 
 func _interactuar() -> void:
+	if inspeccion.activo:
+		return
+	if not is_instance_valid(objeto_en_manos) and inspeccion.cercano():
+		inspeccion.comenzar(inspeccion.cercano())
+		return
 	if jugadora.sentada:
 		return
 	if is_instance_valid(objeto_en_manos):
@@ -178,7 +189,12 @@ func _colocar_objeto() -> void:
 func _actualizar_indicacion(_area: Area3D = null) -> void:
 	if not is_inside_tree() or not zona_interaccion.is_inside_tree():
 		return
+	if inspeccion.activo:
+		indicacion.text = "Clic derecho y ratón para girar · Rueda para acercar\nE, Q o Esc para devolver el cuadro"
+		return
 	var detalles := PackedStringArray(["Flechas para caminar"])
+	if not is_instance_valid(objeto_en_manos) and inspeccion.cercano():
+		detalles.append("E para observar: " + inspeccion.cercano().name)
 	if jugadora.sentada:
 		detalles.append("F o flechas para levantarse")
 	elif not is_instance_valid(objeto_en_manos) and _asiento_cercano():

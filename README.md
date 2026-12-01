@@ -48,3 +48,5 @@ Git LFS guarda los archivos grandes. Cada versión nueva de un binario ocupa alm
 ## Créditos
 
 Los recursos de terceros y sus condiciones están documentados en `creditos/Fuentes_y_licencias.txt` y en las licencias incluidas con las fuentes. La bicicleta y el triciclo de Poly by Google se distribuyen bajo CC BY 3.0 y requieren conservar la atribución y el aviso de cambios.
+
+Para inspeccionar un cuadro o dibujo, acércate con las manos libres y pulsa **E**. La vista pasa a primera persona y muestra el marco entre las manos del personaje. Mantén clic derecho y mueve el ratón para girarlo, usa la rueda para acercarlo y pulsa **E**, **Q** o **Esc** para devolverlo a su lugar. La postura de los brazos se calcula durante la inspección.
