@@ -30,6 +30,13 @@ scene={
 "gltf/embedded_image_handling": 3
 }
 
+[input]
+
+correr={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194325)]
+}
+
 [layer_names]
 
 3d_physics/layer_1="Entorno sólido"

@@ -4,6 +4,7 @@ extends CharacterBody3D
 ## estado sentado sobre los muebles.
 
 @export_range(0.5, 4.0) var velocidad := 1.8
+@export_range(1.0, 8.0) var velocidad_carrera := 3.6
 ## Cuánto se adelanta el punto de asiento desde el centro del mueble hacia
 ## el lado por donde se acercó el personaje (para no sentarse sobre el respaldo).
 @export_range(0.0, 0.5) var adelanto_asiento := 0.15
@@ -17,6 +18,7 @@ extends CharacterBody3D
 @onready var punto_agarre: Marker3D = $Abuelitaclase/Abuelita/Skeleton3D/AgarreMano/PuntoAgarre
 
 var anim_caminar: StringName
+var anim_correr: StringName
 var anim_reposo: StringName
 var anim_sentarse: StringName
 
@@ -28,6 +30,7 @@ func _ready() -> void:
 	if Partida.personaje != "Abuelita":
 		_cambiar_personaje(Partida.personaje)
 	anim_caminar = Partida.animacion(animaciones, "caminar")
+	anim_correr = Partida.animacion(animaciones, "correr")
 	anim_reposo = Partida.animacion(animaciones, "reposo")
 	anim_sentarse = Partida.animacion(animaciones, "sentarse")
 
@@ -41,8 +44,10 @@ func _physics_process(delta: float) -> void:
 	var movimiento := soporte_camara.global_basis * Vector3(direccion.x, 0.0, direccion.y)
 	movimiento.y = 0.0
 	movimiento = movimiento.normalized() * direccion.length()
-	velocity.x = movimiento.x * velocidad
-	velocity.z = movimiento.z * velocidad
+	var corriendo := Input.is_action_pressed("correr")
+	var velocidad_actual := velocidad_carrera if corriendo else velocidad
+	velocity.x = movimiento.x * velocidad_actual
+	velocity.z = movimiento.z * velocidad_actual
 	if is_on_floor():
 		velocity.y = 0.0
 	else:
@@ -50,9 +55,10 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if direccion.length_squared() > 0.01:
 		personaje.rotation.y = lerp_angle(personaje.rotation.y, atan2(movimiento.x, movimiento.z), minf(delta * 12.0, 1.0))
-		if animaciones.current_animation != anim_caminar or not animaciones.is_playing():
-			animaciones.play(anim_caminar, 0.12)
-	elif animaciones.current_animation == anim_caminar:
+		var animacion := anim_correr if corriendo and not anim_correr.is_empty() else anim_caminar
+		if animaciones.current_animation != animacion or not animaciones.is_playing():
+			animaciones.play(animacion, 0.12)
+	elif animaciones.current_animation in [anim_caminar, anim_correr]:
 		quedarse_quieta()
 
 func reproducir(clave: String, mezcla := -1.0) -> void:
