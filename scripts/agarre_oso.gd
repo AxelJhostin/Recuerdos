@@ -9,7 +9,7 @@ var zona_interaccion: Area3D
 @onready var jugadora: Jugadora = $Jugadora
 var personaje: Node3D
 @onready var indicacion: Label = $Interfaz/Controles/Margen/Contenido/Indicacion
-@onready var guia: Label = $Interfaz/Controles/Margen/Contenido/Guia
+@onready var guia: VBoxContainer = $Interfaz/Controles/Margen/Contenido/Guia
 
 var inspeccion: Node3D
 var objeto_en_manos: Node3D
@@ -191,10 +191,10 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 	if not is_inside_tree() or not zona_interaccion.is_inside_tree():
 		return
 	if inspeccion.activo:
-		guia.text = "↑ ↓ ← →   Movimiento en pausa\nClic derecho + ratón   Girar cuadro\nRueda del ratón   Acercar / alejar\nE / Q / Esc   Devolver cuadro"
+		guia.mostrar_inspeccion(true)
 		indicacion.text = "Observando: " + inspeccion.cuadro.name
 		return
-	guia.text = "↑ ↓ ← →   Caminar\nClic derecho + ratón   Mirar\nE   Recoger / observar / colocar\nQ   Colocar objeto\nF   Sentarse / levantarse"
+	guia.mostrar_inspeccion(false)
 	var detalles := PackedStringArray()
 	if not is_instance_valid(objeto_en_manos) and inspeccion.cercano():
 		detalles.append("E para observar: " + inspeccion.cercano().name)
@@ -223,7 +223,7 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 					distancia_minima = distancia
 			if cercano:
 				detalles.append("Cerca de " + str(cercano.get_parent().name))
-	indicacion.text = "\n".join(detalles) if not detalles.is_empty() else "Acércate a un objeto para interactuar"
+	indicacion.text = "\n".join(detalles).replace("Osito_Innerscene", "Osito") if not detalles.is_empty() else "Acércate a un objeto para interactuar"
 
 func _asiento_cercano() -> Node3D:
 	var cercano: Area3D

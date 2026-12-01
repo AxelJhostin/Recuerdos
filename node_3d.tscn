@@ -79,6 +79,8 @@
 [ext_resource type="PackedScene" path="res://objetos/recuerdos/tejido_y_agujas.tscn" id="obj_70"]
 [ext_resource type="PackedScene" path="res://objetos/recuerdos/titulo_de_galeria.tscn" id="obj_71"]
 
+[ext_resource type="Script" path="res://scripts/guia_controles.gd" id="guia_controles"]
+
 [sub_resource type="CapsuleShape3D" id="CapsulaJugadora"]
 radius = 0.24
 height = 1.56
@@ -90,7 +92,14 @@ radius = 0.8
 size = Vector3(0.36, 0.53, 0.3)
 
 [sub_resource type="StyleBoxFlat" id="PanelControles"]
-bg_color = Color(0.08, 0.10, 0.09, 0.78)
+bg_color = Color(0.075, 0.105, 0.087, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.75, 0.68, 0.48, 0.28)
+shadow_color = Color(0, 0, 0, 0.2)
+shadow_size = 5
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -223,8 +232,8 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = -240.0
-offset_right = 400.0
+offset_top = -260.0
+offset_right = 440.0
 offset_bottom = -16.0
 grow_vertical = 0
 mouse_filter = 2
@@ -233,32 +242,38 @@ theme_override_styles/panel = SubResource("PanelControles")
 [node name="Margen" type="MarginContainer" parent="Interfaz/Controles"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
 
 [node name="Contenido" type="VBoxContainer" parent="Interfaz/Controles/Margen"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Guia" type="Label" parent="Interfaz/Controles/Margen/Contenido"]
+[node name="TituloControles" type="Label" parent="Interfaz/Controles/Margen/Contenido"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.94, 0.93, 0.87, 1)
-theme_override_font_sizes/font_size = 20
-text = "↑ ↓ ← →   Caminar
-Clic derecho + ratón   Mirar
-E   Recoger / observar / colocar
-Q   Colocar objeto
-F   Sentarse / levantarse"
+theme_override_colors/font_color = Color(0.69, 0.73, 0.65, 1)
+theme_override_font_sizes/font_size = 13
+text = "CONTROLES"
+
+[node name="Guia" type="VBoxContainer" parent="Interfaz/Controles/Margen/Contenido"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("guia_controles")
+
+[node name="Separador" type="HSeparator" parent="Interfaz/Controles/Margen/Contenido"]
+layout_mode = 2
+mouse_filter = 2
+modulate = Color(0.7, 0.7, 0.6, 0.3)
 
 [node name="Indicacion" type="Label" parent="Interfaz/Controles/Margen/Contenido"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.92, 0.78, 0.51, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 text = "Acércate a un objeto para interactuar"
 
