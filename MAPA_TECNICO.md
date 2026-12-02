@@ -1,0 +1,33 @@
+# Mapa técnico de Recuerdos
+
+Revisado el 2 de diciembre de 2026 a partir de los archivos del repositorio. Es un punto de entrada: comprueba el código y las escenas relacionados con cada tarea antes de modificarlos.
+
+## Inicio y estructura
+
+`project.godot` configura Godot 4.7, Forward Plus, Jolt y el autoload `Partida`. La escena inicial es `escenas/seleccion_personaje.tscn`; `scripts/seleccion_personaje.gd` guarda la elección en `Partida` y carga `node_3d.tscn`.
+
+`node_3d.tscn` reúne a la jugadora, la cámara, el oso, la interfaz, `escenas/casa_y_patio.tscn` y las escenas de `objetos/`. Su raíz usa `scripts/agarre_oso.gd`. El nodo `Jugadora` usa `scripts/caminar.gd` y su `SoporteCamara`, `scripts/camara_seguimiento.gd`.
+
+## Dónde trabajar
+
+| Tarea | Archivos de partida |
+| --- | --- |
+| Selección y datos de personajes | `escenas/seleccion_personaje.tscn`, `scripts/seleccion_personaje.gd`, `scripts/partida.gd` |
+| Movimiento, animaciones y asientos | `scripts/caminar.gd`, `scripts/partida.gd`, `node_3d.tscn` |
+| Cámara | `scripts/camara_seguimiento.gd`, `node_3d.tscn` |
+| Recoger y colocar objetos; interacción con asientos | `scripts/agarre_oso.gd`, `scripts/caminar.gd`, escenas correspondientes en `objetos/` |
+| Inspeccionar fotografías y dibujos | `scripts/inspeccion_cuadro.gd`, `scripts/cuadro.gd`, `objetos/cuadros/` |
+| Guía de controles | `scripts/guia_controles.gd`, interfaz de `node_3d.tscn` |
+| Casa y patio | `escenas/casa_y_patio.tscn`, `node_3d.tscn`, `modelos/` |
+| Modelos originales de Blender | `Fuentes_Blender/Personajes/`, `Fuentes_Blender/Recursos/` |
+
+`partida.gd` centraliza las rutas de los personajes y la búsqueda de sus animaciones. `agarre_oso.gd` crea el controlador de inspección, identifica objetos por el grupo `objetos_transportables` y gestiona su colocación. La inspección usa referencias al esqueleto y huesos de la jugadora; revisa esas dependencias al cambiar personajes o modelos.
+
+## Recursos y documentación
+
+- `modelos/`: modelos y texturas utilizados por Godot. `objetos/`: escenas de cuadros, juguetes, muebles, patio, plantas y recuerdos.
+- `Fuentes_Blender/`: fuentes editables y recursos asociados. Su `.gdignore` evita importarlos en Godot. Los escenarios de referencia incluyen `Recursos/DisenioCasa/Casa_y_patio_base.blend` y `sala_recuerdos_patio_ampliada_v2.blend`.
+- `creditos/`: fuentes y licencias de recursos externos. `.gitattributes`: reglas de Git LFS para binarios grandes.
+- `README.md`: apertura, controles y colaboración. `Recuerdos_documentacion_completa.md`: inventario histórico; algunas rutas corresponden a una copia anterior.
+
+Para abrir el proyecto, importa `project.godot` desde Godot y espera la importación. El README indica Godot 4.7.2 y Blender 5.2.3 LTS. Consulta `ESTADO_PROYECTO.md` para conocer qué está probado y pendiente.
