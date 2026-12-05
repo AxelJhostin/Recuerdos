@@ -207,6 +207,9 @@ fov = 72.17658
 [node name="Osito_Innerscene" parent="." unique_id=889442166 instance=ExtResource("3_i5arm")]
 transform = Transform3D(1.9899, 0, 0, 0, 1.9899, 0, 0, 0, 1.9899, -0.4133713, 0, 2.331599)
 
+[node name="ContactoMano" type="Marker3D" parent="Osito_Innerscene"]
+position = Vector3(0.057614, 0.247074, 0.003492)
+
 [node name="AreaOso" type="Area3D" parent="Osito_Innerscene" unique_id=731582092]
 collision_layer = 2
 collision_mask = 0

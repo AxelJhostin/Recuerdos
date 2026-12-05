@@ -18,6 +18,10 @@ extends CharacterBody3D
 @onready var agarre_mano: BoneAttachment3D = $Abuelitaclase/Abuelita/Skeleton3D/AgarreMano
 @onready var punto_agarre: Marker3D = $Abuelitaclase/Abuelita/Skeleton3D/AgarreMano/PuntoAgarre
 
+## Sigue la palma, pero conserva la vertical del personaje al caminar o correr.
+var soporte_objeto := Node3D.new()
+var pose_transporte := preload("res://scripts/pose_transporte.gd").new()
+
 var anim_caminar: StringName
 var anim_correr: StringName
 var anim_reposo: StringName
@@ -30,6 +34,19 @@ var _posicion_antes_de_sentarse := Vector3.ZERO
 func _ready() -> void:
 	if Partida.personaje != "Abuelita":
 		_cambiar_personaje(Partida.personaje)
+	var esqueleto := agarre_mano.get_parent() as Skeleton3D
+	pose_transporte.active = false
+	esqueleto.add_child(pose_transporte)
+	var nudillo := esqueleto.find_bone("mixamorig_RightHandMiddle1")
+	if nudillo >= 0:
+		punto_agarre.position = esqueleto.get_bone_rest(nudillo).origin * 0.65
+	personaje.add_child(soporte_objeto)
+	soporte_objeto.global_position = punto_agarre.global_position
+	var seguimiento := RemoteTransform3D.new()
+	seguimiento.update_rotation = false
+	seguimiento.update_scale = false
+	punto_agarre.add_child(seguimiento)
+	seguimiento.remote_path = seguimiento.get_path_to(soporte_objeto)
 	anim_caminar = Partida.animacion(animaciones, "caminar")
 	anim_correr = Partida.animacion(animaciones, "correr")
 	anim_reposo = Partida.animacion(animaciones, "reposo")
@@ -60,6 +77,16 @@ func _physics_process(delta: float) -> void:
 			animaciones.play(animacion, 0.12)
 	elif animaciones.current_animation in [anim_caminar, anim_correr]:
 		quedarse_quieta()
+
+func preparar_transporte() -> void:
+	# Los dos modelos comparten este clip con los brazos relajados.
+	var pose := Partida.animacion(animaciones, "pose_transporte")
+	if pose.is_empty():
+		return
+	animaciones.play(pose, 0.0)
+	animaciones.seek(animaciones.current_animation_length, true)
+	animaciones.pause()
+	pose_transporte.tomar_pose()
 
 func reproducir(clave: String, mezcla := -1.0) -> void:
 	var animacion := Partida.animacion(animaciones, clave)

@@ -10,6 +10,9 @@ size = Vector3(0.988176, 0.650000, 0.902869)
 
 [node name="Triciclo recuerdo de los hijos" type="Node3D" groups=["objetos_transportables"]]
 
+[node name="ContactoMano" type="Marker3D" parent="."]
+position = Vector3(0.147471, 0.302625, -0.098476)
+
 [node name="Modelo" parent="." instance=ExtResource("modelo")]
 
 [node name="Cuerpo" type="StaticBody3D" parent="."]

@@ -11,6 +11,9 @@ radius = 0.338203
 
 [node name="Maceta fondo derecho" type="Node3D" groups=["objetos_transportables"]]
 
+[node name="ContactoMano" type="Marker3D" parent="."]
+position = Vector3(0.194176, -0.1448, 0.065733)
+
 [node name="Modelo" parent="." instance=ExtResource("modelo")]
 
 [node name="Cuerpo" type="StaticBody3D" parent="."]

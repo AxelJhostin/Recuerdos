@@ -65,10 +65,18 @@ func _area_de(objeto: Node) -> Area3D:
 func _objeto_cercano() -> Area3D:
 	var cercano: Area3D
 	var distancia_minima := INF
+	var alcance := zona_interaccion.get_node("CollisionShape3D") as CollisionShape3D
+	var objetivo := alcance.global_position + _direccion_frente() * 0.65
 	for area in zona_interaccion.get_overlapping_areas():
 		if not is_instance_valid(area) or not area.get_parent().is_in_group(GRUPO_TRANSPORTABLE):
 			continue
-		var distancia := zona_interaccion.global_position.distance_squared_to(area.global_position)
+		var forma := area.get_node_or_null("CollisionShape3D") as CollisionShape3D
+		if not forma:
+			continue
+		var diferencia := forma.global_position - objetivo
+		# Al mirar una fila de macetas importa más la dirección que la altura.
+		diferencia.y *= 0.25
+		var distancia := diferencia.length_squared()
 		if distancia < distancia_minima:
 			cercano = area
 			distancia_minima = distancia
@@ -129,13 +137,19 @@ func _recoger_objeto(area: Area3D) -> void:
 	area_en_manos.monitorable = false
 	area_en_manos.input_ray_pickable = false
 	mensaje_colocacion = ""
-	# Ancla la parte superior de la pieza a la palma y conserva su tamaño.
 	padre_original = objeto.get_parent_node_3d()
 	base_original = objeto.global_basis
-	var palma := jugadora.punto_agarre
-	var contacto := centro_relativo + Vector3.UP * limites_objeto.size.y * 0.35
-	objeto.reparent(palma, true)
-	objeto.global_position = palma.global_position - contacto
+	var contacto := objeto.get_node_or_null("ContactoMano") as Marker3D
+	if contacto:
+		jugadora.preparar_transporte()
+		objeto.reparent(jugadora.soporte_objeto, true)
+		objeto.global_basis = personaje.global_basis.orthonormalized().scaled_local(base_original.get_scale())
+		objeto.global_position += jugadora.soporte_objeto.global_position - contacto.global_position
+	else:
+		var palma := jugadora.punto_agarre
+		var desplazamiento := centro_relativo + Vector3.UP * limites_objeto.size.y * 0.35
+		objeto.reparent(palma, true)
+		objeto.global_position = palma.global_position - desplazamiento
 	_actualizar_indicacion()
 
 func _direccion_frente() -> Vector3:
@@ -144,6 +158,8 @@ func _direccion_frente() -> Vector3:
 	return frente.normalized() if frente.length_squared() > 0.001 else Vector3.FORWARD
 
 func _colocar_objeto() -> void:
+	if not is_instance_valid(objeto_en_manos):
+		return
 	var espacio := get_world_3d().direct_space_state
 	var distancia := 0.55 + maxf(limites_objeto.size.x, limites_objeto.size.z) * 0.5
 	var centro := jugadora.global_position + _direccion_frente() * distancia
@@ -163,7 +179,7 @@ func _colocar_objeto() -> void:
 	if suelo.is_empty() or suelo.normal.y < 0.7:
 		mensaje_colocacion = "Busca una superficie para colocarlo"
 		return
-	var centro_destino := Vector3(centro.x, suelo.position.y + limites_objeto.size.y * 0.5 + 0.03, centro.z)
+	var centro_destino := Vector3(centro.x, suelo.position.y + limites_objeto.size.y * 0.5, centro.z)
 	var caja := BoxShape3D.new()
 	caja.size = Vector3(maxf(0.02, limites_objeto.size.x - 0.04), maxf(0.02, limites_objeto.size.y - 0.04), maxf(0.02, limites_objeto.size.z - 0.04))
 	var consulta := PhysicsShapeQueryParameters3D.new()
@@ -177,6 +193,7 @@ func _colocar_objeto() -> void:
 	objeto_en_manos.reparent(padre_original, true)
 	objeto_en_manos.global_transform = Transform3D(base_original, centro_destino - centro_relativo)
 	padre_original = null
+	jugadora.pose_transporte.active = false
 	if cuerpo_en_manos:
 		cuerpo_en_manos.collision_layer = capa_original
 		cuerpo_en_manos.collision_mask = mascara_original

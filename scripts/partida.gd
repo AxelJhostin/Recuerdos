@@ -7,6 +7,7 @@ const PERSONAJES := {
 		"modelo": "res://modelos/personajes/abuelita/Abuelitaclase.glb",
 		"descripcion": "Teje, guarda las cartas y recuerda cada fotografía.",
 		"animaciones": {
+			"pose_transporte": ["Armature|agree_001", "Armature|agree"],
 			"correr": ["Armature|run", "Armature|run_001"],
 			"caminar": ["Armature|walk_001", "Armature|walk"],
 			"reposo": ["Armature|agree_001", "Armature|agree"],
@@ -20,6 +21,7 @@ const PERSONAJES := {
 		"modelo": "res://modelos/personajes/abuelito/Abuelito.glb",
 		"descripcion": "Cuida el patio, la bicicleta y los juguetes de los hijos.",
 		"animaciones": {
+			"pose_transporte": ["Armature|agree_001", "Armature|agree"],
 			"correr": ["Armature|run", "Armature|run_001"],
 			"caminar": ["Armature|walk", "Armature|walk_001"],
 			"reposo": ["Armature|wait", "Armature|agree"],

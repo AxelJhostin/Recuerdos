@@ -7,6 +7,9 @@ size = Vector3(0.219612, 0.280000, 0.226473)
 
 [node name="Suculenta mesa cultivo 1" type="Node3D" groups=["objetos_transportables"]]
 
+[node name="ContactoMano" type="Marker3D" parent="."]
+position = Vector3(0.085165, 0.008928, -0.004842)
+
 [node name="Modelo" parent="." instance=ExtResource("modelo")]
 
 [node name="ZonaInteraccion" type="Area3D" parent="." groups=["objetos_detectables"]]

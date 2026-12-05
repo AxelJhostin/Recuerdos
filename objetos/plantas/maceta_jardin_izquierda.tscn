@@ -11,6 +11,9 @@ radius = 0.397059
 
 [node name="Maceta jardin izquierda" type="Node3D" groups=["objetos_transportables"]]
 
+[node name="ContactoMano" type="Marker3D" parent="."]
+position = Vector3(0.153052, -0.120666, -0.066488)
+
 [node name="Modelo" parent="." instance=ExtResource("modelo")]
 
 [node name="Cuerpo" type="StaticBody3D" parent="."]
