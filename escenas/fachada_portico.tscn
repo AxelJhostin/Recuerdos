@@ -83,11 +83,13 @@ position = Vector3(4.53, 1.5, 1.34)
 shape = SubResource("CajaLateralIzquierda")
 
 [node name="Puerta" type="AnimatableBody3D" parent="."]
+position = Vector3(0.764, 0, 0.218)
 
 [node name="Hoja" parent="Puerta" instance=ExtResource("puerta")]
+position = Vector3(-0.764, 0, -0.218)
 
 [node name="HojaSolida" type="CollisionShape3D" parent="Puerta"]
-position = Vector3(0, 1.11, 0.17)
+position = Vector3(-0.764, 1.11, -0.048)
 shape = SubResource("CajaHojaSolida")
 
 [node name="Umbral" type="Area3D" parent="."]

@@ -8,7 +8,7 @@ var inspeccion := false
 func _ready() -> void:
 	add_theme_constant_override("separation", 8)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for i in 6:
+	for i in 7:
 		var fila := HBoxContainer.new()
 		fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fila.add_theme_constant_override("separation", 12)
@@ -41,6 +41,7 @@ func _actualizar() -> void:
 		[["E"], "Recoger / observar"],
 		[["E", "Q"], "Colocar objeto"],
 		[["F"], "Sentarse / levantarse"],
+		[["G"], "Abrir / cerrar puerta"],
 	]
 	if inspeccion:
 		filas = [

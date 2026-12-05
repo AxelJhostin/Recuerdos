@@ -17,7 +17,7 @@ git lfs pull
 
 En el gestor de proyectos de Godot, selecciona **Importar**, elige `project.godot` y espera a que termine la importación. Pulsa **F5** para ejecutar la escena principal.
 
-El juego empieza con la selección de la Abuelita o el Abuelito (flechas o clic e Intro). Durante la partida, **↑ / ↓** permiten avanzar y retroceder, **← / →** giran al personaje y **Shift** permite correr. La cámara sigue al personaje desde atrás. La puerta al pórtico se abre al acercarse desde cualquiera de los dos lados. Pulsa **E** o haz clic sobre un objeto cercano para recogerlo. Usa **E** o **Q** para colocarlo sobre una superficie libre. **F** permite sentarse en un asiento cercano y **F** o las flechas sirven para levantarse. Se puede llevar un objeto a la vez.
+El juego empieza con la selección de la Abuelita o el Abuelito (flechas o clic e Intro). Durante la partida, **↑ / ↓** permiten avanzar y retroceder, **← / →** giran al personaje y **Shift** permite correr. La cámara sigue al personaje desde atrás. Junto a la puerta del pórtico, pulsa **G** para abrirla o cerrarla desde cualquiera de los dos lados. La hoja gira hacia el pórtico. Pulsa **E** o haz clic sobre un objeto cercano para recogerlo. Usa **E** o **Q** para colocarlo sobre una superficie libre. **F** permite sentarse en un asiento cercano y **F** o las flechas sirven para levantarse. Se puede llevar un objeto a la vez.
 
 ## Organización
 
