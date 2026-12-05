@@ -222,12 +222,6 @@ shape = SubResource("BoxShape3D_jgmxa")
 [node name="CasaYPatio" parent="." unique_id=171825436 instance=ExtResource("4_wc5p8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0109694, 0, 2.0497186)
 
-[node name="LuzSolar" parent="CasaYPatio" index="2"]
-transform = Transform3D(0.8660254, 0.38302222, -0.32139382, 0, 0.64278764, 0.76604444, 0.5, -0.66341394, 0.5566704, 0, 0, 0)
-
-[node name="LuzSala" parent="CasaYPatio" index="3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
-
 [node name="Interfaz" type="CanvasLayer" parent="." unique_id=1720920701]
 
 [node name="Controles" type="PanelContainer" parent="Interfaz"]

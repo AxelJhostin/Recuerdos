@@ -3,5 +3,5 @@
 [resource]
 transparency = 1
 cull_mode = 2
-albedo_color = Color(0.76, 0.88, 0.9, 0.22)
+albedo_color = Color(0.76, 0.88, 0.9, 0.09)
 roughness = 0.16
