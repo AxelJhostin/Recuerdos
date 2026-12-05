@@ -5,6 +5,7 @@ extends CharacterBody3D
 
 @export_range(0.5, 4.0) var velocidad := 1.8
 @export_range(1.0, 8.0) var velocidad_carrera := 3.6
+@export_range(45.0, 240.0) var grados_giro_por_segundo := 135.0
 ## Cuánto se adelanta el punto de asiento desde el centro del mueble hacia
 ## el lado por donde se acercó el personaje (para no sentarse sobre el respaldo).
 @export_range(0.0, 0.5) var adelanto_asiento := 0.15
@@ -35,15 +36,15 @@ func _ready() -> void:
 	anim_sentarse = Partida.animacion(animaciones, "sentarse")
 
 func _physics_process(delta: float) -> void:
-	var direccion := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var giro := Input.get_axis("ui_right", "ui_left")
+	var avance := Input.get_axis("ui_down", "ui_up")
 	if sentada:
 		# Cualquier flecha hace que el personaje se levante.
-		if direccion.length_squared() > 0.01:
+		if giro != 0.0 or avance != 0.0:
 			levantarse()
 		return
-	var movimiento := soporte_camara.global_basis * Vector3(direccion.x, 0.0, direccion.y)
-	movimiento.y = 0.0
-	movimiento = movimiento.normalized() * direccion.length()
+	personaje.rotate_y(deg_to_rad(grados_giro_por_segundo) * giro * delta)
+	var movimiento := personaje.global_basis.z.normalized() * avance
 	var corriendo := Input.is_action_pressed("correr")
 	var velocidad_actual := velocidad_carrera if corriendo else velocidad
 	velocity.x = movimiento.x * velocidad_actual
@@ -53,8 +54,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity += get_gravity() * delta
 	move_and_slide()
-	if direccion.length_squared() > 0.01:
-		personaje.rotation.y = lerp_angle(personaje.rotation.y, atan2(movimiento.x, movimiento.z), minf(delta * 12.0, 1.0))
+	if avance != 0.0:
 		var animacion := anim_correr if corriendo and not anim_correr.is_empty() else anim_caminar
 		if animaciones.current_animation != animacion or not animaciones.is_playing():
 			animaciones.play(animacion, 0.12)

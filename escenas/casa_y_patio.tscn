@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://modelos/arquitectura/casa_y_patio.glb" id="1_escenario"]
 
+[ext_resource type="PackedScene" path="res://escenas/fachada_portico.tscn" id="fachada"]
+
 [sub_resource type="Environment" id="Environment_recuerdos"]
 background_mode = 1
 background_color = Color(0.22, 0.28, 0.34, 1)
@@ -11,20 +13,12 @@ ambient_light_energy = 0.65
 reflected_light_source = 2
 tonemap_mode = 2
 
-[sub_resource type="BoxShape3D" id="LimiteFrenteSala"]
-size = Vector3(9.2, 3.0, 0.2)
-
 [node name="CasaYPatio" type="Node3D"]
 
 [node name="Arquitectura" parent="." instance=ExtResource("1_escenario")]
 
-[node name="LimiteFrenteSala" type="StaticBody3D" parent="."]
-collision_layer = 16
-collision_mask = 0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="LimiteFrenteSala"]
-position = Vector3(0, 1.5, 4.25)
-shape = SubResource("LimiteFrenteSala")
+[node name="Fachada" parent="." instance=ExtResource("fachada")]
+position = Vector3(0, 0, 4.25)
 
 [node name="Ambiente" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_recuerdos")

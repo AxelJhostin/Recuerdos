@@ -35,19 +35,18 @@ func mostrar_inspeccion(valor: bool) -> void:
 
 func _actualizar() -> void:
 	var filas := [
-		[["↑", "↓", "←", "→"], "Caminar"],
+		[["↑", "↓"], "Avanzar / retroceder"],
 		[["Shift"], "Mantener para correr"],
-		[["Clic der."], "Mirar alrededor"],
+		[["←", "→"], "Girar"],
 		[["E"], "Recoger / observar"],
 		[["E", "Q"], "Colocar objeto"],
 		[["F"], "Sentarse / levantarse"],
 	]
 	if inspeccion:
 		filas = [
-			[["Clic der."], "Girar cuadro"],
-			[["Rueda"], "Acercar / alejar"],
+			[["↑", "↓", "←", "→"], "Girar cuadro"],
+			[["Z", "X"], "Acercar / alejar"],
 			[["E", "Q", "Esc"], "Devolver cuadro"],
-			[["↑", "↓", "←", "→"], "Movimiento en pausa"],
 		]
 	for i in teclas.size():
 		teclas[i].get_parent().visible = i < filas.size()

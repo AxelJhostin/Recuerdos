@@ -17,7 +17,7 @@ git lfs pull
 
 En el gestor de proyectos de Godot, selecciona **Importar**, elige `project.godot` y espera a que termine la importación. Pulsa **F5** para ejecutar la escena principal.
 
-El juego empieza con la selección de la Abuelita o el Abuelito (flechas o clic e Intro). Durante la partida usa las flechas para caminar y mantén **Shift** para correr, mantén clic derecho para girar la cámara, y pulsa **E** o haz clic sobre un objeto cercano para recogerlo. Usa **E** o **Q** para colocarlo sobre una superficie libre. **F** permite sentarse en un asiento cercano y **F** o las flechas sirven para levantarse. Se puede llevar un objeto a la vez.
+El juego empieza con la selección de la Abuelita o el Abuelito (flechas o clic e Intro). Durante la partida, **↑ / ↓** permiten avanzar y retroceder, **← / →** giran al personaje y **Shift** permite correr. La cámara sigue al personaje desde atrás. La puerta al pórtico se abre al acercarse desde cualquiera de los dos lados. Pulsa **E** o haz clic sobre un objeto cercano para recogerlo. Usa **E** o **Q** para colocarlo sobre una superficie libre. **F** permite sentarse en un asiento cercano y **F** o las flechas sirven para levantarse. Se puede llevar un objeto a la vez.
 
 ## Organización
 
@@ -49,4 +49,4 @@ Git LFS guarda los archivos grandes. Cada versión nueva de un binario ocupa alm
 
 Los recursos de terceros y sus condiciones están documentados en `creditos/Fuentes_y_licencias.txt` y en las licencias incluidas con las fuentes. La bicicleta y el triciclo de Poly by Google se distribuyen bajo CC BY 3.0 y requieren conservar la atribución y el aviso de cambios.
 
-Para inspeccionar un cuadro o dibujo, acércate con las manos libres y pulsa **E**. La vista pasa a primera persona y muestra el marco entre las manos del personaje. Mantén clic derecho y mueve el ratón para girarlo, usa la rueda para acercarlo y pulsa **E**, **Q** o **Esc** para devolverlo a su lugar. La postura de los brazos se calcula durante la inspección.
+Para inspeccionar un cuadro o dibujo, acércate con las manos libres y pulsa **E**. La vista pasa a primera persona y muestra el marco entre las manos del personaje. Usa las flechas para girarlo, **Z / X** para acercar o alejar la vista y pulsa **E**, **Q** o **Esc** para devolverlo a su lugar. La postura de los brazos se calcula durante la inspección.

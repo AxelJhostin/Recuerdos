@@ -52,7 +52,6 @@ func comenzar(objeto: Node3D) -> void:
 	jugador.animaciones.pause()
 	jugador.velocity = Vector3.ZERO
 	jugador.set_physics_process(false)
-	jugador.soporte_camara.set_process_input(false)
 	var frente := jugador.personaje.global_basis.z.normalized()
 	camara.global_position = jugador.global_position + Vector3.UP * 1.4 + frente * 0.02
 	camara.look_at(camara.global_position + frente)
@@ -107,9 +106,15 @@ func comenzar(objeto: Node3D) -> void:
 		blancos.append(blanco)
 	activo = true
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not activo:
 		return
+	var flechas := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	inclinacion.x = clampf(inclinacion.x + flechas.y * delta, -0.4, 0.4)
+	inclinacion.y = clampf(inclinacion.y + flechas.x * delta, -0.5, 0.5)
+	giro.rotation = Vector3(inclinacion.x, inclinacion.y, 0)
+	var zoom := int(Input.is_physical_key_pressed(KEY_X)) - int(Input.is_physical_key_pressed(KEY_Z))
+	camara.fov = clampf(camara.fov + zoom * 35.0 * delta, 40.0, 75.0)
 	for i in 2:
 		var lado := "Left" if i == 0 else "Right"
 		var mano := esqueleto.find_bone("mixamorig_" + lado + "Hand")
@@ -143,7 +148,6 @@ func terminar() -> void:
 	cuadro.global_transform = original
 	anterior.make_current()
 	jugador.set_physics_process(true)
-	jugador.soporte_camara.set_process_input(true)
 	if animaba:
 		jugador.animaciones.play()
 	activo = false
