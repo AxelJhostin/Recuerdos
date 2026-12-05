@@ -14,8 +14,6 @@ const PERSONAJES := {
 			"saludo": ["Armature|greet_02_001", "Armature|greet_02"],
 			"sentarse": ["Armature|sit_001", "Armature|sit"],
 		},
-		# La animación de sentarse de la Abuelita ya baja la cadera.
-		"descenso_sentado": 0.0,
 	},
 	"Abuelito": {
 		"modelo": "res://modelos/personajes/abuelito/Abuelito.glb",
@@ -28,10 +26,6 @@ const PERSONAJES := {
 			"saludo": ["Armature|greet_04", "Armature|greet_02"],
 			"sentarse": ["Armature|sit", "Armature|sit_001"],
 		},
-		# Las acciones del Abuelito conservan la cadera a la altura de pie
-		# (0,52 en el GLB frente a 0,35 sentada). Se baja el modelo
-		# (0,52 - 0,35) × escala 1,65 ≈ 0,28 m mientras está sentado.
-		"descenso_sentado": 0.28,
 	},
 }
 

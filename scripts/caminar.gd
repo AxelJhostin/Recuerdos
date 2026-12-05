@@ -118,7 +118,6 @@ func sentarse(asiento: Node3D) -> void:
 	global_position = Vector3(destino.origin.x, global_position.y, destino.origin.z)
 	var frente := destino.basis.z
 	personaje.rotation.y = atan2(frente.x, frente.z)
-	personaje.position.y = -float(Partida.datos()["descenso_sentado"])
 	if not anim_sentarse.is_empty():
 		animaciones.play(anim_sentarse, 0.25)
 
@@ -127,7 +126,6 @@ func levantarse() -> void:
 		return
 	sentada = false
 	asiento_actual = null
-	personaje.position.y = 0.0
 	global_position = _posicion_antes_de_sentarse
 	colision.set_deferred("disabled", false)
 	quedarse_quieta()
