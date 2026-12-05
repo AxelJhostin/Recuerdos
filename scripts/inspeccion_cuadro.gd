@@ -10,13 +10,12 @@ var giro: Node3D
 var padre_original: Node3D
 var huesos: Dictionary = {}
 var esqueleto: Skeleton3D
-var blancos: Array[Marker3D] = []
+var brazos: Array[Dictionary] = []
 var jugador: Jugadora
 var animaba := false
 var escala_cabeza := Vector3.ONE
-var ancho := 0.5
 var inclinacion := Vector2.ZERO
-var distancia := 0.36
+const DISTANCIA := 0.25
 
 func _ready() -> void:
 	jugador = get_parent().get_node("Jugadora")
@@ -53,7 +52,10 @@ func comenzar(objeto: Node3D) -> void:
 	jugador.velocity = Vector3.ZERO
 	jugador.set_physics_process(false)
 	var frente := jugador.personaje.global_basis.z.normalized()
-	camara.global_position = jugador.global_position + Vector3.UP * 1.4 + frente * 0.02
+	esqueleto = jugador.agarre_mano.get_parent() as Skeleton3D
+	var hombro_izq := esqueleto.get_bone_global_pose(esqueleto.find_bone("mixamorig_LeftArm")).origin
+	var hombro_der := esqueleto.get_bone_global_pose(esqueleto.find_bone("mixamorig_RightArm")).origin
+	camara.global_position = esqueleto.to_global(hombro_izq.lerp(hombro_der, 0.5)) + Vector3.UP * 0.16 + frente * 0.085
 	camara.look_at(camara.global_position + frente)
 	camara.make_current()
 	# Usa la normal de la fotografía para presentar siempre la cara ilustrada.
@@ -76,35 +78,53 @@ func comenzar(objeto: Node3D) -> void:
 		normal = Vector3.RIGHT
 	var frente_original := Basis.looking_at(-normal.normalized(), Vector3.UP)
 	var rotacion := camara.global_basis * frente_original.inverse()
-	var factor := 0.29 / maxf(caja.size.x, maxf(caja.size.y, caja.size.z))
+	var factor := 0.20 / maxf(caja.size.x, maxf(caja.size.y, caja.size.z))
 	cuadro.global_transform = Transform3D(rotacion.scaled(Vector3.ONE * factor) * original.basis, camara.global_position)
 	var centro_local := original.affine_inverse() * caja.get_center()
-	cuadro.global_position = camara.to_global(Vector3(0, -0.04, -distancia)) - cuadro.global_basis * centro_local
+	giro.position = Vector3(0, -0.030, -DISTANCIA)
+	giro.rotation = Vector3.ZERO
+	cuadro.global_position = giro.global_position - cuadro.global_basis * centro_local
 	cuadro.reparent(giro, true)
-	# La anchura se mide después de orientar la imagen hacia la cámara.
+	# Medimos los cantos en el espacio de giro del marco.
 	var limites_vista: AABB
 	primera = true
 	for malla in cuadro.find_children("*", "MeshInstance3D", true, false):
-		var limites: AABB = camara.global_transform.affine_inverse() * malla.global_transform * malla.get_aabb()
+		var limites: AABB = giro.global_transform.affine_inverse() * malla.global_transform * malla.get_aabb()
 		limites_vista = limites if primera else limites_vista.merge(limites)
 		primera = false
-	ancho = limites_vista.size.x
 	inclinacion = Vector2.ZERO
-	giro.rotation = Vector3.ZERO
-	esqueleto = jugador.agarre_mano.get_parent() as Skeleton3D
 	var cabeza := esqueleto.find_bone("mixamorig_Head")
 	escala_cabeza = esqueleto.get_bone_pose_scale(cabeza)
 	esqueleto.set_bone_pose_scale(cabeza, Vector3.ONE * 0.001)
 	for lado in ["Left", "Right"]:
-		for parte in ["Arm", "ForeArm", "Hand"]:
-			var indice := esqueleto.find_bone("mixamorig_" + lado + parte)
-			huesos[indice] = esqueleto.get_bone_pose_rotation(indice)
-			esqueleto.set_bone_pose_rotation(indice, Quaternion.IDENTITY)
-		var blanco := Marker3D.new()
-		giro.add_child(blanco)
-		blanco.position = Vector3((-1 if lado == "Left" else 1) * ancho * 0.65, -0.12, -distancia + 0.04)
-		blancos.append(blanco)
+		var prefijo := "mixamorig_" + str(lado)
+		var brazo := esqueleto.find_bone(prefijo + "Arm")
+		var codo := esqueleto.find_bone(prefijo + "ForeArm")
+		var mano := esqueleto.find_bone(prefijo + "Hand")
+		for indice in esqueleto.get_bone_count():
+			if indice in [brazo, codo] or esqueleto.get_bone_name(indice).begins_with(prefijo + "Hand"):
+				huesos[indice] = esqueleto.get_bone_pose_rotation(indice)
+				esqueleto.set_bone_pose_rotation(indice, esqueleto.get_bone_rest(indice).basis.get_rotation_quaternion())
+		var medio := esqueleto.get_bone_rest(esqueleto.find_bone(prefijo + "HandMiddle1")).origin
+		var indice_dedo := esqueleto.get_bone_rest(esqueleto.find_bone(prefijo + "HandIndex1")).origin
+		var menique := esqueleto.get_bone_rest(esqueleto.find_bone(prefijo + "HandPinky1")).origin
+		var signo := -1.0 if lado == "Left" else 1.0
+		var dedos := Vector3(-signo * 0.60, 0.45, -0.75).normalized()
+		var pulgar := Vector3(-signo * 0.22, 0.9, 0.75)
+		var base_mano := Basis.looking_at(dedos, pulgar) * Basis.looking_at(medio.normalized(), (indice_dedo - menique).normalized()).inverse()
+		var borde := limites_vista.get_center()
+		borde.x += signo * limites_vista.size.x * 0.5
+		borde.y -= limites_vista.size.y * 0.26
+		borde.z = limites_vista.end.z
+		# El nudillo queda junto al canto; la muñeca se calcula para cada modelo.
+		var contacto_pulgar := borde + Vector3(-signo * 0.007, 0.012, 0.004)
+		var nudillo := borde + Vector3(signo * 0.023, 0, -0.006)
+		brazos.append({"brazo": brazo, "codo": codo, "mano": mano, "signo": signo,
+			"base": base_mano, "nudillo": nudillo, "medio": medio,
+			"pulgar": esqueleto.find_bone(prefijo + "HandThumb1"),
+			"falange": esqueleto.find_bone(prefijo + "HandThumb2"), "contacto_pulgar": contacto_pulgar})
 	activo = true
+	_posar_brazos()
 
 func _process(delta: float) -> void:
 	if not activo:
@@ -115,24 +135,37 @@ func _process(delta: float) -> void:
 	giro.rotation = Vector3(inclinacion.x, inclinacion.y, 0)
 	var zoom := int(Input.is_physical_key_pressed(KEY_X)) - int(Input.is_physical_key_pressed(KEY_Z))
 	camara.fov = clampf(camara.fov + zoom * 35.0 * delta, 40.0, 75.0)
-	for i in 2:
-		var lado := "Left" if i == 0 else "Right"
-		var mano := esqueleto.find_bone("mixamorig_" + lado + "Hand")
-		var destino := esqueleto.to_local(blancos[i].global_position)
-		for paso in 8:
-			for parte in ["ForeArm", "Arm"]:
-				var indice := esqueleto.find_bone("mixamorig_" + lado + parte)
-				var posicion := esqueleto.get_bone_global_pose(indice).origin
-				var actual := esqueleto.get_bone_global_pose(mano).origin - posicion
-				var deseado := destino - posicion
-				if actual.length_squared() < 0.00001 or deseado.length_squared() < 0.00001:
-					continue
-				var cambio := Basis(Quaternion(actual.normalized(), deseado.normalized()))
-				var padre := esqueleto.get_bone_parent(indice)
-				var base := esqueleto.get_bone_global_pose(padre).basis * esqueleto.get_bone_rest(indice).basis
-				var local := base.inverse() * cambio * base
-				esqueleto.set_bone_pose_rotation(indice, local.get_rotation_quaternion() * esqueleto.get_bone_pose_rotation(indice))
-				esqueleto.force_update_all_bone_transforms()
+	_posar_brazos()
+
+func _posar_brazos() -> void:
+	for cadena in brazos:
+		var brazo: int = cadena.brazo
+		var codo: int = cadena.codo
+		var mano: int = cadena.mano
+		var marco := esqueleto.global_transform.affine_inverse() * giro.global_transform
+		var orientacion: Basis = marco.basis.orthonormalized() * cadena.base
+		var destino: Vector3 = marco * Vector3(cadena.nudillo) - orientacion * Vector3(cadena.medio)
+		var hombro := esqueleto.get_bone_global_pose(brazo).origin
+		var eje := hombro.direction_to(destino)
+		var superior := esqueleto.get_bone_rest(codo).origin.length()
+		var inferior := esqueleto.get_bone_rest(mano).origin.length()
+		var alcance := clampf(hombro.distance_to(destino), absf(superior - inferior) + 0.0001, superior + inferior - 0.0001)
+		var avance := (superior * superior - inferior * inferior + alcance * alcance) / (2.0 * alcance)
+		var lateral := esqueleto.global_basis.inverse() * camara.global_basis * Vector3(cadena.signo, -1.4, 0.2)
+		var pliegue := lateral.slide(eje).normalized()
+		var codo_destino := hombro + eje * avance + pliegue * sqrt(maxf(0.0, superior * superior - avance * avance))
+		_orientar_segmento(brazo, codo, codo_destino)
+		_orientar_segmento(codo, mano, hombro + eje * alcance)
+		var antebrazo := esqueleto.get_bone_global_pose(codo).basis.orthonormalized()
+		esqueleto.set_bone_pose_rotation(mano, (antebrazo.inverse() * orientacion).get_rotation_quaternion())
+		_orientar_segmento(cadena.pulgar, cadena.falange, marco * Vector3(cadena.contacto_pulgar))
+
+func _orientar_segmento(indice: int, hijo: int, destino: Vector3) -> void:
+	var base_padre := esqueleto.get_bone_global_pose(esqueleto.get_bone_parent(indice)).basis.orthonormalized()
+	var reposo := esqueleto.get_bone_rest(indice).basis.orthonormalized()
+	var eje := reposo * esqueleto.get_bone_rest(hijo).origin.normalized()
+	var direccion := base_padre.inverse() * esqueleto.get_bone_global_pose(indice).origin.direction_to(destino)
+	esqueleto.set_bone_pose_rotation(indice, Quaternion(eje, direccion.normalized()) * reposo.get_rotation_quaternion())
 
 func terminar() -> void:
 	if not activo:
@@ -141,9 +174,7 @@ func terminar() -> void:
 	for indice in huesos:
 		esqueleto.set_bone_pose_rotation(indice, huesos[indice])
 	huesos.clear()
-	for blanco in blancos:
-		blanco.queue_free()
-	blancos.clear()
+	brazos.clear()
 	cuadro.reparent(padre_original, true)
 	cuadro.global_transform = original
 	anterior.make_current()
