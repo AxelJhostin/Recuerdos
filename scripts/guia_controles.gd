@@ -16,10 +16,14 @@ const INSPECCION := [
 	["E / Q / Esc", "Devolver"],
 ]
 
+const MARGEN := 12
+
 @onready var panel: PanelContainer = get_node("../../..")
+
 var inspeccion := false
 
 func _ready() -> void:
+	panel.minimum_size_changed.connect(_ajustar_altura)
 	add_theme_constant_override("separation", 1)
 	_actualizar()
 
@@ -47,6 +51,14 @@ func _actualizar() -> void:
 
 	# Las manos entran por abajo al levantar el cuadro.
 	var esquina := Control.PRESET_TOP_LEFT if inspeccion else Control.PRESET_BOTTOM_LEFT
-	panel.set_anchors_and_offsets_preset(esquina, Control.PRESET_MODE_MINSIZE, 12)
+	panel.set_anchors_preset(esquina)
+	panel.offset_left = MARGEN
 	panel.grow_vertical = Control.GROW_DIRECTION_END if inspeccion else Control.GROW_DIRECTION_BEGIN
 	panel.offset_right = 234 if inspeccion else 260
+	_ajustar_altura()
+
+func _ajustar_altura() -> void:
+	# La indicación puede ocupar menos líneas cuando recibe su ancho definitivo.
+	var altura := panel.get_combined_minimum_size().y
+	panel.offset_top = MARGEN if inspeccion else -MARGEN - altura
+	panel.offset_bottom = MARGEN + altura if inspeccion else -MARGEN
