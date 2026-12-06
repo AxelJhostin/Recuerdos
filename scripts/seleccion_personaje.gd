@@ -37,8 +37,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		seleccionar(nombres[posmod(nombres.find(elegido) + paso, nombres.size())])
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_accept"):
-		comenzar()
 		get_viewport().set_input_as_handled()
+		comenzar()
 
 func seleccionar(nombre: String) -> void:
 	if nombre == elegido:

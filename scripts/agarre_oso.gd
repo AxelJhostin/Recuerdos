@@ -184,7 +184,11 @@ func _colocar_objeto() -> void:
 	caja.size = Vector3(maxf(0.02, limites_objeto.size.x - 0.04), maxf(0.02, limites_objeto.size.y - 0.04), maxf(0.02, limites_objeto.size.z - 0.04))
 	var consulta := PhysicsShapeQueryParameters3D.new()
 	consulta.shape = caja
-	consulta.transform = Transform3D(Basis.IDENTITY, centro_destino)
+	# La caja mínima de un recuerdo fino puede ser más alta que la malla.
+	# Mantener la comprobación sobre el apoyo sin elevar el objeto visible.
+	var centro_consulta := centro_destino
+	centro_consulta.y = maxf(centro_consulta.y, suelo.position.y + caja.size.y * 0.5 + 0.002)
+	consulta.transform = Transform3D(Basis.IDENTITY, centro_consulta)
 	consulta.collision_mask = 1 | 8 | 16
 	consulta.exclude = excluir
 	if not espacio.intersect_shape(consulta, 1).is_empty():
