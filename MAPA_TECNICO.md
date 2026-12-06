@@ -1,6 +1,6 @@
 # Mapa técnico de Recuerdos
 
-Revisado el 2 de diciembre de 2026 a partir de los archivos del repositorio. Es un punto de entrada: comprueba el código y las escenas relacionados con cada tarea antes de modificarlos.
+Revisado el 5 de diciembre de 2026 a partir de los archivos del repositorio. Es un punto de entrada: comprueba el código y las escenas relacionados con cada tarea antes de modificarlos.
 
 ## Inicio y estructura
 
@@ -14,11 +14,14 @@ Revisado el 2 de diciembre de 2026 a partir de los archivos del repositorio. Es 
 | --- | --- |
 | Selección y datos de personajes | `escenas/seleccion_personaje.tscn`, `scripts/seleccion_personaje.gd`, `scripts/partida.gd` |
 | Movimiento, animaciones y asientos | `scripts/caminar.gd`, `scripts/partida.gd`, `node_3d.tscn` |
-| Cámara | `scripts/camara_seguimiento.gd`, `node_3d.tscn` |
+| Cámara de seguimiento | `scripts/camara_seguimiento.gd` regula la distancia del brazo cerca del grupo `umbrales_camara`. La fachada incluye el área `Umbral` en ese grupo. |
 | Recoger y colocar objetos; interacción con asientos | `scripts/agarre_oso.gd`, `scripts/caminar.gd`, escenas correspondientes en `objetos/` |
 | Inspeccionar fotografías y dibujos | `scripts/inspeccion_cuadro.gd`, `scripts/cuadro.gd`, `objetos/cuadros/` |
 | Guía de controles | `scripts/guia_controles.gd`, interfaz de `node_3d.tscn` |
 | Casa y patio | `escenas/casa_y_patio.tscn`, `node_3d.tscn`, `modelos/` |
+| Puerta y pórtico | `escenas/fachada_portico.tscn` y `scripts/puerta_portico.gd` controlan el giro de la hoja y su colisión. |
+| Iluminación, acceso al banco y paisaje | `escenas/casa_y_patio.tscn` contiene el sol, el entorno, la rampa `AccesoPergola` y la instancia `ValleExterior`. El paisaje se importa desde `modelos/paisaje/valle_exterior.glb`. |
+| Postura al transportar objetos | `scripts/pose_transporte.gd` estabiliza los brazos. Los objetos ajustados tienen un marcador `ContactoMano`. |
 | Modelos originales de Blender | `Fuentes_Blender/Personajes/`, `Fuentes_Blender/Recursos/` |
 
 `partida.gd` centraliza las rutas de los personajes y la búsqueda de sus animaciones. `agarre_oso.gd` crea el controlador de inspección, identifica objetos por el grupo `objetos_transportables` y gestiona su colocación. La inspección usa referencias al esqueleto y huesos de la jugadora; revisa esas dependencias al cambiar personajes o modelos.

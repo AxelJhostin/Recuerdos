@@ -1,8 +1,10 @@
 # Recuerdos
 
-Prototipo de videojuego 3D que representa la sala y el patio de una pareja de adultos mayores. El escenario contiene fotografías, dibujos y objetos que evocan la vida familiar. La demostración actual permite controlar a la Abuelita, explorar el entorno y transportar una selección de objetos.
+Prototipo de videojuego 3D que representa la sala y el patio de una pareja de adultos mayores. El escenario contiene fotografías, dibujos y objetos que evocan la vida familiar. La demostración actual permite elegir a la Abuelita o al Abuelito, explorar el entorno y transportar una selección de objetos.
 
 El concepto se relaciona con una persona que vive con Alzheimer de grado intermedio. La historia, los objetivos, los diálogos, la integración de esta temática en la mecánica y la evaluación con usuarios siguen en desarrollo.
+
+Para elegir una tarea y saber cómo comprobarla, consulta el [estado del proyecto y las prioridades de pulido](ESTADO_PROYECTO.md).
 
 ## Abrir el proyecto
 
@@ -19,9 +21,11 @@ En el gestor de proyectos de Godot, selecciona **Importar**, elige `project.godo
 
 El juego empieza con la selección de la Abuelita o el Abuelito (flechas o clic e Intro). Durante la partida, **↑ / ↓** permiten avanzar y retroceder, **← / →** giran al personaje y **Shift** permite correr. La cámara sigue al personaje desde atrás. Junto a la puerta del pórtico, pulsa **G** para abrirla o cerrarla desde cualquiera de los dos lados. La hoja gira hacia el pórtico. Pulsa **E** o haz clic sobre un objeto cercano para recogerlo. Usa **E** o **Q** para colocarlo sobre una superficie libre. **F** permite sentarse en un asiento cercano y **F** o las flechas sirven para levantarse. Se puede llevar un objeto a la vez.
 
+Para inspeccionar un cuadro o dibujo, acércate con las manos libres y pulsa **E**. La vista pasa a primera persona y muestra el marco entre las manos del personaje. Usa las flechas para girarlo, **Z / X** para acercar o alejar la vista y pulsa **E**, **Q** o **Esc** para devolverlo a su lugar. La postura de los brazos se calcula durante la inspección.
+
 ## Organización
 
-- `project.godot` y `node_3d.tscn` contienen la configuración y la escena principal.
+- `project.godot` y `node_3d.tscn` contienen la configuración y el nivel jugable. F5 comienza en la selección de personaje.
 - `modelos/` guarda los modelos y texturas utilizados por Godot.
 - `objetos/` reúne escenas de muebles, cuadros, plantas, juguetes y recuerdos con sus zonas y colisiones.
 - `escenas/` contiene la escena de la arquitectura y el entorno.
@@ -48,5 +52,3 @@ Git LFS guarda los archivos grandes. Cada versión nueva de un binario ocupa alm
 ## Créditos
 
 Los recursos de terceros y sus condiciones están documentados en `creditos/Fuentes_y_licencias.txt` y en las licencias incluidas con las fuentes. La bicicleta y el triciclo de Poly by Google se distribuyen bajo CC BY 3.0 y requieren conservar la atribución y el aviso de cambios.
-
-Para inspeccionar un cuadro o dibujo, acércate con las manos libres y pulsa **E**. La vista pasa a primera persona y muestra el marco entre las manos del personaje. Usa las flechas para girarlo, **Z / X** para acercar o alejar la vista y pulsa **E**, **Q** o **Esc** para devolverlo a su lugar. La postura de los brazos se calcula durante la inspección.

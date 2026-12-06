@@ -2,9 +2,11 @@
 
 **Revisión del 30 de noviembre de 2026.** Documento de trabajo para el equipo. Reúne la descripción narrativa, la organización de archivos, los personajes, las animaciones, la escena de Godot, los scripts, las colisiones, las áreas, las fotografías, los recursos, las pruebas y las tareas por decidir.
 
+Para el estado vigente, las pruebas posteriores y las tareas que puede tomar el equipo, consultar [Estado del proyecto](ESTADO_PROYECTO.md). El inventario siguiente documenta la versión revisada en noviembre.
+
 ## Lectura rápida
 
-- El proyecto de Godot está en esta carpeta. Se abre importando `project.godot` y su escena principal es `node_3d.tscn`.
+- El proyecto de Godot está en esta carpeta. Se abre importando `project.godot` y F5 abre la selección de personaje y después carga el nivel `node_3d.tscn`.
 - Los editables de Blender y recursos de origen están en `/Users/hernandezaxel/Documents/Blender-Organizado/`. Los modelos de los personajes están en `Prueba-Tripo/` y los escenarios en `Recursos/DisenioCasa/`.
 - La pantalla inicial permite elegir a la Abuelita o al Abuelito. Ambos pueden explorar, transportar objetos seleccionados y sentarse. El papel de Estudiante PUCE sigue pendiente de definición.
 - Hay 72 escenas individuales en `objetos/`. Cada una incluye un área de detección y 29 incluyen además un cuerpo sólido. La casa y el oso se colocan por separado.
