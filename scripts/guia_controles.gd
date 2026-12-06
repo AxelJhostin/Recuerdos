@@ -1,77 +1,52 @@
 extends VBoxContainer
-## Presenta cada atajo como una tecla y adapta la guía a la inspección.
+## Atajos de exploración y de inspección, junto al borde de la pantalla.
 
-var teclas: Array[HBoxContainer] = []
-var acciones: Array[Label] = []
+const EXPLORACION := [
+	["↑ ↓", "Avanzar / retroceder"],
+	["← →", "Girar"],
+	["Shift", "Correr"],
+	["E", "Recoger / observar"],
+	["E / Q", "Colocar"],
+	["F", "Sentarse / levantarse"],
+	["G", "Abrir / cerrar puerta"],
+]
+const INSPECCION := [
+	["↑ ↓ ← →", "Girar cuadro"],
+	["Z / X", "Acercar / alejar"],
+	["E / Q / Esc", "Devolver"],
+]
+
+@onready var panel: PanelContainer = get_node("../../..")
 var inspeccion := false
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 8)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for i in 7:
-		var fila := HBoxContainer.new()
-		fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fila.add_theme_constant_override("separation", 12)
-		add_child(fila)
-		var atajos := HBoxContainer.new()
-		atajos.custom_minimum_size.x = 134
-		atajos.add_theme_constant_override("separation", 4)
-		atajos.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fila.add_child(atajos)
-		teclas.append(atajos)
-		var accion := Label.new()
-		accion.add_theme_font_size_override("font_size", 18)
-		accion.add_theme_color_override("font_color", Color("#eee8db"))
-		accion.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fila.add_child(accion)
-		acciones.append(accion)
+	add_theme_constant_override("separation", 1)
 	_actualizar()
 
 func mostrar_inspeccion(valor: bool) -> void:
-	if inspeccion == valor:
-		return
-	inspeccion = valor
-	_actualizar()
+	if inspeccion != valor:
+		inspeccion = valor
+		_actualizar()
 
 func _actualizar() -> void:
-	var filas := [
-		[["↑", "↓"], "Avanzar / retroceder"],
-		[["Shift"], "Mantener para correr"],
-		[["←", "→"], "Girar"],
-		[["E"], "Recoger / observar"],
-		[["E", "Q"], "Colocar objeto"],
-		[["F"], "Sentarse / levantarse"],
-		[["G"], "Abrir / cerrar puerta"],
-	]
-	if inspeccion:
-		filas = [
-			[["↑", "↓", "←", "→"], "Girar cuadro"],
-			[["Z", "X"], "Acercar / alejar"],
-			[["E", "Q", "Esc"], "Devolver cuadro"],
-		]
-	for i in teclas.size():
-		teclas[i].get_parent().visible = i < filas.size()
-		if i >= filas.size():
-			continue
-		for hijo in teclas[i].get_children():
-			teclas[i].remove_child(hijo)
-			hijo.queue_free()
-		for nombre in filas[i][0]:
-			var tecla := Label.new()
-			tecla.text = nombre
-			tecla.custom_minimum_size = Vector2(29, 28)
-			tecla.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			tecla.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			tecla.add_theme_font_size_override("font_size", 17)
-			tecla.add_theme_color_override("font_color", Color("#e7d4a6"))
-			var fondo := StyleBoxFlat.new()
-			fondo.bg_color = Color("#3d4740")
-			fondo.border_color = Color(0.75, 0.78, 0.67, 0.25)
-			fondo.set_border_width_all(1)
-			fondo.set_corner_radius_all(5)
-			fondo.content_margin_left = 7
-			fondo.content_margin_right = 7
-			tecla.add_theme_stylebox_override("normal", fondo)
-			tecla.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			teclas[i].add_child(tecla)
-		acciones[i].text = filas[i][1]
+	for fila in get_children():
+		remove_child(fila)
+		fila.queue_free()
+	for atajo in (INSPECCION if inspeccion else EXPLORACION):
+		var fila := HBoxContainer.new()
+		fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(fila)
+		var tecla := Label.new()
+		tecla.text = atajo[0]
+		tecla.custom_minimum_size.x = 82 if inspeccion else 48
+		tecla.add_theme_color_override("font_color", Color("#f3d997"))
+		fila.add_child(tecla)
+		var accion := Label.new()
+		accion.text = atajo[1]
+		fila.add_child(accion)
+
+	# Las manos entran por abajo al levantar el cuadro.
+	var esquina := Control.PRESET_TOP_LEFT if inspeccion else Control.PRESET_BOTTOM_LEFT
+	panel.set_anchors_and_offsets_preset(esquina, Control.PRESET_MODE_MINSIZE, 12)
+	panel.grow_vertical = Control.GROW_DIRECTION_END if inspeccion else Control.GROW_DIRECTION_BEGIN
+	panel.offset_right = 234 if inspeccion else 260

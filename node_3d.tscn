@@ -92,14 +92,14 @@ radius = 0.8
 size = Vector3(0.36, 0.53, 0.3)
 
 [sub_resource type="StyleBoxFlat" id="PanelControles"]
-bg_color = Color(0.075, 0.105, 0.087, 0.92)
+bg_color = Color(0.075, 0.105, 0.087, 0.83)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.75, 0.68, 0.48, 0.28)
 shadow_color = Color(0, 0, 0, 0.2)
-shadow_size = 5
+shadow_size = 2
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -239,15 +239,15 @@ theme_override_styles/panel = SubResource("PanelControles")
 [node name="Margen" type="MarginContainer" parent="Interfaz/Controles"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 7
 
 [node name="Contenido" type="VBoxContainer" parent="Interfaz/Controles/Margen"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 3
 
 [node name="TituloControles" type="Label" parent="Interfaz/Controles/Margen/Contenido"]
 layout_mode = 2
@@ -270,7 +270,7 @@ modulate = Color(0.7, 0.7, 0.6, 0.3)
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.92, 0.78, 0.51, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 autowrap_mode = 3
 text = "Acércate a un objeto para interactuar"
 
