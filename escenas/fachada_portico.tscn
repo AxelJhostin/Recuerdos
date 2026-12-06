@@ -92,7 +92,7 @@ position = Vector3(-0.764, 0, -0.218)
 position = Vector3(-0.764, 1.11, -0.048)
 shape = SubResource("CajaHojaSolida")
 
-[node name="Umbral" type="Area3D" parent="."]
+[node name="Umbral" type="Area3D" parent="." groups=["umbrales_camara"]]
 collision_layer = 0
 collision_mask = 8
 
