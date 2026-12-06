@@ -1,8 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="PackedScene" path="res://modelos/arquitectura/casa_y_patio.glb" id="1_escenario"]
 
 [ext_resource type="PackedScene" path="res://escenas/fachada_portico.tscn" id="fachada"]
+
+[ext_resource type="PackedScene" path="res://modelos/paisaje/valle_exterior.glb" id="paisaje"]
 
 [sub_resource type="ProceduralSkyMaterial" id="CieloTarde"]
 energy_multiplier = 0.45
@@ -79,3 +81,5 @@ mesh = SubResource("TablonAcceso")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AccesoPergola"]
 shape = SubResource("ColisionAcceso")
+
+[node name="ValleExterior" parent="." instance=ExtResource("paisaje")]
