@@ -1,0 +1,216 @@
+extends Node
+## Autoload «Configuracion». Guarda las preferencias del jugador entre partidas:
+## las imágenes elegidas para los cuadros, el volumen y la música de fondo.
+## Todo lo que no se configura usa el valor predeterminado del juego.
+
+signal cuadro_cambiado(clave: String)
+signal musica_cambiada
+
+const ARCHIVO := "user://configuracion.cfg"
+const CARPETA_IMAGENES := "user://cuadros"
+const MUSICA_PREDETERMINADA := "res://audio/musica_fondo.mp3"
+const BUS_MUSICA := &"Musica"
+const LADO_MAXIMO := 2048
+const EXTENSIONES_IMAGEN := ["png", "jpg", "jpeg", "webp", "bmp", "tga", "svg"]
+const EXTENSIONES_MUSICA := ["mp3", "ogg", "wav"]
+
+## Cuadros configurables. La clave es la escena del cuadro, así cada instancia
+## de esa escena muestra la misma imagen.
+const CUADROS := [
+	{"clave": "res://objetos/cuadros/portarretrato_fotografia_familiar.tscn", "nombre": "Portarretrato familiar"},
+	{"clave": "res://objetos/cuadros/recuerdo_familiar_cuadro_01.tscn", "nombre": "Recuerdo familiar 1"},
+	{"clave": "res://objetos/cuadros/recuerdo_familiar_cuadro_02.tscn", "nombre": "Recuerdo familiar 2"},
+	{"clave": "res://objetos/cuadros/recuerdo_familiar_cuadro_03.tscn", "nombre": "Recuerdo familiar 3"},
+	{"clave": "res://objetos/cuadros/recuerdo_familiar_cuadro_04.tscn", "nombre": "Recuerdo familiar 4"},
+	{"clave": "res://objetos/cuadros/recuerdo_familiar_cuadro_05.tscn", "nombre": "Recuerdo familiar 5"},
+	{"clave": "res://objetos/cuadros/dibujo_de_los_hijos_casa.tscn", "nombre": "Dibujo de la casa"},
+	{"clave": "res://objetos/cuadros/dibujo_de_los_hijos_familia.tscn", "nombre": "Dibujo de la familia"},
+]
+
+var volumen_general := 0.8
+var volumen_musica := 0.6
+var silencio := false
+## clave del cuadro -> ruta en user:// de la copia de la imagen elegida.
+var imagenes: Dictionary = {}
+## Ruta en user:// de la canción elegida; vacía para la predeterminada.
+var musica_personal := ""
+
+var reproductor: AudioStreamPlayer
+var _texturas: Dictionary = {}
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if AudioServer.get_bus_index(BUS_MUSICA) == -1:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, BUS_MUSICA)
+		AudioServer.set_bus_send(AudioServer.bus_count - 1, &"Master")
+	_cargar()
+	reproductor = AudioStreamPlayer.new()
+	reproductor.bus = BUS_MUSICA
+	add_child(reproductor)
+	_aplicar_volumen()
+	_poner_musica()
+
+func _exit_tree() -> void:
+	# Libera la reproducción al cerrar el juego para no dejar el stream vivo.
+	reproductor.stop()
+	reproductor.stream = null
+
+# --- Cuadros -----------------------------------------------------------------
+
+## Textura elegida para el cuadro, o null si usa la imagen predeterminada.
+func textura(clave: String) -> Texture2D:
+	if not imagenes.has(clave):
+		return null
+	if not _texturas.has(clave):
+		var imagen := Image.load_from_file(imagenes[clave])
+		if imagen == null or imagen.is_empty():
+			push_warning("No se pudo leer la imagen de %s; se usa la predeterminada." % clave)
+			imagenes.erase(clave)
+			return null
+		imagen.generate_mipmaps()
+		_texturas[clave] = ImageTexture.create_from_image(imagen)
+	return _texturas[clave]
+
+## Copia la imagen elegida dentro de user:// para que siga disponible aunque se
+## mueva o borre el archivo original. Devuelve un mensaje de error o "".
+func asignar_imagen(clave: String, ruta: String) -> String:
+	if ruta.get_extension().to_lower() not in EXTENSIONES_IMAGEN:
+		return "Formato no compatible. Usa PNG, JPG o WEBP."
+	var imagen := Image.load_from_file(ruta)
+	if imagen == null or imagen.is_empty():
+		return "No se pudo abrir la imagen."
+	var lado := maxi(imagen.get_width(), imagen.get_height())
+	if lado > LADO_MAXIMO:
+		var factor := float(LADO_MAXIMO) / lado
+		imagen.resize(roundi(imagen.get_width() * factor), roundi(imagen.get_height() * factor), Image.INTERPOLATE_LANCZOS)
+	DirAccess.make_dir_recursive_absolute(CARPETA_IMAGENES)
+	var destino := "%s/%s.png" % [CARPETA_IMAGENES, clave.get_file().get_basename()]
+	if imagen.save_png(destino) != OK:
+		return "No se pudo guardar la imagen."
+	imagenes[clave] = destino
+	_texturas.erase(clave)
+	guardar()
+	cuadro_cambiado.emit(clave)
+	return ""
+
+func quitar_imagen(clave: String) -> void:
+	if not imagenes.has(clave):
+		return
+	DirAccess.remove_absolute(imagenes[clave])
+	imagenes.erase(clave)
+	_texturas.erase(clave)
+	guardar()
+	cuadro_cambiado.emit(clave)
+
+func restablecer_cuadros() -> void:
+	for clave in imagenes.keys():
+		quitar_imagen(clave)
+
+# --- Sonido ------------------------------------------------------------------
+
+func establecer_volumen_general(valor: float) -> void:
+	volumen_general = clampf(valor, 0.0, 1.0)
+	_aplicar_volumen()
+	guardar()
+
+func establecer_volumen_musica(valor: float) -> void:
+	volumen_musica = clampf(valor, 0.0, 1.0)
+	_aplicar_volumen()
+	guardar()
+
+func establecer_silencio(valor: bool) -> void:
+	silencio = valor
+	_aplicar_volumen()
+	guardar()
+
+func asignar_musica(ruta: String) -> String:
+	var extension := ruta.get_extension().to_lower()
+	if extension not in EXTENSIONES_MUSICA:
+		return "Formato no compatible. Usa MP3, OGG o WAV."
+	if _cargar_audio(ruta) == null:
+		return "No se pudo abrir la canción."
+	var destino := "user://musica_personal." + extension
+	if FileAccess.file_exists(musica_personal) and musica_personal != destino:
+		DirAccess.remove_absolute(musica_personal)
+	if DirAccess.copy_absolute(ruta, destino) != OK:
+		return "No se pudo guardar la canción."
+	musica_personal = destino
+	guardar()
+	_poner_musica()
+	return ""
+
+func quitar_musica() -> void:
+	if musica_personal.is_empty():
+		return
+	DirAccess.remove_absolute(musica_personal)
+	musica_personal = ""
+	guardar()
+	_poner_musica()
+
+func nombre_musica() -> String:
+	return "Predeterminada" if musica_personal.is_empty() else "Canción personal (%s)" % musica_personal.get_extension().to_upper()
+
+func _aplicar_volumen() -> void:
+	var maestro := AudioServer.get_bus_index(&"Master")
+	AudioServer.set_bus_volume_db(maestro, linear_to_db(maxf(volumen_general, 0.0001)))
+	AudioServer.set_bus_mute(maestro, silencio or volumen_general <= 0.0)
+	var musica := AudioServer.get_bus_index(BUS_MUSICA)
+	AudioServer.set_bus_volume_db(musica, linear_to_db(maxf(volumen_musica, 0.0001)))
+	AudioServer.set_bus_mute(musica, volumen_musica <= 0.0)
+
+func _poner_musica() -> void:
+	var stream: AudioStream = null
+	if not musica_personal.is_empty():
+		stream = _cargar_audio(musica_personal)
+		if stream == null:
+			push_warning("No se pudo cargar la canción personal; se usa la predeterminada.")
+			musica_personal = ""
+	if stream == null:
+		stream = (load(MUSICA_PREDETERMINADA) as AudioStream).duplicate()
+	_repetir(stream)
+	reproductor.stream = stream
+	reproductor.play()
+	musica_cambiada.emit()
+
+func _cargar_audio(ruta: String) -> AudioStream:
+	if not FileAccess.file_exists(ruta):
+		return null
+	match ruta.get_extension().to_lower():
+		"mp3": return AudioStreamMP3.load_from_file(ruta)
+		"ogg": return AudioStreamOggVorbis.load_from_file(ruta)
+		"wav": return AudioStreamWAV.load_from_file(ruta)
+	return null
+
+func _repetir(stream: AudioStream) -> void:
+	if stream is AudioStreamMP3 or stream is AudioStreamOggVorbis:
+		stream.loop = true
+	elif stream is AudioStreamWAV:
+		var wav := stream as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		wav.loop_end = int(wav.get_length() * wav.mix_rate)
+
+# --- Archivo -----------------------------------------------------------------
+
+func guardar() -> void:
+	var archivo := ConfigFile.new()
+	archivo.set_value("sonido", "volumen_general", volumen_general)
+	archivo.set_value("sonido", "volumen_musica", volumen_musica)
+	archivo.set_value("sonido", "silencio", silencio)
+	archivo.set_value("sonido", "musica_personal", musica_personal)
+	archivo.set_value("cuadros", "imagenes", imagenes)
+	archivo.save(ARCHIVO)
+
+func _cargar() -> void:
+	var archivo := ConfigFile.new()
+	if archivo.load(ARCHIVO) != OK:
+		return
+	volumen_general = archivo.get_value("sonido", "volumen_general", volumen_general)
+	volumen_musica = archivo.get_value("sonido", "volumen_musica", volumen_musica)
+	silencio = archivo.get_value("sonido", "silencio", silencio)
+	musica_personal = archivo.get_value("sonido", "musica_personal", "")
+	var guardadas: Dictionary = archivo.get_value("cuadros", "imagenes", {})
+	for clave in guardadas:
+		if FileAccess.file_exists(guardadas[clave]):
+			imagenes[clave] = guardadas[clave]

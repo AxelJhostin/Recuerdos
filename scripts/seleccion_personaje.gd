@@ -1,6 +1,7 @@
 extends Node3D
 ## Pantalla inicial: muestra a los personajes y permite elegir con cuál jugar.
 ## Flechas ← → o clic en los botones para elegir; Intro o «Comenzar» para jugar.
+## «Personalizar cuadros» abre la configuración antes de entrar.
 
 const ESCENA_JUEGO := "res://node_3d.tscn"
 
@@ -14,7 +15,8 @@ const ESCENA_JUEGO := "res://node_3d.tscn"
 }
 @onready var foco: SpotLight3D = $Foco
 @onready var descripcion: Label = $Interfaz/Panel/Descripcion
-@onready var boton_comenzar: Button = $Interfaz/Panel/Comenzar
+@onready var boton_comenzar: Button = $Interfaz/Panel/Acciones/Comenzar
+@onready var boton_configurar: Button = $Interfaz/Panel/Acciones/Configurar
 
 var elegido: String = ""
 
@@ -24,6 +26,8 @@ func _ready() -> void:
 		boton.pressed.connect(seleccionar.bind(nombre))
 		boton.mouse_entered.connect(seleccionar.bind(nombre))
 	boton_comenzar.pressed.connect(comenzar)
+	# Antes de entrar se pueden elegir las imágenes de los cuadros.
+	boton_configurar.pressed.connect(MenuConfiguracion.abrir.bind(MenuConfiguracion.PESTANA_CUADROS))
 	for nombre in modelos:
 		var reproductor := _reproductor(nombre)
 		if reproductor:

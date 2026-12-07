@@ -23,6 +23,10 @@ El juego empieza con la selección de la Abuelita o el Abuelito (flechas o clic 
 
 Para inspeccionar un cuadro o dibujo, acércate con las manos libres y pulsa **E**. La vista pasa a primera persona y muestra el marco entre las manos del personaje. Usa las flechas para girarlo, **Z / X** para acercar o alejar la vista y pulsa **E**, **Q** o **Esc** para devolverlo a su lugar. La postura de los brazos se calcula durante la inspección.
 
+### Configuración
+
+La ruedita de la esquina superior derecha abre la configuración en cualquier pantalla y pausa el juego mientras está abierta (se cierra con **Cerrar** o **Esc**). En **Sonido** se ajustan el volumen general y el de la música, se puede silenciar todo y elegir una canción propia (MP3, OGG o WAV). En **Cuadros** se elige la imagen de cada cuadro (PNG, JPG o WEBP); la imagen se centra y recorta a la proporción del marco. Desde la selección de personaje, **Personalizar cuadros** abre directamente esa pestaña antes de entrar. Lo que no se configura usa la imagen o la música predeterminadas, y **Predeterminada** o **Restablecer** vuelven a ellas. Las elecciones se guardan en `user://configuracion.cfg` y las copias de las imágenes en `user://cuadros/`.
+
 ## Organización
 
 - `project.godot` y `node_3d.tscn` contienen la configuración y el nivel jugable. F5 comienza en la selección de personaje.
@@ -30,6 +34,7 @@ Para inspeccionar un cuadro o dibujo, acércate con las manos libres y pulsa **E
 - `objetos/` reúne escenas de muebles, cuadros, plantas, juguetes y recuerdos con sus zonas y colisiones.
 - `escenas/` contiene la escena de la arquitectura y el entorno.
 - `scripts/` contiene el movimiento, la cámara, el transporte de objetos y la personalización de cuadros.
+- `audio/` contiene la música de fondo predeterminada.
 - `creditos/` documenta fuentes y licencias de los recursos externos.
 - `Fuentes_Blender/Personajes/` incluye los personajes editables, exportaciones y fuentes de conversión.
 - `Fuentes_Blender/Recursos/` incluye los escenarios editables, fotos, modelos descargados y sus licencias. El archivo `.gdignore` evita que Godot importe esta carpeta como parte del juego.

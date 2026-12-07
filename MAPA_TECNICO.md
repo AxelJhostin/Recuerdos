@@ -4,7 +4,7 @@ Revisado el 5 de diciembre de 2026 a partir de los archivos del repositorio. Es 
 
 ## Inicio y estructura
 
-`project.godot` configura Godot 4.7, Forward Plus, Jolt y el autoload `Partida`. La escena inicial es `escenas/seleccion_personaje.tscn`; `scripts/seleccion_personaje.gd` guarda la elección en `Partida` y carga `node_3d.tscn`.
+`project.godot` configura Godot 4.7, Forward Plus, Jolt y los autoloads `Partida`, `Configuracion` y `MenuConfiguracion`. La escena inicial es `escenas/seleccion_personaje.tscn`; `scripts/seleccion_personaje.gd` guarda la elección en `Partida` y carga `node_3d.tscn`.
 
 `node_3d.tscn` reúne a la jugadora, la cámara, el oso, la interfaz, `escenas/casa_y_patio.tscn` y las escenas de `objetos/`. Su raíz usa `scripts/agarre_oso.gd`. El nodo `Jugadora` usa `scripts/caminar.gd` y su `SoporteCamara`, `scripts/camara_seguimiento.gd`.
 
@@ -18,6 +18,7 @@ Revisado el 5 de diciembre de 2026 a partir de los archivos del repositorio. Es 
 | Recoger y colocar objetos; interacción con asientos | `scripts/agarre_oso.gd`, `scripts/caminar.gd`, escenas correspondientes en `objetos/` |
 | Inspeccionar fotografías y dibujos | `scripts/inspeccion_cuadro.gd`, `scripts/cuadro.gd`, `objetos/cuadros/` |
 | Cielo de tarde | `scripts/cielo_tarde.gd` extiende Sky3D. `CasaYPatio/Ambiente` usa el complemento de `addons/sky_3d/`, con hora fija y disco alineado con `LuzSolar`. |
+| Configuración, música e imágenes de los cuadros | `scripts/configuracion.gd` guarda preferencias, copia imágenes a `user://cuadros/`, crea el bus `Musica` y reproduce `audio/musica_fondo.mp3` o la canción elegida. `scripts/menu_configuracion.gd` dibuja la ruedita y la ventana (pausa el árbol). `scripts/cuadro.gd` usa la imagen configurada según la ruta de su escena y recurre a la original si no hay ninguna. |
 | Guía de controles | `scripts/guia_controles.gd`, interfaz de `node_3d.tscn` |
 | Límites del patio | `CasaYPatio/LimitesPatio` en `escenas/casa_y_patio.tscn` tiene cinco cajas invisibles en la capa 5. Cierran ambos costados, el fondo y los huecos junto a la casa. |
 | Casa y patio | `escenas/casa_y_patio.tscn`, `node_3d.tscn`, `modelos/` |
