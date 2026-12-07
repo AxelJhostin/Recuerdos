@@ -5,7 +5,7 @@ const EXPLORACION := [
 	["↑ ↓", "Avanzar / retroceder"],
 	["← →", "Girar"],
 	["Shift", "Correr"],
-	["E", "Recoger / observar"],
+	["E", "Recoger / observar / radio"],
 	["E / Q", "Colocar"],
 	["F", "Sentarse / levantarse"],
 	["G", "Abrir / cerrar puerta"],

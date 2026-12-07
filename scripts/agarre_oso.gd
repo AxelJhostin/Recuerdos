@@ -2,6 +2,9 @@ extends Node3D
 
 # Las escenas que pertenezcan a este grupo se pueden transportar.
 const GRUPO_TRANSPORTABLE := &"objetos_transportables"
+# Objetos que se activan con E sin recogerlos, como la radio. Deben tener los
+# métodos usar() y texto_uso().
+const GRUPO_USABLE := &"objetos_usables"
 
 @onready var oso: Node3D = $Osito_Innerscene
 @onready var area_oso: Area3D = $Osito_Innerscene/AreaOso
@@ -73,7 +76,7 @@ func _objetivos_cercanos() -> Array[Area3D]:
 	var opciones: Array[Area3D] = []
 	for area in zona_interaccion.get_overlapping_areas():
 		var objeto := area.get_parent()
-		if objeto.is_in_group(GRUPO_TRANSPORTABLE) or objeto.has_method("aplicar_fotografia"):
+		if objeto.is_in_group(GRUPO_TRANSPORTABLE) or objeto.is_in_group(GRUPO_USABLE) or objeto.has_method("aplicar_fotografia"):
 			opciones.append(area)
 	var alcance := zona_interaccion.get_node("CollisionShape3D") as CollisionShape3D
 	var frente := alcance.global_position + _direccion_frente() * 0.65
@@ -94,8 +97,23 @@ func _objeto_cercano() -> Area3D:
 		return objetivo
 	return null
 
+## Objeto usable (radio) si es el objetivo actual y no se lleva nada en las manos.
+func _usable_cercano() -> Node:
+	if is_instance_valid(objeto_en_manos):
+		return null
+	var objetivo := _objetivo_actual()
+	if objetivo and objetivo.get_parent().is_in_group(GRUPO_USABLE):
+		return objetivo.get_parent()
+	return null
+
 func _interactuar() -> void:
 	if inspeccion.activo:
+		return
+	# También funciona sentada, por ejemplo para encender la radio.
+	var usable := _usable_cercano()
+	if usable:
+		usable.usar()
+		_actualizar_indicacion()
 		return
 	if not is_instance_valid(objeto_en_manos) and inspeccion.cercano():
 		inspeccion.comenzar(inspeccion.cercano())
@@ -229,7 +247,10 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 		return
 	guia.mostrar_inspeccion(false)
 	var detalles := PackedStringArray()
-	if not is_instance_valid(objeto_en_manos) and inspeccion.cercano():
+	var usable := _usable_cercano()
+	if usable:
+		detalles.append(usable.texto_uso())
+	elif not is_instance_valid(objeto_en_manos) and inspeccion.cercano():
 		detalles.append("E para observar: " + inspeccion.cercano().name)
 	if jugadora.sentada:
 		detalles.append("F o flechas para levantarse")
@@ -254,7 +275,7 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 				if distancia < distancia_minima:
 					cercano = candidata
 					distancia_minima = distancia
-			if cercano and not inspeccion.cercano():
+			if cercano and not inspeccion.cercano() and not usable:
 				detalles.append("Cerca de " + str(cercano.get_parent().name))
 	if not is_instance_valid(objeto_en_manos) and _objetivos_cercanos().size() > 1:
 		detalles.append("Tab para elegir otro objeto cercano")

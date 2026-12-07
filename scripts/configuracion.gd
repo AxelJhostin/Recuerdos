@@ -14,6 +14,11 @@ const BUS_MUSICA := &"Musica"
 const LADO_MAXIMO := 2048
 const EXTENSIONES_IMAGEN := ["png", "jpg", "jpeg", "webp", "bmp", "tga", "svg"]
 const EXTENSIONES_MUSICA := ["mp3", "ogg", "wav"]
+## Sube cuando cambian los volúmenes predeterminados; los guardados con una
+## versión anterior se descartan una vez para aplicar los nuevos valores.
+const VERSION_VOLUMEN := 2
+## Decibelios con los que se apaga la música de fondo mientras suena la radio.
+const FONDO_SILENCIADO_DB := -40.0
 
 ## Cuadros configurables. La clave es la escena del cuadro, así cada instancia
 ## de esa escena muestra la misma imagen.
@@ -28,8 +33,10 @@ const CUADROS := [
 	{"clave": "res://objetos/cuadros/dibujo_de_los_hijos_familia.tscn", "nombre": "Dibujo de la familia"},
 ]
 
-var volumen_general := 0.8
-var volumen_musica := 0.6
+# Con 0,8 × 0,6 la música sonaba muy baja. Al 100 % suena el doble (+6 dB);
+# el nivel anterior equivale ahora al deslizador de música a la mitad.
+var volumen_general := 1.0
+var volumen_musica := 1.0
 var silencio := false
 ## clave del cuadro -> ruta en user:// de la copia de la imagen elegida.
 var imagenes: Dictionary = {}
@@ -40,6 +47,8 @@ var musica_personal := ""
 
 var reproductor: AudioStreamPlayer
 var _texturas: Dictionary = {}
+var _fondo_pausado := false
+var _fundido: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -188,7 +197,24 @@ func _poner_musica() -> void:
 	_repetir(stream)
 	reproductor.stream = stream
 	reproductor.play()
+	reproductor.stream_paused = _fondo_pausado
 	musica_cambiada.emit()
+
+## La radio de la sala llama a esta función: la música de fondo se apaga con
+## un fundido mientras la radio suena y vuelve al apagarla.
+func pausar_fondo(pausar: bool) -> void:
+	if pausar == _fondo_pausado or reproductor == null:
+		return
+	_fondo_pausado = pausar
+	if _fundido:
+		_fundido.kill()
+	_fundido = create_tween()
+	if pausar:
+		_fundido.tween_property(reproductor, "volume_db", FONDO_SILENCIADO_DB, 0.8)
+		_fundido.tween_callback(func() -> void: reproductor.stream_paused = true)
+	else:
+		reproductor.stream_paused = false
+		_fundido.tween_property(reproductor, "volume_db", 0.0, 1.2)
 
 func _cargar_audio(ruta: String) -> AudioStream:
 	if not FileAccess.file_exists(ruta):
@@ -212,6 +238,7 @@ func _repetir(stream: AudioStream) -> void:
 
 func guardar() -> void:
 	var archivo := ConfigFile.new()
+	archivo.set_value("sonido", "version_volumen", VERSION_VOLUMEN)
 	archivo.set_value("sonido", "volumen_general", volumen_general)
 	archivo.set_value("sonido", "volumen_musica", volumen_musica)
 	archivo.set_value("sonido", "silencio", silencio)
@@ -224,8 +251,9 @@ func _cargar() -> void:
 	var archivo := ConfigFile.new()
 	if archivo.load(ARCHIVO) != OK:
 		return
-	volumen_general = archivo.get_value("sonido", "volumen_general", volumen_general)
-	volumen_musica = archivo.get_value("sonido", "volumen_musica", volumen_musica)
+	if archivo.get_value("sonido", "version_volumen", 1) >= VERSION_VOLUMEN:
+		volumen_general = archivo.get_value("sonido", "volumen_general", volumen_general)
+		volumen_musica = archivo.get_value("sonido", "volumen_musica", volumen_musica)
 	silencio = archivo.get_value("sonido", "silencio", silencio)
 	musica_personal = archivo.get_value("sonido", "musica_personal", "")
 	var guardadas: Dictionary = archivo.get_value("cuadros", "imagenes", {})
