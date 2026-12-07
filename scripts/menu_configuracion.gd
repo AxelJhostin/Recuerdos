@@ -184,7 +184,7 @@ func _crear_pestana_cuadros() -> Control:
 	margen.name = "Cuadros"
 
 	var explicacion := Label.new()
-	explicacion.text = "Elige las fotografías o dibujos que aparecerán en cada cuadro. Los que no cambies muestran su imagen original."
+	explicacion.text = "Cada imagen se ajusta completa a su marco, sin deformarse. Si sobra espacio, se añade un margen crema. Los cuadros que no cambies conservan su imagen original."
 	explicacion.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	explicacion.add_theme_color_override("font_color", Color(0.45, 0.36, 0.3))
 	caja.add_child(explicacion)

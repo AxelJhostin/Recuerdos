@@ -25,7 +25,7 @@ Para inspeccionar un cuadro o dibujo, acércate con las manos libres y pulsa **E
 
 ### Configuración
 
-La ruedita de la esquina superior derecha abre la configuración en cualquier pantalla y pausa el juego mientras está abierta (se cierra con **Cerrar** o **Esc**). En **Sonido** se ajustan el volumen general y el de la música, se puede silenciar todo y elegir una canción propia (MP3, OGG o WAV). En **Cuadros** se elige la imagen de cada cuadro (PNG, JPG o WEBP); la imagen se centra y recorta a la proporción del marco. Desde la selección de personaje, **Personalizar cuadros** abre directamente esa pestaña antes de entrar. Lo que no se configura usa la imagen o la música predeterminadas, y **Predeterminada** o **Restablecer** vuelven a ellas. Las elecciones se guardan en `user://configuracion.cfg` y las copias de las imágenes en `user://cuadros/`.
+La ruedita de la esquina superior derecha abre la configuración en cualquier pantalla y pausa el juego mientras está abierta (se cierra con **Cerrar** o **Esc**). En **Sonido** se ajustan el volumen general y el de la música, se puede silenciar todo y elegir una canción propia (MP3, OGG o WAV). En **Cuadros** se elige la imagen de cada cuadro (PNG, JPG o WEBP); la foto completa se ajusta automáticamente al espacio real del marco conservando sus proporciones, con márgenes crema cuando hace falta. Desde la selección de personaje, **Personalizar cuadros** abre directamente esa pestaña antes de entrar. Lo que no se configura usa la imagen o la música predeterminadas, y **Predeterminada** o **Restablecer** vuelven a ellas. Las elecciones se guardan en `user://configuracion.cfg` y las copias de las imágenes en `user://cuadros/`.
 
 ## Organización
 

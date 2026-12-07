@@ -29,6 +29,8 @@ Revisado el 5 de diciembre de 2026 a partir de los archivos del repositorio. Es 
 
 `partida.gd` centraliza las rutas de los personajes y la búsqueda de sus animaciones. `agarre_oso.gd` crea el controlador de inspección, identifica objetos por el grupo `objetos_transportables` y gestiona su colocación. La inspección usa referencias al esqueleto y huesos de la jugadora; revisa esas dependencias al cambiar personajes o modelos.
 
+`cuadro.gd` normaliza la región UV de la superficie fotográfica y mide sus ejes con la escala del modelo para ajustar las imágenes personalizadas al espacio real del marco. Genera una textura de hasta 2048 píxeles por lado con la foto completa y un paspartú crema, conservando los materiales del marco y el cristal. El mismo ajuste se usa desde el Inspector y desde Configuración, incluidas las fotos guardadas anteriormente.
+
 ## Recursos y documentación
 
 - `modelos/`: modelos y texturas utilizados por Godot. `objetos/`: escenas de cuadros, juguetes, muebles, patio, plantas y recuerdos.

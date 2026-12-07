@@ -1,4 +1,4 @@
-[gd_resource type="WaterResource" format=3]
+[gd_resource type="WaterResource" format=3 uid="uid://blamasfe7eb6w"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_p0a3o"]
 frequency = 0.04
