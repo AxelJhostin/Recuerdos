@@ -19,7 +19,7 @@ git lfs pull
 
 En el gestor de proyectos de Godot, selecciona **Importar**, elige `project.godot` y espera a que termine la importación. Pulsa **F5** para ejecutar la escena principal.
 
-El juego empieza con la selección de la Abuelita o el Abuelito (flechas o clic e Intro). Durante la partida, **↑ / ↓** permiten avanzar y retroceder, **← / →** giran al personaje y **Shift** permite correr. La cámara sigue al personaje desde atrás. Junto a la puerta del pórtico, pulsa **G** para abrirla o cerrarla desde cualquiera de los dos lados. La hoja gira hacia el pórtico. Pulsa **E** o haz clic sobre un objeto cercano para recogerlo. Usa **E** o **Q** para colocarlo sobre una superficie libre. **F** permite sentarse en un asiento cercano y **F** o las flechas sirven para levantarse. Se puede llevar un objeto a la vez.
+El juego empieza con la selección de la Abuelita o el Abuelito (flechas o clic e Intro). Al comenzar, el personaje aparece en el pórtico mirando hacia la puerta de la casa. Pulsa **G** para abrir y **↑** para entrar. Durante la partida, **↑ / ↓** permiten avanzar y retroceder, **← / →** giran al personaje y **Shift** permite correr. La cámara sigue al personaje desde atrás. Junto a la puerta del pórtico, pulsa **G** para abrirla o cerrarla desde cualquiera de los dos lados. La hoja gira hacia el pórtico. Pulsa **E** o haz clic sobre un objeto cercano para recogerlo. Usa **E** o **Q** para colocarlo sobre una superficie libre. **F** permite sentarse en un asiento cercano y **F** o las flechas sirven para levantarse. Se puede llevar un objeto a la vez. Cuando coinciden varios objetos al alcance, pulsa **Tab** para elegir el que anuncia la guía y **E** para actuar sobre él.
 
 Para inspeccionar un cuadro o dibujo, acércate con las manos libres y pulsa **E**. La vista pasa a primera persona y muestra el marco entre las manos del personaje. Usa las flechas para girarlo, **Z / X** para acercar o alejar la vista y pulsa **E**, **Q** o **Esc** para devolverlo a su lugar. La postura de los brazos se calcula durante la inspección.
 
@@ -48,6 +48,10 @@ Antes de comenzar, actualiza tu rama con `git pull`. Coordina con el equipo qué
 Trabaja en una rama, realiza commits con mensajes descriptivos, súbela a GitHub y abre una solicitud de cambios para que el equipo revise la integración. Antes de subir, abre el proyecto en Godot y comprueba la escena modificada. Conserva los archivos `.import`, `.uid` y `.gitattributes`, que ayudan a mantener las referencias y la configuración de importación.
 
 Git LFS guarda los archivos grandes. Cada versión nueva de un binario ocupa almacenamiento adicional y las descargas consumen ancho de banda de la cuenta propietaria. Las personas que clonen el proyecto necesitan Git LFS para recibir el contenido real de esos archivos.
+
+El cielo de la casa usa **Sky3D 2.1**, configurado como una tarde fija a las 16:00. El script `scripts/cielo_tarde.gd` alinea el disco solar con la luz del escenario.
+
+El panorama exterior utiliza **TerraBrush**. Abre `escenas/valle_terrabrush.tscn` y selecciona Terreno para editar el relieve y el lago. La arboleda distante usa imágenes orientadas hacia la cámara, renderizadas a partir del árbol de Poly Haven ya incluido.
 
 ## Créditos
 

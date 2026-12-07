@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://modelos/recuerdos/gafas_de_lectura.glb" id="modelo"]
 
 [sub_resource type="BoxShape3D" id="Deteccion"]
-size = Vector3(0.246000, 0.030000, 0.221364)
+size = Vector3(0.246000, 0.120000, 0.221364)
 
 [node name="Gafas de lectura" type="Node3D" groups=["objetos_transportables"]]
 

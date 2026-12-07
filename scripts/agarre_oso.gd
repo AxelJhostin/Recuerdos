@@ -23,6 +23,7 @@ var limites_objeto: AABB
 var centro_relativo := Vector3.ZERO
 var mensaje_colocacion := ""
 var tiempo_indicacion := 0.0
+var objetivo_elegido: Area3D
 
 func _ready() -> void:
 	inspeccion = Node3D.new()
@@ -47,6 +48,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_E: _interactuar.call_deferred()
+			KEY_TAB:
+				var opciones := _objetivos_cercanos()
+				if opciones.size() > 1 and not is_instance_valid(objeto_en_manos):
+					objetivo_elegido = opciones[(opciones.find(_objetivo_actual()) + 1) % opciones.size()]
+					_actualizar_indicacion()
+					get_viewport().set_input_as_handled()
 			KEY_Q:
 				if is_instance_valid(objeto_en_manos): _colocar_objeto.call_deferred()
 			KEY_F: _alternar_asiento.call_deferred()
@@ -62,25 +69,30 @@ func _area_de(objeto: Node) -> Area3D:
 		return area_oso
 	return objeto.get_node_or_null("ZonaInteraccion") as Area3D
 
-func _objeto_cercano() -> Area3D:
-	var cercano: Area3D
-	var distancia_minima := INF
-	var alcance := zona_interaccion.get_node("CollisionShape3D") as CollisionShape3D
-	var objetivo := alcance.global_position + _direccion_frente() * 0.65
+func _objetivos_cercanos() -> Array[Area3D]:
+	var opciones: Array[Area3D] = []
 	for area in zona_interaccion.get_overlapping_areas():
-		if not is_instance_valid(area) or not area.get_parent().is_in_group(GRUPO_TRANSPORTABLE):
-			continue
-		var forma := area.get_node_or_null("CollisionShape3D") as CollisionShape3D
-		if not forma:
-			continue
-		var diferencia := forma.global_position - objetivo
-		# Al mirar una fila de macetas importa más la dirección que la altura.
-		diferencia.y *= 0.25
-		var distancia := diferencia.length_squared()
-		if distancia < distancia_minima:
-			cercano = area
-			distancia_minima = distancia
-	return cercano
+		var objeto := area.get_parent()
+		if objeto.is_in_group(GRUPO_TRANSPORTABLE) or objeto.has_method("aplicar_fotografia"):
+			opciones.append(area)
+	var alcance := zona_interaccion.get_node("CollisionShape3D") as CollisionShape3D
+	var frente := alcance.global_position + _direccion_frente() * 0.65
+	opciones.sort_custom(func(a: Area3D, b: Area3D):
+		return a.global_position.distance_squared_to(frente) < b.global_position.distance_squared_to(frente))
+	return opciones
+
+func _objetivo_actual() -> Area3D:
+	var opciones := _objetivos_cercanos()
+	if is_instance_valid(objetivo_elegido) and objetivo_elegido in opciones:
+		return objetivo_elegido
+	objetivo_elegido = null
+	return opciones[0] if not opciones.is_empty() else null
+
+func _objeto_cercano() -> Area3D:
+	var objetivo := _objetivo_actual()
+	if objetivo and objetivo.get_parent().is_in_group(GRUPO_TRANSPORTABLE):
+		return objetivo
+	return null
 
 func _interactuar() -> void:
 	if inspeccion.activo:
@@ -242,8 +254,10 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 				if distancia < distancia_minima:
 					cercano = candidata
 					distancia_minima = distancia
-			if cercano:
+			if cercano and not inspeccion.cercano():
 				detalles.append("Cerca de " + str(cercano.get_parent().name))
+	if not is_instance_valid(objeto_en_manos) and _objetivos_cercanos().size() > 1:
+		detalles.append("Tab para elegir otro objeto cercano")
 	indicacion.text = "\n".join(detalles).replace("Osito_Innerscene", "Osito") if not detalles.is_empty() else "Acércate a un objeto para interactuar"
 
 func _asiento_cercano() -> Node3D:

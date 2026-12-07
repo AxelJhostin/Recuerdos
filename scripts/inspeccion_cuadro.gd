@@ -27,17 +27,10 @@ func _ready() -> void:
 	camara.add_child(giro)
 
 func cercano() -> Node3D:
-	var resultado: Node3D
-	var menor := INF
-	for area in jugador.zona_interaccion.get_overlapping_areas():
-		var objeto := area.get_parent() as Node3D
-		if not objeto or not objeto.has_method("aplicar_fotografia"):
-			continue
-		var distancia_cuadro := jugador.global_position.distance_squared_to(area.global_position)
-		if distancia_cuadro < menor:
-			menor = distancia_cuadro
-			resultado = objeto
-	return resultado
+	var area: Area3D = get_parent()._objetivo_actual()
+	if area and area.get_parent().has_method("aplicar_fotografia"):
+		return area.get_parent() as Node3D
+	return null
 
 func comenzar(objeto: Node3D) -> void:
 	if activo or not objeto or jugador.sentada:

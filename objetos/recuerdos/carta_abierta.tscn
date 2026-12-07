@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://modelos/recuerdos/carta_abierta.glb" id="modelo"]
 
 [sub_resource type="BoxShape3D" id="Deteccion"]
-size = Vector3(0.300000, 0.030000, 0.220000)
+size = Vector3(0.300000, 0.120000, 0.220000)
 
 [node name="Carta abierta" type="Node3D" groups=["objetos_transportables"]]
 

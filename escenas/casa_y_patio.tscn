@@ -1,24 +1,15 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://modelos/arquitectura/casa_y_patio.glb" id="1_escenario"]
 
 [ext_resource type="PackedScene" path="res://escenas/fachada_portico.tscn" id="fachada"]
 
-[ext_resource type="PackedScene" path="res://modelos/paisaje/valle_exterior.glb" id="paisaje"]
+[ext_resource type="PackedScene" path="res://escenas/valle_terrabrush.tscn" id="paisaje"]
 
-[sub_resource type="ProceduralSkyMaterial" id="CieloTarde"]
-energy_multiplier = 0.45
-sky_top_color = Color(0.37, 0.57, 0.8, 1)
-sky_horizon_color = Color(0.83, 0.86, 0.88, 1)
-ground_horizon_color = Color(0.83, 0.86, 0.88, 1)
-ground_bottom_color = Color(0.41, 0.38, 0.33, 1)
-
-[sub_resource type="Sky" id="Sky_tarde"]
-sky_material = SubResource("CieloTarde")
+[ext_resource type="Script" path="res://scripts/cielo_tarde.gd" id="cielo_tarde"]
 
 [sub_resource type="Environment" id="Environment_recuerdos"]
 background_mode = 2
-sky = SubResource("Sky_tarde")
 ambient_light_source = 2
 ambient_light_color = Color(0.97, 0.92, 0.86, 1)
 ambient_light_sky_contribution = 0.12
@@ -44,6 +35,15 @@ size = Vector3(3.55, 0.035, 0.56)
 [sub_resource type="BoxShape3D" id="ColisionAcceso"]
 size = Vector3(3.55, 0.035, 0.56)
 
+[sub_resource type="BoxShape3D" id="LimiteLateralPatio"]
+size = Vector3(0.2, 4, 12)
+
+[sub_resource type="BoxShape3D" id="LimiteFondoPatio"]
+size = Vector3(12.36, 4, 0.2)
+
+[sub_resource type="BoxShape3D" id="CierreJuntoCasa"]
+size = Vector3(1.8, 4, 0.2)
+
 [node name="CasaYPatio" type="Node3D"]
 
 [node name="Arquitectura" parent="." instance=ExtResource("1_escenario")]
@@ -53,6 +53,7 @@ position = Vector3(0, 0, 4.25)
 
 [node name="Ambiente" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_recuerdos")
+script = ExtResource("cielo_tarde")
 
 [node name="LuzSolar" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-27, 158, 0)
@@ -83,3 +84,28 @@ mesh = SubResource("TablonAcceso")
 shape = SubResource("ColisionAcceso")
 
 [node name="ValleExterior" parent="." instance=ExtResource("paisaje")]
+
+
+[node name="LimitesPatio" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Izquierda" type="CollisionShape3D" parent="LimitesPatio"]
+position = Vector3(-6.08, 1.5, -10.1)
+shape = SubResource("LimiteLateralPatio")
+
+[node name="Derecha" type="CollisionShape3D" parent="LimitesPatio"]
+position = Vector3(6.08, 1.5, -10.1)
+shape = SubResource("LimiteLateralPatio")
+
+[node name="Fondo" type="CollisionShape3D" parent="LimitesPatio"]
+position = Vector3(0, 1.5, -15.98)
+shape = SubResource("LimiteFondoPatio")
+
+[node name="CierreIzquierdoCasa" type="CollisionShape3D" parent="LimitesPatio"]
+position = Vector3(-5.28, 1.5, -4.25)
+shape = SubResource("CierreJuntoCasa")
+
+[node name="CierreDerechoCasa" type="CollisionShape3D" parent="LimitesPatio"]
+position = Vector3(5.28, 1.5, -4.25)
+shape = SubResource("CierreJuntoCasa")

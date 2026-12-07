@@ -1,0 +1,27 @@
+[gd_resource type="WaterResource" format=3]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_p0a3o"]
+frequency = 0.04
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_k5ma1"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_p0a3o")
+as_normal_map = true
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_rwlfl"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_p0a3o")
+
+[resource]
+waterFactor = 3.0
+waterColor = Color(0.22352941, 0.49803922, 0.5294118, 1)
+waterFresnelColor = Color(0.49019608, 0.70980394, 0.7176471, 1)
+waterMetallic = 0.0
+waterRoughness = 0.25
+waterNormalMap = SubResource("NoiseTexture2D_k5ma1")
+waterNormalMap2 = SubResource("NoiseTexture2D_k5ma1")
+waterStrength = 0.25
+waterWave = SubResource("NoiseTexture2D_rwlfl")
+waterHeightScale = 0.025

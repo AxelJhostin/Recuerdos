@@ -1,23 +1,22 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://vqupxkxjhmm6"]
+
+[sub_resource type="Gradient" id="Verdes"]
+colors = PackedColorArray(0.24, 0.37, 0.17, 1, 0.44, 0.55, 0.28, 1)
 
 [sub_resource type="FastNoiseLite" id="Ruido"]
 frequency = 0.025
 fractal_octaves = 3
 
-[sub_resource type="Gradient" id="Verdes"]
-colors = PackedColorArray(0.24, 0.37, 0.17, 1, 0.44, 0.55, 0.28, 1)
-
 [sub_resource type="NoiseTexture2D" id="Cesped"]
 width = 256
 height = 256
-seamless = true
 noise = SubResource("Ruido")
 color_ramp = SubResource("Verdes")
+seamless = true
 
 [resource]
 albedo_texture = SubResource("Cesped")
-roughness = 1.0
 metallic_specular = 0.15
+uv1_scale = Vector3(0.25, 0.25, 0.25)
 uv1_triplanar = true
 uv1_world_triplanar = true
-uv1_scale = Vector3(0.25, 0.25, 0.25)

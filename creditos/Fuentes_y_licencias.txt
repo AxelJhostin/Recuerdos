@@ -99,3 +99,13 @@ Ver Prompts_dibujos_infantiles.txt. No son dibujos reales del usuario.
 Baúl: geometría existente refinada con vetas procedurales, juntas y remaches.
 Radio original sustituida por un reproductor de casetes. Cesta y florero
 sustituidos por modelos de Poly Haven.
+
+Sky3D 2.1 — Cory Petkovsek, J. Cuéllar y colaboradores.
+Complemento de cielo atmosférico incluido en addons/sky_3d/.
+Licencia y recursos de terceros en addons/sky_3d/LICENSE.txt y ThirdParty.md.
+Configuración local para una tarde fija en Recuerdos.
+
+TerraBrush — spimort. Complemento de terreno mediante GDExtension.
+https://github.com/spimort/TerraBrush
+Licencia MIT conservada en addons/terrabrush/LICENSE.
+Arboleda distante renderizada desde Tree Small 02 de Poly Haven, CC0.

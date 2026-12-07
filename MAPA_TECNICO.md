@@ -14,13 +14,15 @@ Revisado el 5 de diciembre de 2026 a partir de los archivos del repositorio. Es 
 | --- | --- |
 | Selección y datos de personajes | `escenas/seleccion_personaje.tscn`, `scripts/seleccion_personaje.gd`, `scripts/partida.gd` |
 | Movimiento, animaciones y asientos | `scripts/caminar.gd`, `scripts/partida.gd`, `node_3d.tscn` |
-| Cámara de seguimiento | `scripts/camara_seguimiento.gd` regula la distancia del brazo cerca del grupo `umbrales_camara`. La fachada incluye el área `Umbral` en ese grupo. |
+| Cámara de seguimiento | `scripts/camara_seguimiento.gd` elige una diagonal frontal al sentarse y vuelve detrás al levantarse. También regula la distancia del brazo cerca del grupo `umbrales_camara`. La fachada incluye el área `Umbral` en ese grupo. |
 | Recoger y colocar objetos; interacción con asientos | `scripts/agarre_oso.gd`, `scripts/caminar.gd`, escenas correspondientes en `objetos/` |
 | Inspeccionar fotografías y dibujos | `scripts/inspeccion_cuadro.gd`, `scripts/cuadro.gd`, `objetos/cuadros/` |
+| Cielo de tarde | `scripts/cielo_tarde.gd` extiende Sky3D. `CasaYPatio/Ambiente` usa el complemento de `addons/sky_3d/`, con hora fija y disco alineado con `LuzSolar`. |
 | Guía de controles | `scripts/guia_controles.gd`, interfaz de `node_3d.tscn` |
+| Límites del patio | `CasaYPatio/LimitesPatio` en `escenas/casa_y_patio.tscn` tiene cinco cajas invisibles en la capa 5. Cierran ambos costados, el fondo y los huecos junto a la casa. |
 | Casa y patio | `escenas/casa_y_patio.tscn`, `node_3d.tscn`, `modelos/` |
 | Puerta y pórtico | `escenas/fachada_portico.tscn` y `scripts/puerta_portico.gd` controlan el giro de la hoja y su colisión. |
-| Iluminación, acceso al banco y paisaje | `escenas/casa_y_patio.tscn` contiene el sol, el entorno, la rampa `AccesoPergola` y la instancia `ValleExterior`. El paisaje se importa desde `modelos/paisaje/valle_exterior.glb`. |
+| Iluminación, acceso al banco y paisaje | `escenas/casa_y_patio.tscn` contiene el sol, el entorno, la rampa `AccesoPergola` y la instancia `ValleExterior`. El panorama usa `escenas/valle_terrabrush.tscn`, con un nodo TerraBrush, lago y arboleda distante. Sus mapas editables están en `modelos/paisaje/terrabrush/`. |
 | Postura al transportar objetos | `scripts/pose_transporte.gd` estabiliza los brazos. Los objetos ajustados tienen un marcador `ContactoMano`. |
 | Modelos originales de Blender | `Fuentes_Blender/Personajes/`, `Fuentes_Blender/Recursos/` |
 

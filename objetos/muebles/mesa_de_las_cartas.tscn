@@ -5,8 +5,9 @@
 [sub_resource type="BoxShape3D" id="Deteccion"]
 size = Vector3(1.251889, 0.740000, 1.251889)
 
-[sub_resource type="BoxShape3D" id="Solido"]
-size = Vector3(1.251889, 0.740000, 1.251889)
+[sub_resource type="CylinderShape3D" id="Solido"]
+height = 0.74
+radius = 0.6259445
 
 [node name="Mesa de las cartas" type="Node3D"]
 
