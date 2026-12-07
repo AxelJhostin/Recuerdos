@@ -99,3 +99,8 @@ Ver Prompts_dibujos_infantiles.txt. No son dibujos reales del usuario.
 Baúl: geometría existente refinada con vetas procedurales, juntas y remaches.
 Radio original sustituida por un reproductor de casetes. Cesta y florero
 sustituidos por modelos de Poly Haven.
+
+MÚSICA DE FONDO
+Archivo: audio/musica_fondo.mp3
+Pieza original generada por síntesis para este proyecto (vals tranquilo en Fa mayor, 40 s en bucle).
+No usa grabaciones, muestras ni melodías de terceros.

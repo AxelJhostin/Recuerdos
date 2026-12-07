@@ -18,6 +18,8 @@ config/icon="res://interfaz/icon.svg"
 [autoload]
 
 Partida="*res://scripts/partida.gd"
+Configuracion="*res://scripts/configuracion.gd"
+MenuConfiguracion="*res://scripts/menu_configuracion.gd"
 
 [display]
 

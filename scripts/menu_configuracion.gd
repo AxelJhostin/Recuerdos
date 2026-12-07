@@ -1,0 +1,423 @@
+extends CanvasLayer
+## Autoload «MenuConfiguracion». Muestra la ruedita de configuración en la esquina
+## de todas las pantallas y abre la vista de configuración con dos pestañas:
+## «Sonido» (volumen y música) y «Cuadros» (imágenes de los marcos).
+## Mientras está abierta, el juego queda en pausa.
+
+const CREMA := Color(0.98, 0.93, 0.84)
+const TINTA := Color(0.25, 0.18, 0.14)
+const VERDE := Color(0.3, 0.46, 0.32)
+const NARANJA := Color(0.78, 0.5, 0.25)
+const PESTANA_SONIDO := 0
+const PESTANA_CUADROS := 1
+
+var boton_engranaje: Button
+var fondo: ColorRect
+var ventana: PanelContainer
+var pestanas: TabContainer
+var dialogo: FileDialog
+var aviso: Label
+
+var deslizador_general: HSlider
+var deslizador_musica: HSlider
+var casilla_silencio: CheckBox
+var etiqueta_musica: Label
+var fichas: Dictionary = {}  # clave -> {miniatura, estado, quitar}
+var _predeterminadas: Dictionary = {}
+var _clave_pendiente := ""
+var _pausaba := false
+
+func _ready() -> void:
+	layer = 100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_crear_engranaje()
+	_crear_ventana()
+	_crear_dialogo()
+	Configuracion.cuadro_cambiado.connect(_actualizar_ficha)
+	Configuracion.musica_cambiada.connect(_actualizar_sonido)
+	ventana.hide()
+	fondo.hide()
+
+func _input(event: InputEvent) -> void:
+	if not abierto():
+		return
+	if event.is_action_pressed("ui_cancel"):
+		cerrar()
+		get_viewport().set_input_as_handled()
+
+func abierto() -> bool:
+	return ventana.visible
+
+func abrir(pestana := PESTANA_SONIDO) -> void:
+	if abierto():
+		pestanas.current_tab = pestana
+		return
+	_pausaba = get_tree().paused
+	get_tree().paused = true
+	pestanas.current_tab = pestana
+	_actualizar_sonido()
+	for clave in fichas:
+		_actualizar_ficha(clave)
+	aviso.text = ""
+	fondo.show()
+	ventana.show()
+	boton_engranaje.hide()
+
+func cerrar() -> void:
+	if not abierto():
+		return
+	ventana.hide()
+	fondo.hide()
+	boton_engranaje.show()
+	get_tree().paused = _pausaba
+
+# --- Construcción ------------------------------------------------------------
+
+func _crear_engranaje() -> void:
+	boton_engranaje = Button.new()
+	boton_engranaje.icon = preload("res://interfaz/engranaje.svg")
+	boton_engranaje.expand_icon = true
+	boton_engranaje.tooltip_text = "Configuración"
+	boton_engranaje.focus_mode = Control.FOCUS_NONE
+	boton_engranaje.custom_minimum_size = Vector2(52, 52)
+	boton_engranaje.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	boton_engranaje.offset_left = -68
+	boton_engranaje.offset_top = 16
+	boton_engranaje.offset_right = -16
+	boton_engranaje.offset_bottom = 68
+	for estado in ["normal", "hover", "pressed"]:
+		var estilo := _estilo(Color(0.17, 0.13, 0.11, 0.55) if estado == "normal" else Color(0.3, 0.46, 0.32, 0.9), 26)
+		estilo.set_content_margin_all(9)
+		boton_engranaje.add_theme_stylebox_override(estado, estilo)
+	boton_engranaje.pressed.connect(abrir)
+	add_child(boton_engranaje)
+
+func _crear_ventana() -> void:
+	fondo = ColorRect.new()
+	fondo.color = Color(0.08, 0.06, 0.05, 0.6)
+	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fondo.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(fondo)
+
+	ventana = PanelContainer.new()
+	ventana.set_anchors_preset(Control.PRESET_CENTER)
+	ventana.custom_minimum_size = Vector2(720, 560)
+	ventana.offset_left = -360
+	ventana.offset_right = 360
+	ventana.offset_top = -280
+	ventana.offset_bottom = 280
+	ventana.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	ventana.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var estilo_ventana := _estilo(CREMA, 18)
+	estilo_ventana.set_content_margin_all(22)
+	estilo_ventana.shadow_color = Color(0, 0, 0, 0.35)
+	estilo_ventana.shadow_size = 18
+	ventana.add_theme_stylebox_override("panel", estilo_ventana)
+	ventana.theme = _tema()
+	add_child(ventana)
+
+	var columna := VBoxContainer.new()
+	columna.add_theme_constant_override("separation", 12)
+	ventana.add_child(columna)
+
+	var cabecera := HBoxContainer.new()
+	columna.add_child(cabecera)
+	var titulo := Label.new()
+	titulo.text = "Configuración"
+	titulo.add_theme_font_size_override("font_size", 30)
+	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabecera.add_child(titulo)
+	var cerrar_x := _boton("Cerrar  ✕", NARANJA)
+	cerrar_x.pressed.connect(cerrar)
+	cabecera.add_child(cerrar_x)
+
+	pestanas = TabContainer.new()
+	pestanas.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	columna.add_child(pestanas)
+	pestanas.add_child(_crear_pestana_sonido())
+	pestanas.add_child(_crear_pestana_cuadros())
+	pestanas.set_tab_title(PESTANA_SONIDO, "  Sonido  ")
+	pestanas.set_tab_title(PESTANA_CUADROS, "  Cuadros  ")
+
+	aviso = Label.new()
+	aviso.add_theme_color_override("font_color", Color(0.65, 0.25, 0.18))
+	aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	columna.add_child(aviso)
+
+func _crear_pestana_sonido() -> Control:
+	var caja := VBoxContainer.new()
+	caja.add_theme_constant_override("separation", 16)
+	var margen := _margen(caja)
+	margen.name = "Sonido"
+
+	deslizador_general = _deslizador(caja, "Volumen general", Configuracion.establecer_volumen_general)
+	deslizador_musica = _deslizador(caja, "Música de fondo", Configuracion.establecer_volumen_musica)
+
+	casilla_silencio = CheckBox.new()
+	casilla_silencio.text = "Silenciar todo"
+	casilla_silencio.toggled.connect(Configuracion.establecer_silencio)
+	caja.add_child(casilla_silencio)
+
+	caja.add_child(HSeparator.new())
+	var titulo := Label.new()
+	titulo.text = "Canción de fondo"
+	titulo.add_theme_font_size_override("font_size", 20)
+	caja.add_child(titulo)
+	etiqueta_musica = Label.new()
+	etiqueta_musica.add_theme_color_override("font_color", Color(0.45, 0.36, 0.3))
+	caja.add_child(etiqueta_musica)
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override("separation", 10)
+	caja.add_child(fila)
+	var elegir := _boton("Elegir canción…", VERDE)
+	elegir.pressed.connect(_elegir_musica)
+	fila.add_child(elegir)
+	var predeterminada := _boton("Usar la predeterminada", NARANJA)
+	predeterminada.pressed.connect(Configuracion.quitar_musica)
+	fila.add_child(predeterminada)
+	return margen
+
+func _crear_pestana_cuadros() -> Control:
+	var caja := VBoxContainer.new()
+	caja.add_theme_constant_override("separation", 10)
+	var margen := _margen(caja)
+	margen.name = "Cuadros"
+
+	var explicacion := Label.new()
+	explicacion.text = "Elige las fotografías o dibujos que aparecerán en cada cuadro. Los que no cambies muestran su imagen original."
+	explicacion.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	explicacion.add_theme_color_override("font_color", Color(0.45, 0.36, 0.3))
+	caja.add_child(explicacion)
+
+	var desplazable := ScrollContainer.new()
+	desplazable.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	desplazable.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	caja.add_child(desplazable)
+	var rejilla := GridContainer.new()
+	rejilla.columns = 2
+	rejilla.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rejilla.add_theme_constant_override("h_separation", 14)
+	rejilla.add_theme_constant_override("v_separation", 14)
+	desplazable.add_child(rejilla)
+
+	for datos in Configuracion.CUADROS:
+		rejilla.add_child(_crear_ficha(datos))
+
+	var restablecer := _boton("Restablecer todos los cuadros", NARANJA)
+	restablecer.size_flags_horizontal = Control.SIZE_SHRINK_END
+	restablecer.pressed.connect(Configuracion.restablecer_cuadros)
+	caja.add_child(restablecer)
+	return margen
+
+func _crear_ficha(datos: Dictionary) -> Control:
+	var clave: String = datos["clave"]
+	var ficha := PanelContainer.new()
+	ficha.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var estilo := _estilo(Color(1, 0.97, 0.9), 12)
+	estilo.set_content_margin_all(10)
+	estilo.set_border_width_all(1)
+	estilo.border_color = Color(0.82, 0.74, 0.62)
+	ficha.add_theme_stylebox_override("panel", estilo)
+
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override("separation", 10)
+	ficha.add_child(fila)
+
+	var miniatura := TextureRect.new()
+	miniatura.custom_minimum_size = Vector2(96, 96)
+	miniatura.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	miniatura.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	fila.add_child(miniatura)
+
+	var columna := VBoxContainer.new()
+	columna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columna.add_theme_constant_override("separation", 4)
+	fila.add_child(columna)
+	var nombre := Label.new()
+	nombre.text = datos["nombre"]
+	nombre.add_theme_font_size_override("font_size", 17)
+	columna.add_child(nombre)
+	var estado := Label.new()
+	estado.add_theme_font_size_override("font_size", 13)
+	columna.add_child(estado)
+	var elegir := _boton("Elegir imagen…", VERDE, 14)
+	elegir.pressed.connect(_elegir_imagen.bind(clave))
+	columna.add_child(elegir)
+	var quitar := _boton("Predeterminada", NARANJA, 14)
+	quitar.pressed.connect(Configuracion.quitar_imagen.bind(clave))
+	columna.add_child(quitar)
+
+	fichas[clave] = {"miniatura": miniatura, "estado": estado, "quitar": quitar}
+	_actualizar_ficha(clave)
+	return ficha
+
+func _crear_dialogo() -> void:
+	dialogo = FileDialog.new()
+	dialogo.access = FileDialog.ACCESS_FILESYSTEM
+	dialogo.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	dialogo.use_native_dialog = true
+	dialogo.process_mode = Node.PROCESS_MODE_ALWAYS
+	dialogo.current_dir = OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
+	dialogo.file_selected.connect(_archivo_elegido)
+	add_child(dialogo)
+
+# --- Acciones ----------------------------------------------------------------
+
+func _elegir_imagen(clave: String) -> void:
+	_clave_pendiente = clave
+	dialogo.title = "Elegir imagen para el cuadro"
+	dialogo.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp, *.bmp, *.tga, *.svg ; Imágenes"])
+	dialogo.current_dir = OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
+	dialogo.popup_file_dialog()
+
+func _elegir_musica() -> void:
+	_clave_pendiente = ""
+	dialogo.title = "Elegir canción de fondo"
+	dialogo.filters = PackedStringArray(["*.mp3, *.ogg, *.wav ; Música"])
+	dialogo.current_dir = OS.get_system_dir(OS.SYSTEM_DIR_MUSIC)
+	dialogo.popup_file_dialog()
+
+func _archivo_elegido(ruta: String) -> void:
+	var error := Configuracion.asignar_musica(ruta) if _clave_pendiente.is_empty() else Configuracion.asignar_imagen(_clave_pendiente, ruta)
+	aviso.text = error
+
+func _actualizar_sonido() -> void:
+	deslizador_general.set_value_no_signal(Configuracion.volumen_general * 100)
+	deslizador_musica.set_value_no_signal(Configuracion.volumen_musica * 100)
+	_mostrar_porcentaje(deslizador_general)
+	_mostrar_porcentaje(deslizador_musica)
+	casilla_silencio.set_pressed_no_signal(Configuracion.silencio)
+	etiqueta_musica.text = "Sonando: " + Configuracion.nombre_musica()
+
+func _actualizar_ficha(clave: String) -> void:
+	if not fichas.has(clave):
+		return
+	var ficha: Dictionary = fichas[clave]
+	var personal := Configuracion.textura(clave)
+	ficha["miniatura"].texture = personal if personal else _predeterminada(clave)
+	ficha["estado"].text = "Imagen personalizada" if personal else "Imagen predeterminada"
+	ficha["estado"].add_theme_color_override("font_color", VERDE if personal else Color(0.5, 0.42, 0.36))
+	ficha["quitar"].disabled = personal == null
+
+## Busca la textura original de la fotografía dentro de la escena del cuadro.
+func _predeterminada(clave: String) -> Texture2D:
+	if _predeterminadas.has(clave):
+		return _predeterminadas[clave]
+	var textura: Texture2D = null
+	var escena := load(clave) as PackedScene
+	if escena:
+		var cuadro := escena.instantiate()
+		for nodo in cuadro.find_children("*", "MeshInstance3D", true, false):
+			var malla := (nodo as MeshInstance3D).mesh
+			if malla == null:
+				continue
+			for i in malla.get_surface_count():
+				var material := malla.surface_get_material(i) as StandardMaterial3D
+				if material and _es_fotografia(material):
+					textura = material.albedo_texture
+		cuadro.free()
+	_predeterminadas[clave] = textura
+	return textura
+
+static func _es_fotografia(material: Material) -> bool:
+	return material.resource_name.begins_with("Recuerdo fotografico") or material.resource_name.begins_with("Crayones sobre papel")
+
+# --- Utilidades de interfaz --------------------------------------------------
+
+func _deslizador(padre: Control, texto: String, al_cambiar: Callable) -> HSlider:
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override("separation", 14)
+	padre.add_child(fila)
+	var etiqueta := Label.new()
+	etiqueta.text = texto
+	etiqueta.custom_minimum_size.x = 180
+	fila.add_child(etiqueta)
+	var deslizador := HSlider.new()
+	deslizador.min_value = 0
+	deslizador.max_value = 100
+	deslizador.step = 1
+	deslizador.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	deslizador.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fila.add_child(deslizador)
+	var porcentaje := Label.new()
+	porcentaje.custom_minimum_size.x = 56
+	porcentaje.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	fila.add_child(porcentaje)
+	deslizador.set_meta("porcentaje", porcentaje)
+	deslizador.value_changed.connect(func(valor: float) -> void:
+		al_cambiar.call(valor / 100.0)
+		_mostrar_porcentaje(deslizador))
+	return deslizador
+
+func _mostrar_porcentaje(deslizador: HSlider) -> void:
+	(deslizador.get_meta("porcentaje") as Label).text = "%d %%" % roundi(deslizador.value)
+
+func _margen(hijo: Control) -> MarginContainer:
+	var margen := MarginContainer.new()
+	for lado in ["left", "right", "top", "bottom"]:
+		margen.add_theme_constant_override("margin_" + lado, 14)
+	margen.add_child(hijo)
+	return margen
+
+func _boton(texto: String, color: Color, tamano := 17) -> Button:
+	var boton := Button.new()
+	boton.text = texto
+	boton.focus_mode = Control.FOCUS_NONE
+	boton.add_theme_font_size_override("font_size", tamano)
+	for estado in ["font_color", "font_hover_color", "font_pressed_color"]:
+		boton.add_theme_color_override(estado, Color(1, 0.97, 0.9))
+	boton.add_theme_color_override("font_disabled_color", Color(1, 0.97, 0.9, 0.6))
+	var normal := _estilo(color, 10)
+	var encima := _estilo(color.lightened(0.12), 10)
+	var apagado := _estilo(Color(color, 0.35), 10)
+	for estilo in [normal, encima, apagado]:
+		estilo.content_margin_left = 14
+		estilo.content_margin_right = 14
+		estilo.content_margin_top = 6
+		estilo.content_margin_bottom = 6
+	boton.add_theme_stylebox_override("normal", normal)
+	boton.add_theme_stylebox_override("hover", encima)
+	boton.add_theme_stylebox_override("pressed", encima)
+	boton.add_theme_stylebox_override("disabled", apagado)
+	return boton
+
+func _estilo(color: Color, radio: int) -> StyleBoxFlat:
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = color
+	estilo.set_corner_radius_all(radio)
+	return estilo
+
+func _tema() -> Theme:
+	var tema := Theme.new()
+	tema.default_font_size = 17
+	for tipo in ["Label", "CheckBox"]:
+		tema.set_color("font_color", tipo, TINTA)
+	tema.set_color("font_hover_color", "CheckBox", TINTA)
+	tema.set_color("font_pressed_color", "CheckBox", TINTA)
+	tema.set_color("font_hover_pressed_color", "CheckBox", TINTA)
+	tema.set_color("font_selected_color", "TabContainer", CREMA)
+	tema.set_color("font_unselected_color", "TabContainer", TINTA)
+	tema.set_color("font_hovered_color", "TabContainer", TINTA)
+	tema.set_stylebox("tab_selected", "TabContainer", _estilo_pestana(VERDE))
+	tema.set_stylebox("tab_unselected", "TabContainer", _estilo_pestana(Color(0.9, 0.83, 0.71)))
+	tema.set_stylebox("tab_hovered", "TabContainer", _estilo_pestana(Color(0.94, 0.88, 0.77)))
+	var panel := _estilo(Color(0.95, 0.89, 0.78), 10)
+	tema.set_stylebox("panel", "TabContainer", panel)
+	var pista := _estilo(Color(0.82, 0.74, 0.62), 4)
+	pista.content_margin_top = 4
+	pista.content_margin_bottom = 4
+	tema.set_stylebox("slider", "HSlider", pista)
+	var lleno := _estilo(VERDE, 4)
+	tema.set_stylebox("grabber_area", "HSlider", lleno)
+	tema.set_stylebox("grabber_area_highlight", "HSlider", lleno)
+	return tema
+
+func _estilo_pestana(color: Color) -> StyleBoxFlat:
+	var estilo := _estilo(color, 0)
+	estilo.corner_radius_top_left = 10
+	estilo.corner_radius_top_right = 10
+	estilo.content_margin_left = 12
+	estilo.content_margin_right = 12
+	estilo.content_margin_top = 6
+	estilo.content_margin_bottom = 6
+	return estilo

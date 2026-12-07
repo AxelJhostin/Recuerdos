@@ -84,6 +84,38 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
+[sub_resource type="StyleBoxFlat" id="EstiloConfigurar"]
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+bg_color = Color(0.17, 0.13, 0.11, 0.7)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.93, 0.84, 0.7, 0.8)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="EstiloConfigurarHover"]
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+bg_color = Color(0.3, 0.46, 0.32, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.93, 0.84, 0.7, 0.8)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
 [sub_resource type="ButtonGroup" id="GrupoPersonajes"]
 
 [node name="SeleccionPersonaje" type="Node3D"]
@@ -215,10 +247,26 @@ toggle_mode = true
 button_group = SubResource("GrupoPersonajes")
 text = "Abuelito"
 
-[node name="Comenzar" type="Button" parent="Interfaz/Panel"]
+[node name="Acciones" type="HBoxContainer" parent="Interfaz/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Configurar" type="Button" parent="Interfaz/Panel/Acciones"]
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-size_flags_horizontal = 4
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("EstiloConfigurar")
+theme_override_styles/hover = SubResource("EstiloConfigurarHover")
+theme_override_styles/pressed = SubResource("EstiloConfigurarHover")
+text = "Personalizar cuadros"
+
+[node name="Comenzar" type="Button" parent="Interfaz/Panel/Acciones"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
 focus_mode = 0
 theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
 theme_override_colors/font_hover_color = Color(1, 0.97, 0.9, 1)
