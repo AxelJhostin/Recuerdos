@@ -1,0 +1,9 @@
+Canciones de la radio de la sala (objetos/recuerdos/radio_antigua.tscn).
+
+Copia aquí archivos MP3, OGG o WAV y la radio los reproducirá en orden
+alfabético. En el juego, E enciende la radio, pasa a la siguiente canción y,
+después de la última, la apaga. Si esta carpeta no tiene canciones, la radio
+toca la música de fondo del juego (audio/musica_fondo.mp3).
+
+Usa solo música con licencia que permita incluirla en el proyecto y anota su
+fuente en creditos/Fuentes_y_licencias.txt.
