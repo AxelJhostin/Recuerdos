@@ -9,6 +9,18 @@ extends Node3D
 		if is_node_ready():
 			aplicar_fotografia()
 
+## Texto opcional para el equipo. La descripción guardada en Configuración
+## tiene prioridad. Si ambos están vacíos, no aparece un panel de lectura.
+@export_multiline var descripcion := ""
+
+func descripcion_para_lectura() -> String:
+	var configuracion := _configuracion() if not Engine.is_editor_hint() else null
+	if configuracion:
+		var personal: String = configuracion.descripcion(scene_file_path)
+		if not personal.is_empty():
+			return personal
+	return descripcion.strip_edges()
+
 func _ready() -> void:
 	if not Engine.is_editor_hint():
 		var configuracion := _configuracion()

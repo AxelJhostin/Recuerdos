@@ -31,6 +31,8 @@ Revisado el 5 de diciembre de 2026 a partir de los archivos del repositorio. Es 
 
 `cuadro.gd` normaliza la región UV de la superficie fotográfica y mide sus ejes con la escala del modelo para ajustar las imágenes personalizadas al espacio real del marco. Genera una textura de hasta 2048 píxeles por lado con la foto completa y un paspartú crema, conservando los materiales del marco y el cristal. El mismo ajuste se usa desde el Inspector y desde Configuración, incluidas las fotos guardadas anteriormente.
 
+Las descripciones de los cuadros se editan y guardan desde `menu_configuracion.gd`. `configuracion.gd` las persiste en la clave `cuadros/descripciones` y emite `descripcion_cambiada` sin regenerar las texturas. `cuadro.gd` resuelve el texto personalizado o la propiedad exportada `descripcion`. `inspeccion_cuadro.gd` muestra y oculta `descripcion_cuadro.gd`, un panel adaptable con texto plano y desplazamiento para lecturas largas. Los textos iniciales permanecen vacíos hasta que el equipo los defina.
+
 ## Recursos y documentación
 
 - `modelos/`: modelos y texturas utilizados por Godot. `objetos/`: escenas de cuadros, juguetes, muebles, patio, plantas y recuerdos.

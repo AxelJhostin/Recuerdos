@@ -15,6 +15,7 @@ var jugador: Jugadora
 var animaba := false
 var escala_cabeza := Vector3.ONE
 var inclinacion := Vector2.ZERO
+var lectura: CanvasLayer
 const DISTANCIA := 0.25
 
 func _ready() -> void:
@@ -25,6 +26,8 @@ func _ready() -> void:
 	add_child(camara)
 	giro = Node3D.new()
 	camara.add_child(giro)
+	lectura = preload("res://scripts/descripcion_cuadro.gd").new()
+	add_child(lectura)
 
 func cercano() -> Node3D:
 	var area: Area3D = get_parent()._objetivo_actual()
@@ -118,6 +121,7 @@ func comenzar(objeto: Node3D) -> void:
 			"falange": esqueleto.find_bone(prefijo + "HandThumb2"), "contacto_pulgar": contacto_pulgar})
 	activo = true
 	_posar_brazos()
+	lectura.mostrar(cuadro)
 
 func _process(delta: float) -> void:
 	if not activo:
@@ -176,6 +180,7 @@ func terminar() -> void:
 		jugador.animaciones.play()
 	activo = false
 	cuadro = null
+	lectura.ocultar()
 
 func _input(event: InputEvent) -> void:
 	if not activo:
@@ -188,6 +193,8 @@ func _input(event: InputEvent) -> void:
 		inclinacion.y = clampf(inclinacion.y + event.relative.x * 0.004, -0.5, 0.5)
 		giro.rotation = Vector3(inclinacion.x, inclinacion.y, 0)
 	elif event is InputEventMouseButton and event.pressed:
+		if lectura.panel.visible and lectura.panel.get_global_rect().has_point(event.position):
+			return # La rueda desplaza la descripción cuando el puntero está encima.
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			camara.fov = maxf(40, camara.fov - 3)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:

@@ -1,0 +1,87 @@
+extends CanvasLayer
+## Lectura opcional durante la inspección. El texto siempre se muestra como
+## texto plano y se mantiene junto al borde derecho, fuera del marco central.
+
+var cuadro: Node3D
+var panel: PanelContainer
+var titulo: Label
+var texto: RichTextLabel
+
+func _ready() -> void:
+	layer = 5
+	panel = PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = Color(0.075, 0.105, 0.087, 0.92)
+	estilo.border_color = Color(0.75, 0.70, 0.52, 0.7)
+	estilo.set_border_width_all(1)
+	estilo.set_corner_radius_all(10)
+	estilo.set_content_margin_all(12)
+	panel.add_theme_stylebox_override("panel", estilo)
+	add_child(panel)
+	var columna := VBoxContainer.new()
+	columna.add_theme_constant_override("separation", 8)
+	panel.add_child(columna)
+	titulo = Label.new()
+	titulo.text = "Sobre esta imagen"
+	titulo.add_theme_color_override("font_color", Color("#f3d997"))
+	columna.add_child(titulo)
+	texto = RichTextLabel.new()
+	texto.bbcode_enabled = false
+	texto.selection_enabled = true
+	texto.focus_mode = Control.FOCUS_NONE
+	texto.scroll_active = true
+	texto.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	texto.add_theme_color_override("default_color", Color("#f5f1e6"))
+	columna.add_child(texto)
+	var ayuda := Label.new()
+	ayuda.text = "RePág / AvPág para leer"
+	ayuda.add_theme_font_size_override("font_size", 12)
+	ayuda.add_theme_color_override("font_color", Color("#bdbeb0"))
+	columna.add_child(ayuda)
+	panel.hide()
+	get_viewport().size_changed.connect(_ajustar)
+	Configuracion.descripcion_cambiada.connect(_al_cambiar_descripcion)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not panel.visible or not event is InputEventKey or not event.pressed:
+		return
+	if event.physical_keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+		var barra := texto.get_v_scroll_bar()
+		var sentido := 1.0 if event.physical_keycode == KEY_PAGEDOWN else -1.0
+		barra.value += sentido * barra.page * 0.8
+		get_viewport().set_input_as_handled()
+
+func mostrar(objeto: Node3D) -> void:
+	cuadro = objeto
+	_actualizar()
+
+func ocultar() -> void:
+	cuadro = null
+	panel.hide()
+
+func _actualizar() -> void:
+	if not is_instance_valid(cuadro):
+		panel.hide()
+		return
+	texto.text = cuadro.descripcion_para_lectura()
+	texto.scroll_to_line(0)
+	panel.visible = not texto.text.is_empty()
+	_ajustar()
+
+func _al_cambiar_descripcion(clave: String) -> void:
+	if is_instance_valid(cuadro) and cuadro.scene_file_path == clave:
+		_actualizar()
+
+func _ajustar() -> void:
+	var ventana := get_viewport().get_visible_rect().size
+	var ancho := clampf(ventana.x * 0.255, 180.0, 340.0)
+	var alto := clampf(ventana.y * 0.34, 160.0, 300.0)
+	# La ruedita de Configuración ocupa los primeros 68 píxeles.
+	panel.offset_left = -12.0 - ancho
+	panel.offset_right = -12.0
+	panel.offset_top = 80.0
+	panel.offset_bottom = 80.0 + alto
+	var fuente := 14 if ventana.x < 900 else 17
+	titulo.add_theme_font_size_override("font_size", fuente)
+	texto.add_theme_font_size_override("normal_font_size", fuente)

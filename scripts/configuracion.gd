@@ -4,6 +4,7 @@ extends Node
 ## Todo lo que no se configura usa el valor predeterminado del juego.
 
 signal cuadro_cambiado(clave: String)
+signal descripcion_cambiada(clave: String)
 signal musica_cambiada
 
 const ARCHIVO := "user://configuracion.cfg"
@@ -32,6 +33,8 @@ var volumen_musica := 0.6
 var silencio := false
 ## clave del cuadro -> ruta en user:// de la copia de la imagen elegida.
 var imagenes: Dictionary = {}
+## Texto del recuerdo escrito por el jugador para cada marco.
+var descripciones: Dictionary = {}
 ## Ruta en user:// de la canción elegida; vacía para la predeterminada.
 var musica_personal := ""
 
@@ -106,6 +109,20 @@ func quitar_imagen(clave: String) -> void:
 func restablecer_cuadros() -> void:
 	for clave in imagenes.keys():
 		quitar_imagen(clave)
+	for clave in descripciones.keys():
+		establecer_descripcion(clave, "")
+
+func descripcion(clave: String) -> String:
+	return str(descripciones.get(clave, ""))
+
+func establecer_descripcion(clave: String, texto: String) -> void:
+	var limpio := texto.strip_edges()
+	if limpio.is_empty():
+		descripciones.erase(clave)
+	else:
+		descripciones[clave] = limpio
+	guardar()
+	descripcion_cambiada.emit(clave)
 
 # --- Sonido ------------------------------------------------------------------
 
@@ -200,6 +217,7 @@ func guardar() -> void:
 	archivo.set_value("sonido", "silencio", silencio)
 	archivo.set_value("sonido", "musica_personal", musica_personal)
 	archivo.set_value("cuadros", "imagenes", imagenes)
+	archivo.set_value("cuadros", "descripciones", descripciones)
 	archivo.save(ARCHIVO)
 
 func _cargar() -> void:
@@ -211,6 +229,7 @@ func _cargar() -> void:
 	silencio = archivo.get_value("sonido", "silencio", silencio)
 	musica_personal = archivo.get_value("sonido", "musica_personal", "")
 	var guardadas: Dictionary = archivo.get_value("cuadros", "imagenes", {})
+	descripciones = archivo.get_value("cuadros", "descripciones", {})
 	for clave in guardadas:
 		if FileAccess.file_exists(guardadas[clave]):
 			imagenes[clave] = guardadas[clave]

@@ -34,6 +34,7 @@ func _ready() -> void:
 	_crear_ventana()
 	_crear_dialogo()
 	Configuracion.cuadro_cambiado.connect(_actualizar_ficha)
+	Configuracion.descripcion_cambiada.connect(_actualizar_descripcion)
 	Configuracion.musica_cambiada.connect(_actualizar_sonido)
 	ventana.hide()
 	fondo.hide()
@@ -58,6 +59,7 @@ func abrir(pestana := PESTANA_SONIDO) -> void:
 	_actualizar_sonido()
 	for clave in fichas:
 		_actualizar_ficha(clave)
+		_actualizar_descripcion(clave)
 	aviso.text = ""
 	fondo.show()
 	ventana.show()
@@ -184,7 +186,7 @@ func _crear_pestana_cuadros() -> Control:
 	margen.name = "Cuadros"
 
 	var explicacion := Label.new()
-	explicacion.text = "Cada imagen se ajusta completa a su marco, sin deformarse. Si sobra espacio, se añade un margen crema. Los cuadros que no cambies conservan su imagen original."
+	explicacion.text = "Elige una imagen y escribe qué significa. Guarda la descripción para leerla al observar el cuadro con E. La foto se ajusta completa a su marco."
 	explicacion.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	explicacion.add_theme_color_override("font_color", Color(0.45, 0.36, 0.3))
 	caja.add_child(explicacion)
@@ -203,9 +205,10 @@ func _crear_pestana_cuadros() -> Control:
 	for datos in Configuracion.CUADROS:
 		rejilla.add_child(_crear_ficha(datos))
 
-	var restablecer := _boton("Restablecer todos los cuadros", NARANJA)
+	var restablecer := _boton("Restablecer cuadros", NARANJA)
+	restablecer.tooltip_text = "Restaurar las imágenes y borrar las descripciones personalizadas."
 	restablecer.size_flags_horizontal = Control.SIZE_SHRINK_END
-	restablecer.pressed.connect(Configuracion.restablecer_cuadros)
+	restablecer.pressed.connect(_restablecer_cuadros)
 	caja.add_child(restablecer)
 	return margen
 
@@ -219,9 +222,12 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	estilo.border_color = Color(0.82, 0.74, 0.62)
 	ficha.add_theme_stylebox_override("panel", estilo)
 
+	var contenido := VBoxContainer.new()
+	contenido.add_theme_constant_override("separation", 8)
+	ficha.add_child(contenido)
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 10)
-	ficha.add_child(fila)
+	contenido.add_child(fila)
 
 	var miniatura := TextureRect.new()
 	miniatura.custom_minimum_size = Vector2(96, 96)
@@ -244,12 +250,78 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	elegir.pressed.connect(_elegir_imagen.bind(clave))
 	columna.add_child(elegir)
 	var quitar := _boton("Predeterminada", NARANJA, 14)
+	quitar.tooltip_text = "Restaurar solo la imagen; la descripción se conserva."
 	quitar.pressed.connect(Configuracion.quitar_imagen.bind(clave))
 	columna.add_child(quitar)
 
-	fichas[clave] = {"miniatura": miniatura, "estado": estado, "quitar": quitar}
+	var cabecera_descripcion := HBoxContainer.new()
+	contenido.add_child(cabecera_descripcion)
+	var titulo_descripcion := Label.new()
+	titulo_descripcion.text = "Descripción"
+	titulo_descripcion.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titulo_descripcion.add_theme_font_size_override("font_size", 14)
+	cabecera_descripcion.add_child(titulo_descripcion)
+	var guardar := _boton("Guardar", VERDE, 14)
+	guardar.tooltip_text = "Guardar la descripción de este recuerdo."
+	guardar.disabled = true
+	guardar.pressed.connect(_guardar_descripcion.bind(clave))
+	cabecera_descripcion.add_child(guardar)
+	var descripcion := TextEdit.new()
+	descripcion.custom_minimum_size = Vector2(0, 90)
+	descripcion.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	descripcion.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	descripcion.tab_input_mode = false
+	descripcion.placeholder_text = "¿Quién aparece o qué significa esta imagen?"
+	descripcion.add_theme_font_size_override("font_size", 14)
+	descripcion.add_theme_color_override("font_color", TINTA)
+	descripcion.add_theme_color_override("caret_color", TINTA)
+	descripcion.add_theme_color_override("font_placeholder_color", Color(0.5, 0.42, 0.36))
+	var papel := _estilo(Color(1, 0.99, 0.95), 6)
+	papel.set_content_margin_all(8)
+	descripcion.add_theme_stylebox_override("normal", papel)
+	var foco := _estilo(Color(0, 0, 0, 0), 6)
+	foco.set_border_width_all(2)
+	foco.border_color = VERDE
+	descripcion.add_theme_stylebox_override("focus", foco)
+	contenido.add_child(descripcion)
+	descripcion.text_changed.connect(_descripcion_editada.bind(clave))
+	fichas[clave] = {"miniatura": miniatura, "estado": estado, "quitar": quitar,
+		"descripcion": descripcion, "guardar": guardar, "pendiente": false}
 	_actualizar_ficha(clave)
+	_actualizar_descripcion(clave)
 	return ficha
+
+func _descripcion_editada(clave: String) -> void:
+	var ficha: Dictionary = fichas[clave]
+	ficha["pendiente"] = true
+	ficha["guardar"].disabled = false
+	ficha["guardar"].text = "Guardar"
+
+func _restablecer_cuadros() -> void:
+	for clave in fichas:
+		fichas[clave]["pendiente"] = false
+		fichas[clave]["guardar"].text = "Guardar"
+	Configuracion.restablecer_cuadros()
+	for clave in fichas:
+		_actualizar_descripcion(clave)
+
+func _guardar_descripcion(clave: String) -> void:
+	var ficha: Dictionary = fichas[clave]
+	ficha["pendiente"] = false
+	Configuracion.establecer_descripcion(clave, ficha["descripcion"].text)
+	ficha["guardar"].text = "Guardada ✓"
+
+func _actualizar_descripcion(clave: String) -> void:
+	if not fichas.has(clave):
+		return
+	var ficha: Dictionary = fichas[clave]
+	if ficha["pendiente"]:
+		return
+	var editor: TextEdit = ficha["descripcion"]
+	editor.set_block_signals(true)
+	editor.text = Configuracion.descripcion(clave)
+	editor.set_block_signals(false)
+	ficha["guardar"].disabled = true
 
 func _crear_dialogo() -> void:
 	dialogo = FileDialog.new()
