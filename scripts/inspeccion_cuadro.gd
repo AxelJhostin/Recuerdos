@@ -12,6 +12,7 @@ var huesos: Dictionary = {}
 var esqueleto: Skeleton3D
 var brazos: Array[Dictionary] = []
 var jugador: Jugadora
+var posicion_modelo: Vector3
 var animaba := false
 var escala_cabeza := Vector3.ONE
 var inclinacion := Vector2.ZERO
@@ -88,6 +89,7 @@ func comenzar(objeto: Node3D) -> void:
 		var limites: AABB = giro.global_transform.affine_inverse() * malla.global_transform * malla.get_aabb()
 		limites_vista = limites if primera else limites_vista.merge(limites)
 		primera = false
+	_separar_de_paredes(limites_vista, caja.get_center(), normal.normalized())
 	inclinacion = Vector2.ZERO
 	var cabeza := esqueleto.find_bone("mixamorig_Head")
 	escala_cabeza = esqueleto.get_bone_pose_scale(cabeza)
@@ -122,6 +124,38 @@ func comenzar(objeto: Node3D) -> void:
 	activo = true
 	_posar_brazos()
 	lectura.mostrar(cuadro)
+
+## Reserva espacio para todas las inclinaciones del marco y las puntas de los dedos.
+## Se desplaza la postura visual completa; la cápsula permanece donde se pulsó E.
+func _separar_de_paredes(limites: AABB, centro_original: Vector3, normal_foto: Vector3) -> void:
+	posicion_modelo = jugador.personaje.position
+	var radio := limites.position.abs().max(limites.end.abs()).length() + 0.04
+	var centro := giro.global_position
+	if not cuadro.is_in_group("objetos_transportables"):
+		# El frente del cuadro colgado también sirve de límite si la malla de la
+		# pared sobresale un poco de su colisión.
+		var normal := normal_foto.slide(Vector3.UP).normalized()
+		if normal.dot(jugador.global_position - centro_original) < 0:
+			normal = -normal
+		centro += normal * maxf(0, radio - normal.dot(centro - centro_original))
+
+	# Detecta también la segunda pared de una esquina y obstáculos junto al portarretrato.
+	var origen := jugador.global_position
+	origen.y = giro.global_position.y
+	var espacio := jugador.get_world_3d().direct_space_state
+	var consulta := PhysicsRayQueryParameters3D.create(origen, origen, 1, [jugador.get_rid()])
+	for i in 8:
+		consulta.to = origen + Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 8) * (origen.distance_to(centro) + radio + 0.15)
+		var choque := espacio.intersect_ray(consulta)
+		if choque.is_empty():
+			continue
+		var normal: Vector3 = choque.normal
+		if absf(normal.y) > 0.2:
+			continue
+		centro += normal * maxf(0, radio - normal.dot(centro - Vector3(choque.position)))
+	var ajuste := centro - giro.global_position
+	camara.global_position += ajuste
+	jugador.personaje.global_position += ajuste
 
 func _process(delta: float) -> void:
 	if not activo:
@@ -170,6 +204,7 @@ func terminar() -> void:
 	esqueleto.set_bone_pose_scale(esqueleto.find_bone("mixamorig_Head"), escala_cabeza)
 	for indice in huesos:
 		esqueleto.set_bone_pose_rotation(indice, huesos[indice])
+	jugador.personaje.position = posicion_modelo
 	huesos.clear()
 	brazos.clear()
 	cuadro.reparent(padre_original, true)
