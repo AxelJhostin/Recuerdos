@@ -1,19 +1,21 @@
 extends VBoxContainer
 ## Atajos de exploración y de inspección, junto al borde de la pantalla.
 
+const Iconos := preload("res://interfaz/pictogramas.gd")
+
 const EXPLORACION := [
-	["↑ ↓", "Avanzar / retroceder"],
-	["← →", "Girar"],
-	["Shift", "Correr"],
-	["E", "Recoger / observar / radio"],
-	["E / Q", "Colocar"],
-	["F", "Sentarse / levantarse"],
-	["G", "Abrir / cerrar puerta"],
+	["↑ ↓", "Avanzar / retroceder", Iconos.CAMINAR],
+	["← →", "Girar", Iconos.GIRAR],
+	["Shift", "Correr", Iconos.CORRER],
+	["E", "Recoger / observar / radio", Iconos.MANO],
+	["E / Q", "Colocar", Iconos.COLOCAR],
+	["F", "Sentarse / levantarse", Iconos.ASIENTO],
+	["G", "Abrir / cerrar puerta", Iconos.PUERTA],
 ]
 const INSPECCION := [
-	["↑ ↓ ← →", "Girar cuadro"],
-	["Z / X", "Acercar / alejar"],
-	["E / Q / Esc", "Devolver"],
+	["↑ ↓ ← →", "Girar cuadro", Iconos.CUADRO],
+	["Z / X", "Acercar / alejar", Iconos.ZOOM],
+	["E / Q / Esc", "Devolver", Iconos.VOLVER],
 ]
 
 const MARGEN := 12
@@ -21,6 +23,14 @@ const MARGEN := 12
 @onready var panel: PanelContainer = get_node("../../..")
 
 var inspeccion := false
+var icono_interaccion: TextureRect
+var tipo_interaccion := Iconos.MANO
+
+func mostrar_accion(tipo: int) -> void:
+	if tipo_interaccion != tipo:
+		tipo_interaccion = tipo
+		if is_instance_valid(icono_interaccion):
+			icono_interaccion.texture = Iconos.icono(tipo)
 
 func _ready() -> void:
 	panel.minimum_size_changed.connect(_ajustar_altura)
@@ -40,6 +50,17 @@ func _actualizar() -> void:
 		var fila := HBoxContainer.new()
 		fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(fila)
+		var icono := TextureRect.new()
+		if atajo[2] == Iconos.MANO:
+			icono_interaccion = icono
+			icono.texture = Iconos.icono(tipo_interaccion)
+		else:
+			icono.texture = Iconos.icono(atajo[2])
+		icono.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icono.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icono.custom_minimum_size = Vector2(20, 20)
+		icono.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fila.add_child(icono)
 		var tecla := Label.new()
 		tecla.text = atajo[0]
 		tecla.custom_minimum_size.x = 82 if inspeccion else 48

@@ -24,7 +24,8 @@ func _ready() -> void:
 	for nombre in botones:
 		var boton: Button = botones[nombre]
 		boton.pressed.connect(seleccionar.bind(nombre))
-		boton.mouse_entered.connect(seleccionar.bind(nombre))
+		boton.focus_entered.connect(seleccionar.bind(nombre))
+		boton.gui_input.connect(_tecla_personaje.bind(boton))
 	boton_comenzar.pressed.connect(comenzar)
 	# Antes de entrar se pueden elegir las imágenes de los cuadros.
 	boton_configurar.pressed.connect(MenuConfiguracion.abrir.bind(MenuConfiguracion.PESTANA_CUADROS))
@@ -33,15 +34,11 @@ func _ready() -> void:
 		if reproductor:
 			reproductor.animation_finished.connect(_al_terminar.bind(nombre))
 	seleccionar(Partida.personaje if Partida.personaje in modelos else "Abuelita")
+	(botones[elegido] as Button).grab_focus()
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
-		var nombres: Array = modelos.keys()
-		var paso := -1 if event.is_action_pressed("ui_left") else 1
-		seleccionar(nombres[posmod(nombres.find(elegido) + paso, nombres.size())])
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_accept"):
-		get_viewport().set_input_as_handled()
+func _tecla_personaje(event: InputEvent, boton: Button) -> void:
+	if event is InputEventKey and event.is_action_pressed("ui_accept"):
+		boton.accept_event()
 		comenzar()
 
 func seleccionar(nombre: String) -> void:

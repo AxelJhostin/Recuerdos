@@ -4,10 +4,12 @@ extends CanvasLayer
 ## «Sonido» (volumen y música) y «Cuadros» (imágenes de los marcos).
 ## Mientras está abierta, el juego queda en pausa.
 
+const Iconos := preload("res://interfaz/pictogramas.gd")
+const FOCO := preload("res://interfaz/foco.tres")
 const CREMA := Color(0.98, 0.93, 0.84)
 const TINTA := Color(0.25, 0.18, 0.14)
-const VERDE := Color(0.3, 0.46, 0.32)
-const NARANJA := Color(0.78, 0.5, 0.25)
+const VERDE := Color(0.22, 0.38, 0.25)
+const NARANJA := Color(0.54, 0.29, 0.12)
 const PESTANA_SONIDO := 0
 const PESTANA_CUADROS := 1
 
@@ -25,6 +27,8 @@ var etiqueta_musica: Label
 var fichas: Dictionary = {}  # clave -> {miniatura, estado, quitar}
 var _predeterminadas: Dictionary = {}
 var _clave_pendiente := ""
+var _foco_anterior: Control
+var rejilla: GridContainer
 var _pausaba := false
 
 func _ready() -> void:
@@ -33,6 +37,8 @@ func _ready() -> void:
 	_crear_engranaje()
 	_crear_ventana()
 	_crear_dialogo()
+	get_viewport().size_changed.connect(_dimensionar)
+	_dimensionar()
 	Configuracion.cuadro_cambiado.connect(_actualizar_ficha)
 	Configuracion.descripcion_cambiada.connect(_actualizar_descripcion)
 	Configuracion.musica_cambiada.connect(_actualizar_sonido)
@@ -41,6 +47,9 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not abierto():
+		if event is InputEventKey and event.keycode == KEY_K and event.pressed and not event.echo and not event.is_command_or_control_pressed():
+			abrir()
+			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_cancel"):
 		cerrar()
@@ -53,6 +62,7 @@ func abrir(pestana := PESTANA_SONIDO) -> void:
 	if abierto():
 		pestanas.current_tab = pestana
 		return
+	_foco_anterior = get_viewport().gui_get_focus_owner()
 	_pausaba = get_tree().paused
 	get_tree().paused = true
 	pestanas.current_tab = pestana
@@ -61,9 +71,11 @@ func abrir(pestana := PESTANA_SONIDO) -> void:
 		_actualizar_ficha(clave)
 		_actualizar_descripcion(clave)
 	aviso.text = ""
+	aviso.hide()
 	fondo.show()
 	ventana.show()
 	boton_engranaje.hide()
+	pestanas.get_tab_bar().grab_focus()
 
 func cerrar() -> void:
 	if not abierto():
@@ -72,6 +84,23 @@ func cerrar() -> void:
 	fondo.hide()
 	boton_engranaje.show()
 	get_tree().paused = _pausaba
+	if is_instance_valid(_foco_anterior) and _foco_anterior.is_visible_in_tree():
+		_foco_anterior.grab_focus()
+	_foco_anterior = null
+
+func _dimensionar() -> void:
+	var disponible := get_viewport().get_visible_rect().size
+	# Compensa la reducción del lienzo en ventanas pequeñas para conservar el tamaño de lectura.
+	var escala := clampf(disponible.x / maxf(1, get_window().size.x), 1.0, 1.8)
+	var espacio := disponible / escala
+	var limite := Vector2(minf(850, espacio.x - 24), minf(570, espacio.y - 24))
+	ventana.scale = Vector2.ONE * escala
+	rejilla.columns = 2 if minf(limite.x, get_window().size.x) >= 760 else 1
+	ventana.offset_left = -limite.x / 2
+	ventana.offset_right = limite.x / 2
+	ventana.offset_top = -limite.y / 2
+	ventana.offset_bottom = limite.y / 2
+	ventana.pivot_offset = limite / 2
 
 # --- Construcción ------------------------------------------------------------
 
@@ -79,11 +108,13 @@ func _crear_engranaje() -> void:
 	boton_engranaje = Button.new()
 	boton_engranaje.icon = preload("res://interfaz/engranaje.svg")
 	boton_engranaje.expand_icon = true
-	boton_engranaje.tooltip_text = "Configuración"
+	boton_engranaje.text = "K"
+	boton_engranaje.tooltip_text = "Configuración (K)"
+	boton_engranaje.accessibility_name = "Configuración (K)"
 	boton_engranaje.focus_mode = Control.FOCUS_NONE
 	boton_engranaje.custom_minimum_size = Vector2(52, 52)
 	boton_engranaje.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	boton_engranaje.offset_left = -68
+	boton_engranaje.offset_left = -92
 	boton_engranaje.offset_top = 16
 	boton_engranaje.offset_right = -16
 	boton_engranaje.offset_bottom = 68
@@ -103,7 +134,7 @@ func _crear_ventana() -> void:
 
 	ventana = PanelContainer.new()
 	ventana.set_anchors_preset(Control.PRESET_CENTER)
-	ventana.custom_minimum_size = Vector2(720, 560)
+
 	ventana.offset_left = -360
 	ventana.offset_right = 360
 	ventana.offset_top = -280
@@ -129,7 +160,7 @@ func _crear_ventana() -> void:
 	titulo.add_theme_font_size_override("font_size", 30)
 	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cabecera.add_child(titulo)
-	var cerrar_x := _boton("Cerrar  ✕", NARANJA)
+	var cerrar_x := _boton("Cerrar (Esc)", NARANJA)
 	cerrar_x.pressed.connect(cerrar)
 	cabecera.add_child(cerrar_x)
 
@@ -138,6 +169,10 @@ func _crear_ventana() -> void:
 	columna.add_child(pestanas)
 	pestanas.add_child(_crear_pestana_sonido())
 	pestanas.add_child(_crear_pestana_cuadros())
+	pestanas.get_tab_bar().focus_mode = Control.FOCUS_ALL
+	pestanas.get_tab_bar().add_theme_stylebox_override("tab_focus", FOCO)
+	pestanas.set_tab_icon(PESTANA_SONIDO, Iconos.icono(Iconos.SONIDO))
+	pestanas.set_tab_icon(PESTANA_CUADROS, Iconos.icono(Iconos.CUADRO))
 	pestanas.set_tab_title(PESTANA_SONIDO, "  Sonido  ")
 	pestanas.set_tab_title(PESTANA_CUADROS, "  Cuadros  ")
 
@@ -148,7 +183,7 @@ func _crear_ventana() -> void:
 
 func _crear_pestana_sonido() -> Control:
 	var caja := VBoxContainer.new()
-	caja.add_theme_constant_override("separation", 16)
+	caja.add_theme_constant_override("separation", 10)
 	var margen := _margen(caja)
 	margen.name = "Sonido"
 
@@ -166,6 +201,7 @@ func _crear_pestana_sonido() -> Control:
 	titulo.add_theme_font_size_override("font_size", 20)
 	caja.add_child(titulo)
 	etiqueta_musica = Label.new()
+	etiqueta_musica.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	etiqueta_musica.add_theme_color_override("font_color", Color(0.45, 0.36, 0.3))
 	caja.add_child(etiqueta_musica)
 	var fila := HBoxContainer.new()
@@ -193,9 +229,10 @@ func _crear_pestana_cuadros() -> Control:
 
 	var desplazable := ScrollContainer.new()
 	desplazable.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	desplazable.follow_focus = true
 	desplazable.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	caja.add_child(desplazable)
-	var rejilla := GridContainer.new()
+	rejilla = GridContainer.new()
 	rejilla.columns = 2
 	rejilla.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rejilla.add_theme_constant_override("h_separation", 14)
@@ -271,6 +308,7 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	descripcion.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	descripcion.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	descripcion.tab_input_mode = false
+	descripcion.accessibility_name = "Descripción de " + str(datos["nombre"])
 	descripcion.placeholder_text = "¿Quién aparece o qué significa esta imagen?"
 	descripcion.add_theme_font_size_override("font_size", 14)
 	descripcion.add_theme_color_override("font_color", TINTA)
@@ -279,10 +317,7 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	var papel := _estilo(Color(1, 0.99, 0.95), 6)
 	papel.set_content_margin_all(8)
 	descripcion.add_theme_stylebox_override("normal", papel)
-	var foco := _estilo(Color(0, 0, 0, 0), 6)
-	foco.set_border_width_all(2)
-	foco.border_color = VERDE
-	descripcion.add_theme_stylebox_override("focus", foco)
+	descripcion.add_theme_stylebox_override("focus", FOCO)
 	contenido.add_child(descripcion)
 	descripcion.text_changed.connect(_descripcion_editada.bind(clave))
 	fichas[clave] = {"miniatura": miniatura, "estado": estado, "quitar": quitar,
@@ -352,6 +387,7 @@ func _elegir_musica() -> void:
 func _archivo_elegido(ruta: String) -> void:
 	var error := Configuracion.asignar_musica(ruta) if _clave_pendiente.is_empty() else Configuracion.asignar_imagen(_clave_pendiente, ruta)
 	aviso.text = error
+	aviso.visible = not error.is_empty()
 
 func _actualizar_sonido() -> void:
 	deslizador_general.set_value_no_signal(Configuracion.volumen_general * 100)
@@ -405,6 +441,7 @@ func _deslizador(padre: Control, texto: String, al_cambiar: Callable) -> HSlider
 	etiqueta.custom_minimum_size.x = 180
 	fila.add_child(etiqueta)
 	var deslizador := HSlider.new()
+	deslizador.accessibility_name = texto
 	deslizador.min_value = 0
 	deslizador.max_value = 100
 	deslizador.step = 1
@@ -434,13 +471,13 @@ func _margen(hijo: Control) -> MarginContainer:
 func _boton(texto: String, color: Color, tamano := 17) -> Button:
 	var boton := Button.new()
 	boton.text = texto
-	boton.focus_mode = Control.FOCUS_NONE
-	boton.add_theme_font_size_override("font_size", tamano)
+	boton.focus_mode = Control.FOCUS_ALL
+	boton.add_theme_font_size_override("font_size", maxi(16, tamano))
 	for estado in ["font_color", "font_hover_color", "font_pressed_color"]:
 		boton.add_theme_color_override(estado, Color(1, 0.97, 0.9))
 	boton.add_theme_color_override("font_disabled_color", Color(1, 0.97, 0.9, 0.6))
 	var normal := _estilo(color, 10)
-	var encima := _estilo(color.lightened(0.12), 10)
+	var encima := _estilo(color.lightened(0.05), 10)
 	var apagado := _estilo(Color(color, 0.35), 10)
 	for estilo in [normal, encima, apagado]:
 		estilo.content_margin_left = 14
@@ -462,17 +499,20 @@ func _estilo(color: Color, radio: int) -> StyleBoxFlat:
 func _tema() -> Theme:
 	var tema := Theme.new()
 	tema.default_font_size = 17
+	for tipo in ["Button", "CheckBox", "HSlider", "TextEdit"]:
+		tema.set_stylebox("focus", tipo, FOCO)
+	tema.set_color("font_focus_color", "CheckBox", TINTA)
 	for tipo in ["Label", "CheckBox"]:
 		tema.set_color("font_color", tipo, TINTA)
 	tema.set_color("font_hover_color", "CheckBox", TINTA)
 	tema.set_color("font_pressed_color", "CheckBox", TINTA)
 	tema.set_color("font_hover_pressed_color", "CheckBox", TINTA)
 	tema.set_color("font_selected_color", "TabContainer", CREMA)
-	tema.set_color("font_unselected_color", "TabContainer", TINTA)
-	tema.set_color("font_hovered_color", "TabContainer", TINTA)
+	tema.set_color("font_unselected_color", "TabContainer", CREMA)
+	tema.set_color("font_hovered_color", "TabContainer", CREMA)
 	tema.set_stylebox("tab_selected", "TabContainer", _estilo_pestana(VERDE))
-	tema.set_stylebox("tab_unselected", "TabContainer", _estilo_pestana(Color(0.9, 0.83, 0.71)))
-	tema.set_stylebox("tab_hovered", "TabContainer", _estilo_pestana(Color(0.94, 0.88, 0.77)))
+	tema.set_stylebox("tab_unselected", "TabContainer", _estilo_pestana(Color(0.34, 0.30, 0.26)))
+	tema.set_stylebox("tab_hovered", "TabContainer", _estilo_pestana(Color(0.39, 0.34, 0.29)))
 	var panel := _estilo(Color(0.95, 0.89, 0.78), 10)
 	tema.set_stylebox("panel", "TabContainer", panel)
 	var pista := _estilo(Color(0.82, 0.74, 0.62), 4)

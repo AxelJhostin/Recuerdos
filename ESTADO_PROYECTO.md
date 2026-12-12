@@ -1,6 +1,32 @@
 # Recuerdos · Estado y próximos trabajos
 
-**Revisión del 7 de diciembre de 2026.** La prioridad de esta ronda es pulir la exploración con teclado. La cámara del pórtico ya pasó su prueba. La guía de controles ya se revisó en dos tamaños de ventana. Se unificó el objetivo de interacción y el aviso. Tab permite alternar los objetos que coinciden dentro del alcance.
+**Revisión del 12 de diciembre de 2026.** La siguiente ronda corresponde a PL2-U2: completar la interfaz accesible, los pictogramas, la respuesta sonora y las preferencias locales. El lobby, la configuración y la guía ya incorporan navegación por teclado, foco visible y pictogramas. Los resultados históricos de las pruebas de exploración se conservan más abajo.
+
+## Plan de implementación PL2-U2
+
+El enunciado pide una interfaz completa en el lobby y durante la partida, controles con pictogramas, retroalimentación sonora, autoloads con responsabilidades y orden claros, audio de interfaz y espacial, y preferencias locales en `user://`. El informe, las capturas de entrega y el video se prepararán después de implementar y comprobar el juego.
+
+### Estado encontrado por lectura del código
+
+| Requisito | Base existente | Trabajo pendiente |
+| --- | --- | --- |
+| Lobby y HUD completos | Selección de ambos personajes, Comenzar, configuración global, guía contextual y lectura de cuadros. | Definir el retorno al lobby desde la partida. |
+| Pictogramas comprensibles | Engranaje con K, pestañas con iconos y guía de acciones con tecla, pictograma y texto. | Validar con jugadores si reconocen los símbolos y leen los textos con comodidad. |
+| Accesibilidad de interacción | Flechas para elegir personaje o pestaña, Tab y Mayús + Tab para navegar, Intro para activar, K para configurar y Esc para regresar. | Revisar el diálogo nativo al elegir archivos en cada plataforma de entrega. |
+| Audio | AudioStreamPlayer para música y AudioStreamPlayer3D para la radio. | Añadir sonidos de interfaz al seleccionar, confirmar, guardar y comunicar errores. Disponer de volumen independiente para efectos/interfaz y conservar una respuesta visual equivalente. |
+| Persistencia | ConfigFile guarda volúmenes, silencio, canciones, imágenes y descripciones; FileAccess comprueba archivos en user://. | Guardar las nuevas preferencias de interfaz y efectos. Evitar que futuras migraciones de volumen descarten ajustes elegidos por el jugador. |
+| Jerarquía global | Partida → Configuracion → MenuConfiguracion en project.godot. | Mantener claras sus dependencias y definir dónde vive el audio de UI antes de crear un nuevo autoload. Añadir uno solo si aporta una responsabilidad compartida. |
+
+### Orden de trabajo y criterios de cierre
+
+1. **Navegación con teclado y flujo de interfaz.** Habilitar foco visible y recorrido en el lobby y la configuración, añadir acceso de teclado a la configuración y cerrar con Esc recuperando el foco. Definir pausa, continuar y retorno al lobby. Revisar especialmente que escribir una descripción no active acciones del juego. Cierre: completar el recorrido con teclado y con ratón sin perder el foco ni dejar el juego pausado por accidente.
+2. **Pictogramas y presentación accesible.** Crear un conjunto coherente de iconos con texto para menú, HUD y acciones contextuales. Revisar tamaño de texto, contraste, estado seleccionado y tamaños de ventana. Ofrecer tamaño de interfaz/texto si hace falta para la lectura y guardar la elección. Cierre: iconos reconocibles, controles legibles y foto/manos despejadas en inspección.
+3. **Respuesta sonora.** Incorporar efectos breves y suaves de foco/selección, confirmación, guardado y error mediante AudioStreamPlayer. Organizar música y efectos en buses, manteniendo la radio espacial. Cierre: una respuesta sonora por acción, volumen ajustable y mensajes visuales que permitan jugar en silencio. Registrar la procedencia de los audios.
+4. **Persistencia y autoloads.** Integrar preferencias nuevas con valores iniciales y lectura compatible con configuraciones anteriores. Revisar orden de carga y funciones de Partida, Configuracion y MenuConfiguracion, y el servicio de audio si se crea. Cierre: los ajustes sobreviven al reinicio, un archivo ausente permite iniciar con valores predeterminados y los cambios no borran fotos ni descripciones.
+5. **Revisión integral y pulido.** Probar lobby → selección de cada personaje → configuración → partida → pausa/retorno. Recorrer radio, cuadros, interacción y asientos con los nuevos avisos. Repetir en ventana pequeña y maximizada; comprobar teclado, ratón, silencio y reinicio. Corregir lo que se detecte antes de avanzar.
+6. **Proyecto listo para entregar.** Preparar más adelante un ZIP funcional con project.godot, escenas, scripts, modelos, pictogramas, audios y licencias. Comprobarlo extrayéndolo en otra carpeta sin depender de .godot ni de preferencias personales preexistentes. El enunciado solicita evidencia continua desde el lobby hasta la partida; el usuario grabará ese video cuando el recorrido esté listo.
+
+El ZIP y el video forman parte de la entrega, pero esta etapa se concentra en mejorar el proyecto. Las opciones de tamaño y el flujo de pausa/retorno son propuestas para completar la accesibilidad y el uso del prototipo; no se presentan como requisitos literales adicionales del enunciado. La historia y los textos narrativos siguen a cargo del equipo.
 
 ## Tareas que se pueden tomar
 

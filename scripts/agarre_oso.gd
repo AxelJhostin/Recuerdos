@@ -248,10 +248,14 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 	guia.mostrar_inspeccion(false)
 	var detalles := PackedStringArray()
 	var usable := _usable_cercano()
+	var icono: int = guia.Iconos.MANO
 	if usable:
+		icono = guia.Iconos.RADIO
 		detalles.append(usable.texto_uso())
 	elif not is_instance_valid(objeto_en_manos) and inspeccion.cercano():
+		icono = guia.Iconos.CUADRO
 		detalles.append("E para observar: " + inspeccion.cercano().name)
+	guia.mostrar_accion(icono)
 	if jugadora.sentada:
 		detalles.append("F o flechas para levantarse")
 	elif not is_instance_valid(objeto_en_manos) and _asiento_cercano():
