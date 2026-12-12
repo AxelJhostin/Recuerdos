@@ -33,6 +33,7 @@ func mostrar_accion(tipo: int) -> void:
 			icono_interaccion.texture = Iconos.icono(tipo)
 
 func _ready() -> void:
+	Configuracion.guia_cambiada.connect(_actualizar)
 	panel.minimum_size_changed.connect(_ajustar_altura)
 	add_theme_constant_override("separation", 1)
 	_actualizar()
@@ -43,6 +44,8 @@ func mostrar_inspeccion(valor: bool) -> void:
 		_actualizar()
 
 func _actualizar() -> void:
+	var grande := Configuracion.controles_grandes
+	get_node("../Indicacion").add_theme_font_size_override("font_size", 18 if grande else 14)
 	for fila in get_children():
 		remove_child(fila)
 		fila.queue_free()
@@ -65,9 +68,13 @@ func _actualizar() -> void:
 		tecla.text = atajo[0]
 		tecla.custom_minimum_size.x = 82 if inspeccion else 48
 		tecla.add_theme_color_override("font_color", Color("#f3d997"))
+		if grande:
+			tecla.add_theme_font_size_override("font_size", 20)
 		fila.add_child(tecla)
 		var accion := Label.new()
 		accion.text = atajo[1]
+		if grande:
+			accion.add_theme_font_size_override("font_size", 20)
 		fila.add_child(accion)
 
 	# Las manos entran por abajo al levantar el cuadro.

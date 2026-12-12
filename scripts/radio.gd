@@ -25,6 +25,7 @@ var actual := -1
 
 func _ready() -> void:
 	add_to_group(&"objetos_usables")
+	altavoz.bus = Configuracion.BUS_EFECTOS
 	lista.assign(canciones)
 	_cargar_carpeta()
 	if lista.is_empty():

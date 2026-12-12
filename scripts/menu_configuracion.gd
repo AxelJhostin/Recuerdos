@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Autoload «MenuConfiguracion». Muestra la ruedita de configuración en la esquina
-## de todas las pantallas y abre la vista de configuración con dos pestañas:
-## «Sonido» (volumen y música) y «Cuadros» (imágenes de los marcos).
+## de todas las pantallas y abre la vista de configuración con las pestañas
+## «Sonido», «Cuadros» e «Interfaz».
 ## Mientras está abierta, el juego queda en pausa.
 
 const Iconos := preload("res://interfaz/pictogramas.gd")
@@ -22,6 +22,7 @@ var aviso: Label
 
 var deslizador_general: HSlider
 var deslizador_musica: HSlider
+var deslizador_efectos: HSlider
 var casilla_silencio: CheckBox
 var etiqueta_musica: Label
 var fichas: Dictionary = {}  # clave -> {miniatura, estado, quitar}
@@ -169,6 +170,15 @@ func _crear_ventana() -> void:
 	columna.add_child(pestanas)
 	pestanas.add_child(_crear_pestana_sonido())
 	pestanas.add_child(_crear_pestana_cuadros())
+	var lectura := VBoxContainer.new()
+	var interfaz := _margen(lectura)
+	interfaz.name = "Interfaz"
+	pestanas.add_child(interfaz)
+	var grandes := CheckBox.new()
+	grandes.text = "Texto grande en la guía de controles"
+	grandes.button_pressed = Configuracion.controles_grandes
+	grandes.toggled.connect(Configuracion.establecer_controles_grandes)
+	lectura.add_child(grandes)
 	pestanas.get_tab_bar().focus_mode = Control.FOCUS_ALL
 	pestanas.get_tab_bar().add_theme_stylebox_override("tab_focus", FOCO)
 	pestanas.set_tab_icon(PESTANA_SONIDO, Iconos.icono(Iconos.SONIDO))
@@ -190,6 +200,7 @@ func _crear_pestana_sonido() -> Control:
 	deslizador_general = _deslizador(caja, "Volumen general", Configuracion.establecer_volumen_general)
 	deslizador_musica = _deslizador(caja, "Música de fondo", Configuracion.establecer_volumen_musica)
 
+	deslizador_efectos = _deslizador(caja, "Radio y efectos", Configuracion.establecer_volumen_efectos)
 	casilla_silencio = CheckBox.new()
 	casilla_silencio.text = "Silenciar todo"
 	casilla_silencio.toggled.connect(Configuracion.establecer_silencio)
@@ -392,6 +403,8 @@ func _archivo_elegido(ruta: String) -> void:
 func _actualizar_sonido() -> void:
 	deslizador_general.set_value_no_signal(Configuracion.volumen_general * 100)
 	deslizador_musica.set_value_no_signal(Configuracion.volumen_musica * 100)
+	deslizador_efectos.set_value_no_signal(Configuracion.volumen_efectos * 100)
+	_mostrar_porcentaje(deslizador_efectos)
 	_mostrar_porcentaje(deslizador_general)
 	_mostrar_porcentaje(deslizador_musica)
 	casilla_silencio.set_pressed_no_signal(Configuracion.silencio)

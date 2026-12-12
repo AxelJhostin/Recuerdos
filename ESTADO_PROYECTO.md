@@ -14,8 +14,8 @@ El enunciado pide una interfaz completa en el lobby y durante la partida, contro
 | Pictogramas comprensibles | Engranaje con K, pestañas con iconos y guía de acciones con tecla, pictograma y texto. | Validar con jugadores si reconocen los símbolos y leen los textos con comodidad. |
 | Accesibilidad de interacción | Flechas para elegir personaje o pestaña, Tab y Mayús + Tab para navegar, Intro para activar, K para configurar y Esc para regresar. | Revisar el diálogo nativo al elegir archivos en cada plataforma de entrega. |
 | Audio | AudioStreamPlayer para música y AudioStreamPlayer3D para la radio. | Añadir sonidos de interfaz al seleccionar, confirmar, guardar y comunicar errores. Disponer de volumen independiente para efectos/interfaz y conservar una respuesta visual equivalente. |
-| Persistencia | ConfigFile guarda volúmenes, silencio, canciones, imágenes y descripciones; FileAccess comprueba archivos en user://. | Guardar las nuevas preferencias de interfaz y efectos. Evitar que futuras migraciones de volumen descarten ajustes elegidos por el jugador. |
-| Jerarquía global | Partida → Configuracion → MenuConfiguracion en project.godot. | Mantener claras sus dependencias y definir dónde vive el audio de UI antes de crear un nuevo autoload. Añadir uno solo si aporta una responsabilidad compartida. |
+| Persistencia | ConfigFile guarda volúmenes, silencio, canciones, imágenes y descripciones; FileAccess comprueba archivos en user://. | Se guardan el texto grande de la guía y el volumen de radio y efectos. Los archivos antiguos conservan sus volúmenes al actualizar. |
+| Jerarquía global | Partida → Configuracion → MenuConfiguracion en project.godot. | Orden y responsabilidades documentados en MAPA_TECNICO.md. El bus Efectos está preparado para los sonidos de interfaz. |
 
 ### Orden de trabajo y criterios de cierre
 

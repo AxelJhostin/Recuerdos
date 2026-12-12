@@ -5,18 +5,17 @@ extends Node
 
 signal cuadro_cambiado(clave: String)
 signal descripcion_cambiada(clave: String)
+signal guia_cambiada
 signal musica_cambiada
 
 const ARCHIVO := "user://configuracion.cfg"
 const CARPETA_IMAGENES := "user://cuadros"
 const MUSICA_PREDETERMINADA := "res://audio/musica_fondo.mp3"
 const BUS_MUSICA := &"Musica"
+const BUS_EFECTOS := &"Efectos"
 const LADO_MAXIMO := 2048
 const EXTENSIONES_IMAGEN := ["png", "jpg", "jpeg", "webp", "bmp", "tga", "svg"]
 const EXTENSIONES_MUSICA := ["mp3", "ogg", "wav"]
-## Sube cuando cambian los volúmenes predeterminados; los guardados con una
-## versión anterior se descartan una vez para aplicar los nuevos valores.
-const VERSION_VOLUMEN := 2
 ## Decibelios con los que se apaga la música de fondo mientras suena la radio.
 const FONDO_SILENCIADO_DB := -40.0
 
@@ -37,6 +36,8 @@ const CUADROS := [
 # el nivel anterior equivale ahora al deslizador de música a la mitad.
 var volumen_general := 1.0
 var volumen_musica := 1.0
+var volumen_efectos := 1.0
+var controles_grandes := false
 var silencio := false
 ## clave del cuadro -> ruta en user:// de la copia de la imagen elegida.
 var imagenes: Dictionary = {}
@@ -49,13 +50,16 @@ var reproductor: AudioStreamPlayer
 var _texturas: Dictionary = {}
 var _fondo_pausado := false
 var _fundido: Tween
+var _archivo := ConfigFile.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	if AudioServer.get_bus_index(BUS_MUSICA) == -1:
-		AudioServer.add_bus()
-		AudioServer.set_bus_name(AudioServer.bus_count - 1, BUS_MUSICA)
-		AudioServer.set_bus_send(AudioServer.bus_count - 1, &"Master")
+	for bus in [BUS_MUSICA, BUS_EFECTOS]:
+		if AudioServer.get_bus_index(bus) == -1:
+			AudioServer.add_bus()
+			var indice := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(indice, bus)
+			AudioServer.set_bus_send(indice, &"Master")
 	_cargar()
 	reproductor = AudioStreamPlayer.new()
 	reproductor.bus = BUS_MUSICA
@@ -145,6 +149,16 @@ func establecer_volumen_musica(valor: float) -> void:
 	_aplicar_volumen()
 	guardar()
 
+func establecer_volumen_efectos(valor: float) -> void:
+	volumen_efectos = clampf(valor, 0.0, 1.0)
+	_aplicar_volumen()
+	guardar()
+
+func establecer_controles_grandes(valor: bool) -> void:
+	controles_grandes = valor
+	guardar()
+	guia_cambiada.emit()
+
 func establecer_silencio(valor: bool) -> void:
 	silencio = valor
 	_aplicar_volumen()
@@ -184,6 +198,9 @@ func _aplicar_volumen() -> void:
 	var musica := AudioServer.get_bus_index(BUS_MUSICA)
 	AudioServer.set_bus_volume_db(musica, linear_to_db(maxf(volumen_musica, 0.0001)))
 	AudioServer.set_bus_mute(musica, volumen_musica <= 0.0)
+	var efectos := AudioServer.get_bus_index(BUS_EFECTOS)
+	AudioServer.set_bus_volume_db(efectos, linear_to_db(maxf(volumen_efectos, 0.0001)))
+	AudioServer.set_bus_mute(efectos, volumen_efectos <= 0.0)
 
 func _poner_musica() -> void:
 	var stream: AudioStream = null
@@ -237,27 +254,38 @@ func _repetir(stream: AudioStream) -> void:
 # --- Archivo -----------------------------------------------------------------
 
 func guardar() -> void:
-	var archivo := ConfigFile.new()
-	archivo.set_value("sonido", "version_volumen", VERSION_VOLUMEN)
-	archivo.set_value("sonido", "volumen_general", volumen_general)
-	archivo.set_value("sonido", "volumen_musica", volumen_musica)
-	archivo.set_value("sonido", "silencio", silencio)
-	archivo.set_value("sonido", "musica_personal", musica_personal)
-	archivo.set_value("cuadros", "imagenes", imagenes)
-	archivo.set_value("cuadros", "descripciones", descripciones)
-	archivo.save(ARCHIVO)
+	_archivo.set_value("interfaz", "controles_grandes", controles_grandes)
+	_archivo.set_value("sonido", "volumen_efectos", volumen_efectos)
+	_archivo.set_value("sonido", "volumen_general", volumen_general)
+	_archivo.set_value("sonido", "volumen_musica", volumen_musica)
+	_archivo.set_value("sonido", "silencio", silencio)
+	_archivo.set_value("sonido", "musica_personal", musica_personal)
+	_archivo.set_value("cuadros", "imagenes", imagenes)
+	_archivo.set_value("cuadros", "descripciones", descripciones)
+	var temporal := ARCHIVO + ".tmp"
+	var error := _archivo.save(temporal)
+	if error == OK:
+		error = DirAccess.rename_absolute(temporal, ARCHIVO)
+	if error != OK:
+		push_error("No se pudieron guardar las preferencias: " + error_string(error))
 
 func _cargar() -> void:
-	var archivo := ConfigFile.new()
-	if archivo.load(ARCHIVO) != OK:
+	if _archivo.load(ARCHIVO) != OK:
 		return
-	if archivo.get_value("sonido", "version_volumen", 1) >= VERSION_VOLUMEN:
-		volumen_general = archivo.get_value("sonido", "volumen_general", volumen_general)
-		volumen_musica = archivo.get_value("sonido", "volumen_musica", volumen_musica)
-	silencio = archivo.get_value("sonido", "silencio", silencio)
-	musica_personal = archivo.get_value("sonido", "musica_personal", "")
-	var guardadas: Dictionary = archivo.get_value("cuadros", "imagenes", {})
-	descripciones = archivo.get_value("cuadros", "descripciones", {})
+	volumen_general = _leer_volumen("volumen_general")
+	volumen_musica = _leer_volumen("volumen_musica")
+	volumen_efectos = _leer_volumen("volumen_efectos")
+	controles_grandes = _archivo.get_value("interfaz", "controles_grandes", false) == true
+	silencio = _archivo.get_value("sonido", "silencio", silencio)
+	musica_personal = _archivo.get_value("sonido", "musica_personal", "")
+	var guardadas: Dictionary = _archivo.get_value("cuadros", "imagenes", {})
+	descripciones = _archivo.get_value("cuadros", "descripciones", {})
 	for clave in guardadas:
 		if FileAccess.file_exists(guardadas[clave]):
 			imagenes[clave] = guardadas[clave]
+
+func _leer_volumen(clave: String) -> float:
+	var valor: Variant = _archivo.get_value("sonido", clave, 1.0)
+	if valor is float or valor is int:
+		return clampf(valor, 0.0, 1.0)
+	return 1.0
