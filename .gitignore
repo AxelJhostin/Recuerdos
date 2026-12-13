@@ -7,5 +7,8 @@
 **/.DS_Store
 *.blend1
 *.blend2
-graphify-out/
+graphify-out/*
+!graphify-out/graph.html
+!graphify-out/graph.json
+!graphify-out/GRAPH_REPORT.md
 .codex/

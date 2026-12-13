@@ -23,7 +23,11 @@ No uses ni reinstales `blender-character-rigging` de `el4cteo/blender-skills`: s
 
 ## Índice del proyecto
 
-Graphify 0.9.125 se probó localmente en modo `--code-only` el 2 de diciembre de 2026. No clasificó los scripts `.gd` ni las escenas `.tscn` y no generó un grafo útil para ellos. No dependas de Graphify para localizar relaciones del proyecto Godot sin comprobar antes que la versión usada las reconoce. Consulta los scripts y escenas directamente; `graphify-out/` está excluido de Git.
+Abre `graphify-out/graph.html` en un navegador para explorar el mapa o consulta `graphify-out/GRAPH_REPORT.md`. Con Graphify instalado, ejecuta `graphify query "MenuConfiguracion"` desde la raíz del proyecto.
+
+Para regenerar el índice, ejecuta `python herramientas/actualizar_indice_godot.py` con el paquete `graphifyy` instalado en ese entorno. El adaptador reconoce escenas, scripts, shaders, pictogramas, autoloads y referencias literales mediante patrones de texto. Comprueba las llamadas dinámicas directamente en Godot. El análisis excluye el contenido interno de GLB, Blender y complementos.
+
+Se comparten el mapa HTML, el grafo JSON y el informe. La cobertura detallada, las rutas de instalación, la caché y los respaldos permanecen en cada equipo.
 
 ## Cuidados del proyecto
 
