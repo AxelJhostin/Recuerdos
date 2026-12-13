@@ -30,11 +30,28 @@ var _predeterminadas: Dictionary = {}
 var _clave_pendiente := ""
 var _foco_anterior: Control
 var rejilla: GridContainer
+const FOCO_AUDIO := preload("res://audio/interfaz/foco.wav")
+const CONFIRMAR_AUDIO := preload("res://audio/interfaz/confirmar.wav")
+const GUARDAR_AUDIO := preload("res://audio/interfaz/guardar.wav")
+const ERROR_AUDIO := preload("res://audio/interfaz/error.wav")
+var efecto := AudioStreamPlayer.new()
+
 var _pausaba := false
+
+func sonar(clip: AudioStream) -> void:
+	efecto.stream = clip
+	efecto.play()
+
+func _exit_tree() -> void:
+	efecto.stop()
+	efecto.stream = null
 
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	efecto.bus = Configuracion.BUS_EFECTOS
+	add_child(efecto)
+	get_viewport().gui_focus_changed.connect(func(_control: Control): sonar(FOCO_AUDIO))
 	_crear_engranaje()
 	_crear_ventana()
 	_crear_dialogo()
@@ -77,6 +94,7 @@ func abrir(pestana := PESTANA_SONIDO) -> void:
 	ventana.show()
 	boton_engranaje.hide()
 	pestanas.get_tab_bar().grab_focus()
+	sonar(CONFIRMAR_AUDIO)
 
 func cerrar() -> void:
 	if not abierto():
@@ -88,6 +106,7 @@ func cerrar() -> void:
 	if is_instance_valid(_foco_anterior) and _foco_anterior.is_visible_in_tree():
 		_foco_anterior.grab_focus()
 	_foco_anterior = null
+	sonar(CONFIRMAR_AUDIO)
 
 func _dimensionar() -> void:
 	var disponible := get_viewport().get_visible_rect().size
@@ -178,11 +197,14 @@ func _crear_ventana() -> void:
 	grandes.text = "Texto grande en la guía de controles"
 	grandes.button_pressed = Configuracion.controles_grandes
 	grandes.toggled.connect(Configuracion.establecer_controles_grandes)
+	grandes.toggled.connect(func(_activo: bool): sonar(CONFIRMAR_AUDIO))
 	lectura.add_child(grandes)
 	pestanas.get_tab_bar().focus_mode = Control.FOCUS_ALL
 	pestanas.get_tab_bar().add_theme_stylebox_override("tab_focus", FOCO)
 	pestanas.set_tab_icon(PESTANA_SONIDO, Iconos.icono(Iconos.SONIDO))
 	pestanas.set_tab_icon(PESTANA_CUADROS, Iconos.icono(Iconos.CUADRO))
+	pestanas.tab_changed.connect(func(_indice: int):
+		if abierto(): sonar(FOCO_AUDIO))
 	pestanas.set_tab_title(PESTANA_SONIDO, "  Sonido  ")
 	pestanas.set_tab_title(PESTANA_CUADROS, "  Cuadros  ")
 
@@ -204,6 +226,7 @@ func _crear_pestana_sonido() -> Control:
 	casilla_silencio = CheckBox.new()
 	casilla_silencio.text = "Silenciar todo"
 	casilla_silencio.toggled.connect(Configuracion.establecer_silencio)
+	casilla_silencio.toggled.connect(func(_activo: bool): sonar(CONFIRMAR_AUDIO))
 	caja.add_child(casilla_silencio)
 
 	caja.add_child(HSeparator.new())
@@ -223,6 +246,7 @@ func _crear_pestana_sonido() -> Control:
 	fila.add_child(elegir)
 	var predeterminada := _boton("Usar la predeterminada", NARANJA)
 	predeterminada.pressed.connect(Configuracion.quitar_musica)
+	predeterminada.pressed.connect(sonar.bind(CONFIRMAR_AUDIO))
 	fila.add_child(predeterminada)
 	return margen
 
@@ -300,6 +324,7 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	var quitar := _boton("Predeterminada", NARANJA, 14)
 	quitar.tooltip_text = "Restaurar solo la imagen; la descripción se conserva."
 	quitar.pressed.connect(Configuracion.quitar_imagen.bind(clave))
+	quitar.pressed.connect(sonar.bind(CONFIRMAR_AUDIO))
 	columna.add_child(quitar)
 
 	var cabecera_descripcion := HBoxContainer.new()
@@ -344,6 +369,7 @@ func _descripcion_editada(clave: String) -> void:
 	ficha["guardar"].text = "Guardar"
 
 func _restablecer_cuadros() -> void:
+	sonar(CONFIRMAR_AUDIO)
 	for clave in fichas:
 		fichas[clave]["pendiente"] = false
 		fichas[clave]["guardar"].text = "Guardar"
@@ -356,6 +382,7 @@ func _guardar_descripcion(clave: String) -> void:
 	ficha["pendiente"] = false
 	Configuracion.establecer_descripcion(clave, ficha["descripcion"].text)
 	ficha["guardar"].text = "Guardada ✓"
+	sonar(GUARDAR_AUDIO)
 
 func _actualizar_descripcion(clave: String) -> void:
 	if not fichas.has(clave):
@@ -382,6 +409,7 @@ func _crear_dialogo() -> void:
 # --- Acciones ----------------------------------------------------------------
 
 func _elegir_imagen(clave: String) -> void:
+	sonar(CONFIRMAR_AUDIO)
 	_clave_pendiente = clave
 	dialogo.title = "Elegir imagen para el cuadro"
 	dialogo.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp, *.bmp, *.tga, *.svg ; Imágenes"])
@@ -389,6 +417,7 @@ func _elegir_imagen(clave: String) -> void:
 	dialogo.popup_file_dialog()
 
 func _elegir_musica() -> void:
+	sonar(CONFIRMAR_AUDIO)
 	_clave_pendiente = ""
 	dialogo.title = "Elegir canción de fondo"
 	dialogo.filters = PackedStringArray(["*.mp3, *.ogg, *.wav ; Música"])
@@ -399,6 +428,7 @@ func _archivo_elegido(ruta: String) -> void:
 	var error := Configuracion.asignar_musica(ruta) if _clave_pendiente.is_empty() else Configuracion.asignar_imagen(_clave_pendiente, ruta)
 	aviso.text = error
 	aviso.visible = not error.is_empty()
+	sonar(GUARDAR_AUDIO if error.is_empty() else ERROR_AUDIO)
 
 func _actualizar_sonido() -> void:
 	deslizador_general.set_value_no_signal(Configuracion.volumen_general * 100)

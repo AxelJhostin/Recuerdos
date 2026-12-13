@@ -6,7 +6,7 @@ Revisado el 5 de diciembre de 2026 a partir de los archivos del repositorio. Es 
 
 `project.godot` configura Godot 4.7, Forward Plus, Jolt y los autoloads `Partida`, `Configuracion` y `MenuConfiguracion`. La escena inicial es `escenas/seleccion_personaje.tscn`; `scripts/seleccion_personaje.gd` guarda la elección en `Partida` y carga `node_3d.tscn`.
 
-El orden de arranque es `Partida → Configuracion → MenuConfiguracion`. Partida mantiene el personaje de la sesión y resuelve sus animaciones. Configuracion lee `user://configuracion.cfg`, conserva las claves ya presentes y aplica los volúmenes a Master, Musica y Efectos antes de que el menú construya sus controles. MenuConfiguracion presenta esos valores y envía los cambios a Configuracion. La guía escucha la señal `guia_cambiada` y la radio 3D usa Efectos. Los futuros sonidos de los botones podrán usar ese mismo bus.
+El orden de arranque es `Partida → Configuracion → MenuConfiguracion`. Partida mantiene el personaje de la sesión y resuelve sus animaciones. Configuracion lee `user://configuracion.cfg`, conserva las claves ya presentes y aplica los volúmenes a Master, Musica y Efectos antes de que el menú construya sus controles. MenuConfiguracion presenta esos valores y envía los cambios a Configuracion. La guía escucha la señal `guia_cambiada` y la radio 3D usa Efectos. El AudioStreamPlayer de MenuConfiguracion reproduce los tonos de foco, confirmación, guardado y error de `audio/interfaz/` en ese mismo bus, incluso al pausar la partida.
 
 `node_3d.tscn` reúne a la jugadora, la cámara, el oso, la interfaz, `escenas/casa_y_patio.tscn` y las escenas de `objetos/`. Su raíz usa `scripts/agarre_oso.gd`. El nodo `Jugadora` usa `scripts/caminar.gd` y su `SoporteCamara`, `scripts/camara_seguimiento.gd`.
 
@@ -31,6 +31,8 @@ El orden de arranque es `Partida → Configuracion → MenuConfiguracion`. Parti
 | Modelos originales de Blender | `Fuentes_Blender/Personajes/`, `Fuentes_Blender/Recursos/` |
 
 `partida.gd` centraliza las rutas de los personajes y la búsqueda de sus animaciones. `agarre_oso.gd` crea el controlador de inspección, identifica objetos por el grupo `objetos_transportables` y gestiona su colocación. La inspección usa referencias al esqueleto y huesos de la jugadora; revisa esas dependencias al cambiar personajes o modelos.
+
+`agarre_oso.gd` ordena las áreas al alcance por distancia horizontal y alineación con el personaje. Tab fija la elección mientras siga disponible. La guía y la acción de E comparten `objetivo_visible`. Al cambiar de objetivo, `_resaltar()` restaura el material superpuesto anterior y aplica `interfaz/contorno.gdshader` a las mallas elegidas. El contorno se retira al observar o transportar el objeto. F y G conservan sus propios controles.
 
 Al iniciar la inspección, `_separar_de_paredes()` calcula un radio desde el centro de giro hasta el extremo del marco y añade 4 cm de margen para los dedos. Para los cuadros colgados usa el plano del marco original como límite. También lanza ocho rayos horizontales en la capa 1 para detectar paredes cercanas. El ajuste desplaza la cámara y el modelo visual juntos. Al terminar, se restauran la posición local del modelo y la transformación original del cuadro.
 

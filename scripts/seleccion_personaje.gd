@@ -55,6 +55,7 @@ func seleccionar(nombre: String) -> void:
 	tween.tween_property(foco, "global_position:x", destino.global_position.x, 0.35)
 
 func comenzar() -> void:
+	MenuConfiguracion.sonar(MenuConfiguracion.CONFIRMAR_AUDIO)
 	Partida.personaje = elegido
 	get_tree().change_scene_to_file(ESCENA_JUEGO)
 

@@ -30,12 +30,6 @@ func _ready() -> void:
 	lectura = preload("res://scripts/descripcion_cuadro.gd").new()
 	add_child(lectura)
 
-func cercano() -> Node3D:
-	var area: Area3D = get_parent()._objetivo_actual()
-	if area and area.get_parent().has_method("aplicar_fotografia"):
-		return area.get_parent() as Node3D
-	return null
-
 func comenzar(objeto: Node3D) -> void:
 	if activo or not objeto or jugador.sentada:
 		return

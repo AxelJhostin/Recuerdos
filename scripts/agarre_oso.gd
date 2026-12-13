@@ -26,9 +26,13 @@ var limites_objeto: AABB
 var centro_relativo := Vector3.ZERO
 var mensaje_colocacion := ""
 var tiempo_indicacion := 0.0
+var objetivo_visible: Area3D
+var contorno := ShaderMaterial.new()
+var superposiciones: Dictionary = {}
 var objetivo_elegido: Area3D
 
 func _ready() -> void:
+	contorno.shader = preload("res://interfaz/contorno.gdshader")
 	inspeccion = Node3D.new()
 	inspeccion.set_script(preload("res://scripts/inspeccion_cuadro.gd"))
 	add_child(inspeccion)
@@ -50,11 +54,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
-			KEY_E: _interactuar.call_deferred()
+			KEY_E: _interactuar.call_deferred(objetivo_visible)
 			KEY_TAB:
 				var opciones := _objetivos_cercanos()
 				if opciones.size() > 1 and not is_instance_valid(objeto_en_manos):
-					objetivo_elegido = opciones[(opciones.find(_objetivo_actual()) + 1) % opciones.size()]
+					objetivo_elegido = opciones[(opciones.find(objetivo_visible) + 1) % opciones.size()]
 					_actualizar_indicacion()
 					get_viewport().set_input_as_handled()
 			KEY_Q:
@@ -76,56 +80,49 @@ func _objetivos_cercanos() -> Array[Area3D]:
 	var opciones: Array[Area3D] = []
 	for area in zona_interaccion.get_overlapping_areas():
 		var objeto := area.get_parent()
+		if jugadora.sentada and not objeto.is_in_group(GRUPO_USABLE):
+			continue
 		if objeto.is_in_group(GRUPO_TRANSPORTABLE) or objeto.is_in_group(GRUPO_USABLE) or objeto.has_method("aplicar_fotografia"):
 			opciones.append(area)
-	var alcance := zona_interaccion.get_node("CollisionShape3D") as CollisionShape3D
-	var frente := alcance.global_position + _direccion_frente() * 0.65
+	# La altura del florero y del cuadro puede diferir aunque ambos estén enfrente.
+	var frente := _direccion_frente()
 	opciones.sort_custom(func(a: Area3D, b: Area3D):
-		return a.global_position.distance_squared_to(frente) < b.global_position.distance_squared_to(frente))
+		return _prioridad(a, frente) < _prioridad(b, frente))
 	return opciones
 
-func _objetivo_actual() -> Area3D:
-	var opciones := _objetivos_cercanos()
-	if is_instance_valid(objetivo_elegido) and objetivo_elegido in opciones:
-		return objetivo_elegido
-	objetivo_elegido = null
-	return opciones[0] if not opciones.is_empty() else null
+func _prioridad(area: Area3D, frente: Vector3) -> float:
+	var hacia := area.global_position - jugadora.global_position
+	hacia.y = 0
+	return hacia.length() + 2.0 * (1.0 - frente.dot(hacia.normalized()))
 
-func _objeto_cercano() -> Area3D:
-	var objetivo := _objetivo_actual()
-	if objetivo and objetivo.get_parent().is_in_group(GRUPO_TRANSPORTABLE):
-		return objetivo
-	return null
+func _resaltar(area: Area3D) -> void:
+	if area == objetivo_visible:
+		return
+	for malla in superposiciones:
+		if is_instance_valid(malla):
+			malla.material_overlay = superposiciones[malla]
+	superposiciones.clear()
+	objetivo_visible = area
+	if area:
+		for malla: MeshInstance3D in area.get_parent().find_children("*", "MeshInstance3D", true, false):
+			superposiciones[malla] = malla.material_overlay
+			malla.material_overlay = contorno
 
-## Objeto usable (radio) si es el objetivo actual y no se lleva nada en las manos.
-func _usable_cercano() -> Node:
-	if is_instance_valid(objeto_en_manos):
-		return null
-	var objetivo := _objetivo_actual()
-	if objetivo and objetivo.get_parent().is_in_group(GRUPO_USABLE):
-		return objetivo.get_parent()
-	return null
-
-func _interactuar() -> void:
+func _interactuar(area: Area3D) -> void:
 	if inspeccion.activo:
 		return
-	# También funciona sentada, por ejemplo para encender la radio.
-	var usable := _usable_cercano()
-	if usable:
-		usable.usar()
-		_actualizar_indicacion()
-		return
-	if not is_instance_valid(objeto_en_manos) and inspeccion.cercano():
-		inspeccion.comenzar(inspeccion.cercano())
-		return
-	if jugadora.sentada:
-		return
 	if is_instance_valid(objeto_en_manos):
-		_colocar_objeto()
-	else:
-		var area := _objeto_cercano()
-		if area:
-			_recoger_objeto(area)
+		if not jugadora.sentada:
+			_colocar_objeto()
+	elif is_instance_valid(area) and zona_interaccion.overlaps_area(area):
+		var objeto := area.get_parent()
+		if objeto.is_in_group(GRUPO_USABLE):
+			objeto.usar()
+		elif not jugadora.sentada:
+			if objeto.has_method("aplicar_fotografia"):
+				inspeccion.comenzar(objeto)
+			else:
+				_recoger_objeto(area)
 	_actualizar_indicacion()
 
 func _al_pulsar_objeto(_camera: Node, event: InputEvent, _position: Vector3,
@@ -242,19 +239,30 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 	if not is_inside_tree() or not zona_interaccion.is_inside_tree():
 		return
 	if inspeccion.activo:
+		_resaltar(null)
 		guia.mostrar_inspeccion(true)
 		indicacion.text = "Observando: " + inspeccion.cuadro.name
 		return
 	guia.mostrar_inspeccion(false)
 	var detalles := PackedStringArray()
-	var usable := _usable_cercano()
+	var opciones := _objetivos_cercanos()
+	if objetivo_elegido not in opciones:
+		objetivo_elegido = null
+	var area := objetivo_elegido
+	if not area and not opciones.is_empty():
+		area = opciones[0]
+	_resaltar(null if is_instance_valid(objeto_en_manos) else area)
 	var icono: int = guia.Iconos.MANO
-	if usable:
-		icono = guia.Iconos.RADIO
-		detalles.append(usable.texto_uso())
-	elif not is_instance_valid(objeto_en_manos) and inspeccion.cercano():
-		icono = guia.Iconos.CUADRO
-		detalles.append("E para observar: " + inspeccion.cercano().name)
+	if objetivo_visible:
+		var objeto := objetivo_visible.get_parent()
+		if objeto.is_in_group(GRUPO_USABLE):
+			icono = guia.Iconos.RADIO
+			detalles.append(objeto.texto_uso())
+		elif objeto.has_method("aplicar_fotografia"):
+			icono = guia.Iconos.CUADRO
+			detalles.append("E para observar: " + objeto.name)
+		else:
+			detalles.append("E o clic para recoger: " + objeto.name)
 	guia.mostrar_accion(icono)
 	if jugadora.sentada:
 		detalles.append("F o flechas para levantarse")
@@ -265,23 +273,19 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 		detalles.append("E para colocar")
 		if not mensaje_colocacion.is_empty():
 			detalles.append(mensaje_colocacion)
-	else:
-		var area := _objeto_cercano()
-		if area:
-			detalles.append("E o clic para recoger: " + area.get_parent().name)
-		else:
-			var cercano: Area3D
-			var distancia_minima := INF
-			for candidata in zona_interaccion.get_overlapping_areas():
-				if not candidata.is_in_group("objetos_detectables"):
-					continue
-				var distancia := zona_interaccion.global_position.distance_squared_to(candidata.global_position)
-				if distancia < distancia_minima:
-					cercano = candidata
-					distancia_minima = distancia
-			if cercano and not inspeccion.cercano() and not usable:
-				detalles.append("Cerca de " + str(cercano.get_parent().name))
-	if not is_instance_valid(objeto_en_manos) and _objetivos_cercanos().size() > 1:
+	elif not objetivo_visible:
+		var cercano: Area3D
+		var distancia_minima := INF
+		for candidata in zona_interaccion.get_overlapping_areas():
+			if not candidata.is_in_group("objetos_detectables"):
+				continue
+			var distancia := zona_interaccion.global_position.distance_squared_to(candidata.global_position)
+			if distancia < distancia_minima:
+				cercano = candidata
+				distancia_minima = distancia
+		if cercano:
+			detalles.append("Cerca de " + str(cercano.get_parent().name))
+	if not is_instance_valid(objeto_en_manos) and opciones.size() > 1:
 		detalles.append("Tab para elegir otro objeto cercano")
 	indicacion.text = "\n".join(detalles).replace("Osito_Innerscene", "Osito") if not detalles.is_empty() else "Acércate a un objeto para interactuar"
 
