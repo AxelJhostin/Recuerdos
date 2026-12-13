@@ -6,6 +6,8 @@ Revisado el 5 de diciembre de 2026 a partir de los archivos del repositorio. Es 
 
 `project.godot` configura Godot 4.7, Forward Plus, Jolt y los autoloads `Partida`, `Configuracion` y `MenuConfiguracion`. La escena inicial es `escenas/seleccion_personaje.tscn`; `scripts/seleccion_personaje.gd` guarda la elección en `Partida` y carga `node_3d.tscn`.
 
+La pantalla inicial combina los personajes 3D animados con una captura de la sala (`interfaz/sala_inicio.jpg`). El shader `interfaz/sala_inicio.gdshader` oscurece el lado izquierdo para facilitar la lectura. Al cambiar el tamaño de la ventana, `_encuadrar()` alinea cada modelo con su botón. Al elegir un personaje, `seleccionar()` actualiza la marca de selección, la descripción y el saludo.
+
 El orden de arranque es `Partida → Configuracion → MenuConfiguracion`. Partida mantiene el personaje de la sesión y resuelve sus animaciones. Configuracion lee `user://configuracion.cfg`, conserva las claves ya presentes y aplica los volúmenes a Master, Musica y Efectos antes de que el menú construya sus controles. MenuConfiguracion presenta esos valores y envía los cambios a Configuracion. La guía escucha la señal `guia_cambiada` y la radio 3D usa Efectos. El AudioStreamPlayer de MenuConfiguracion reproduce los tonos de foco, confirmación, guardado y error de `audio/interfaz/` en ese mismo bus, incluso al pausar la partida.
 
 `node_3d.tscn` reúne a la jugadora, la cámara, el oso, la interfaz, `escenas/casa_y_patio.tscn` y las escenas de `objetos/`. Su raíz usa `scripts/agarre_oso.gd`. El nodo `Jugadora` usa `scripts/caminar.gd` y su `SoporteCamara`, `scripts/camara_seguimiento.gd`.

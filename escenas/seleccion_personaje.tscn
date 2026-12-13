@@ -6,25 +6,23 @@
 
 [ext_resource type="StyleBox" path="res://interfaz/foco.tres" id="4_foco"]
 
+[ext_resource type="Shader" path="res://interfaz/sala_inicio.gdshader" id="5_sala"]
+[ext_resource type="Texture2D" path="res://interfaz/sala_inicio.jpg" id="6_sala"]
+
+[sub_resource type="ShaderMaterial" id="Fondo"]
+shader = ExtResource("5_sala")
+shader_parameter/sala = ExtResource("6_sala")
+
+[sub_resource type="SystemFont" id="Titulo"]
+font_names = PackedStringArray("Georgia", "DejaVu Serif", "serif")
+
 [sub_resource type="Environment" id="Ambiente"]
-background_mode = 1
-background_color = Color(0.17, 0.14, 0.13, 1)
+background_mode = 3
+background_canvas_max_layer = -1
 ambient_light_source = 2
-ambient_light_color = Color(1, 0.88, 0.74, 1)
-ambient_light_energy = 0.55
+ambient_light_color = Color(1, 0.93, 0.85, 1)
+ambient_light_energy = 0.65
 tonemap_mode = 2
-glow_enabled = true
-
-[sub_resource type="StandardMaterial3D" id="MaterialTarima"]
-albedo_color = Color(0.45, 0.3, 0.22, 1)
-roughness = 0.85
-
-[sub_resource type="CylinderMesh" id="Tarima"]
-material = SubResource("MaterialTarima")
-top_radius = 2.2
-bottom_radius = 2.3
-height = 0.08
-radial_segments = 48
 
 [sub_resource type="StyleBoxFlat" id="EstiloNormal"]
 content_margin_left = 18.0
@@ -58,7 +56,7 @@ content_margin_left = 18.0
 content_margin_top = 10.0
 content_margin_right = 18.0
 content_margin_bottom = 10.0
-bg_color = Color(0.3, 0.46, 0.32, 1)
+bg_color = Color(0.18, 0.36, 0.25, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
@@ -69,7 +67,7 @@ content_margin_left = 24.0
 content_margin_top = 12.0
 content_margin_right = 24.0
 content_margin_bottom = 12.0
-bg_color = Color(0.54, 0.29, 0.12, 1)
+bg_color = Color(0.99, 0.78, 0.44, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
@@ -80,7 +78,7 @@ content_margin_left = 24.0
 content_margin_top = 12.0
 content_margin_right = 24.0
 content_margin_bottom = 12.0
-bg_color = Color(0.59, 0.32, 0.14, 1)
+bg_color = Color(1, 0.86, 0.6, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
@@ -91,7 +89,7 @@ content_margin_left = 22.0
 content_margin_top = 12.0
 content_margin_right = 22.0
 content_margin_bottom = 12.0
-bg_color = Color(0.17, 0.13, 0.11, 0.7)
+bg_color = Color(0.09, 0.14, 0.11, 0.5)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -135,14 +133,19 @@ shadow_enabled = true
 [node name="Foco" type="SpotLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.75, 3.2, 0.3)
 light_color = Color(1, 0.86, 0.62, 1)
-light_energy = 4.0
+light_energy = 1.35
 shadow_enabled = true
 spot_range = 5.0
 spot_angle = 22.0
 
-[node name="Tarima" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
-mesh = SubResource("Tarima")
+[node name="Fondo" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Sala" type="ColorRect" parent="Fondo"]
+material = SubResource("Fondo")
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="Personajes" type="Node3D" parent="."]
 
@@ -159,64 +162,33 @@ fov = 42.0
 
 [node name="Interfaz" type="CanvasLayer" parent="."]
 
-[node name="Titulo" type="Label" parent="Interfaz"]
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 36.0
-offset_bottom = 130.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.98, 0.93, 0.84, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 3
-theme_override_font_sizes/font_size = 52
-text = "Recuerdos"
-horizontal_alignment = 1
-
-[node name="Subtitulo" type="Label" parent="Interfaz"]
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 104.0
-offset_bottom = 140.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.93, 0.84, 0.7, 1)
-theme_override_font_sizes/font_size = 22
-text = "¿Con quién quieres recordar hoy?"
-horizontal_alignment = 1
-
 [node name="Panel" type="VBoxContainer" parent="Interfaz"]
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -280.0
-offset_top = -210.0
-offset_right = 280.0
-offset_bottom = -32.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_constants/separation = 14
-alignment = 2
+anchor_left = 0.055
+anchor_right = 0.385
+anchor_top = 0.5
+anchor_bottom = 0.5
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="Titulo" type="Label" parent="Interfaz/Panel"]
+theme_override_fonts/font = SubResource("Titulo")
+theme_override_font_sizes/font_size = 66
+theme_override_colors/font_color = Color(1, 0.95, 0.83, 1)
+text = "Recuerdos"
 
 [node name="Descripcion" type="Label" parent="Interfaz/Panel"]
-layout_mode = 2
-focus_mode = 0
-theme_override_colors/font_color = Color(0.98, 0.93, 0.84, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 19
-horizontal_alignment = 1
+custom_minimum_size = Vector2(0, 62)
+theme_override_colors/font_color = Color(0.96, 0.91, 0.79, 1)
+theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
-[node name="Opciones" type="HBoxContainer" parent="Interfaz/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 24
-alignment = 1
+[node name="Opciones" type="Control" parent="Interfaz"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
-[node name="BotonAbuelita" type="Button" parent="Interfaz/Panel/Opciones"]
-custom_minimum_size = Vector2(210, 56)
+[node name="BotonAbuelita" type="Button" parent="Interfaz/Opciones"]
+custom_minimum_size = Vector2(184, 50)
 focus_neighbor_left = NodePath("../BotonAbuelito")
 focus_neighbor_right = NodePath("../BotonAbuelito")
 layout_mode = 2
@@ -234,8 +206,8 @@ toggle_mode = true
 button_group = SubResource("GrupoPersonajes")
 text = "Abuelita"
 
-[node name="BotonAbuelito" type="Button" parent="Interfaz/Panel/Opciones"]
-custom_minimum_size = Vector2(210, 56)
+[node name="BotonAbuelito" type="Button" parent="Interfaz/Opciones"]
+custom_minimum_size = Vector2(184, 50)
 focus_neighbor_left = NodePath("../BotonAbuelita")
 focus_neighbor_right = NodePath("../BotonAbuelita")
 layout_mode = 2
@@ -253,10 +225,24 @@ toggle_mode = true
 button_group = SubResource("GrupoPersonajes")
 text = "Abuelito"
 
-[node name="Acciones" type="HBoxContainer" parent="Interfaz/Panel"]
+[node name="Acciones" type="VBoxContainer" parent="Interfaz/Panel"]
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
+
+[node name="Comenzar" type="Button" parent="Interfaz/Panel/Acciones"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_styles/focus = ExtResource("4_foco")
+theme_override_colors/font_color = Color(0.16, 0.15, 0.1, 1)
+theme_override_colors/font_hover_color = Color(0.16, 0.15, 0.1, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("EstiloComenzar")
+theme_override_styles/hover = SubResource("EstiloComenzarHover")
+theme_override_styles/pressed = SubResource("EstiloComenzarHover")
+theme_override_colors/font_focus_color = Color(0.16, 0.15, 0.1, 1)
+theme_override_colors/font_pressed_color = Color(0.16, 0.15, 0.1, 1)
+text = "Comenzar  ▶"
 
 [node name="Configurar" type="Button" parent="Interfaz/Panel/Acciones"]
 custom_minimum_size = Vector2(0, 54)
@@ -264,26 +250,14 @@ layout_mode = 2
 theme_override_styles/focus = ExtResource("4_foco")
 theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
 theme_override_colors/font_hover_color = Color(1, 0.97, 0.9, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 19
 theme_override_styles/normal = SubResource("EstiloConfigurar")
 theme_override_styles/hover = SubResource("EstiloConfigurarHover")
 theme_override_styles/pressed = SubResource("EstiloConfigurarHover")
 text = "Personalizar cuadros"
 
-[node name="Comenzar" type="Button" parent="Interfaz/Panel/Acciones"]
-custom_minimum_size = Vector2(0, 54)
-layout_mode = 2
-theme_override_styles/focus = ExtResource("4_foco")
-theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
-theme_override_colors/font_hover_color = Color(1, 0.97, 0.9, 1)
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("EstiloComenzar")
-theme_override_styles/hover = SubResource("EstiloComenzarHover")
-theme_override_styles/pressed = SubResource("EstiloComenzarHover")
-text = "Comenzar  ▶"
-
 [node name="AyudaTeclado" type="Label" parent="Interfaz/Panel"]
-horizontal_alignment = 1
-theme_override_colors/font_outline_color = Color(0.12, 0.1, 0.08, 1)
-theme_override_constants/outline_size = 4
-text = "Tab · Navegar     Intro · Activar     K · Configuración"
+theme_override_colors/font_color = Color(0.96, 0.91, 0.79, 1)
+theme_override_font_sizes/font_size = 16
+text = "← →  Elegir     Intro  Jugar     Tab  Navegar"
+autowrap_mode = 3
