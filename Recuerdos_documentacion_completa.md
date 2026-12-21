@@ -1,5 +1,7 @@
 # Recuerdos · Documentación general del proyecto
 
+> Inventario histórico. Para la versión actual, consulta la [guía del equipo](GUIA_EQUIPO.md), el [mapa técnico](MAPA_TECNICO.md) y el [estado de las pruebas](ESTADO_PROYECTO.md).
+
 **Revisión del 30 de noviembre de 2026.** Documento de trabajo para el equipo. Reúne la descripción narrativa, la organización de archivos, los personajes, las animaciones, la escena de Godot, los scripts, las colisiones, las áreas, las fotografías, los recursos, las pruebas y las tareas por decidir.
 
 Para el estado vigente, las pruebas posteriores y las tareas que puede tomar el equipo, consultar [Estado del proyecto](ESTADO_PROYECTO.md). El inventario siguiente documenta la versión revisada en noviembre.

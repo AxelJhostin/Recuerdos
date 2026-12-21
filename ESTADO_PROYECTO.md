@@ -1,6 +1,16 @@
 # Recuerdos · Estado y próximos trabajos
 
-**Revisión del 13 de diciembre de 2026.** El juego ya marca el objetivo de E con un contorno dorado. La guía identifica la acción disponible y Tab permite cambiar de objeto. El menú incorpora cuatro tonos y conserva los avisos visuales.
+**Revisión del 20 de diciembre de 2026.** Los ocho cuadros admiten una voz local opcional. Consulta la [guía para repartir las pruebas o abrir un chat nuevo](GUIA_EQUIPO.md).
+
+## Validación de TA1-U2
+
+Se probó en Godot 4.7.2 con audio de prueba y salida simulada. Se verificaron la asociación por cuadro, la reproducción y detención, la cancelación, el rechazo del silencio y el reemplazo y borrado durante la inspección. Al salir de la prueba Godot avisó de dos instancias de ObjectDB pendientes de liberar. Falta investigar ese aviso.
+
+1. Priorizar el micrófono físico, los permisos del sistema y la recuperación de las voces después de reiniciar. Comprobar la claridad frente a la música y la radio.
+2. Repetir el recorrido completo con ambos personajes, revisar cámara, colisiones, animaciones e interfaz en dos tamaños de ventana y registrar errores reproducibles.
+3. Preparar una copia limpia con Git LFS y comprobar el arranque tras extraer el ZIP. Para el video continuo con sonido y enlace público, usar material de demostración autorizado. Las voces locales se configuran en el equipo donde se graba.
+
+El juego ya marca el objetivo de E con un contorno dorado. La guía identifica la acción disponible y Tab permite cambiar de objeto. El menú incorpora cuatro tonos y conserva los avisos visuales.
 
 ## Plan de implementación PL2-U2
 
@@ -13,7 +23,7 @@ El enunciado pide una interfaz completa en el lobby y durante la partida, contro
 | Lobby y HUD completos | Selección de ambos personajes, Comenzar, configuración global, guía contextual y lectura de cuadros. | Definir el retorno al lobby desde la partida. |
 | Pictogramas comprensibles | Engranaje con K, pestañas con iconos y guía de acciones con tecla, pictograma y texto. | Validar con jugadores si reconocen los símbolos y leen los textos con comodidad. |
 | Accesibilidad de interacción | Flechas para elegir personaje o pestaña, Tab y Mayús + Tab para navegar, Intro para activar, K para configurar y Esc para regresar. | Revisar el diálogo nativo al elegir archivos en cada plataforma de entrega. |
-| Audio | AudioStreamPlayer para música y tonos de interfaz, AudioStreamPlayer3D para la radio. Los cuatro tonos originales se sintetizaron para el juego y están en `audio/interfaz/`. | Validar con jugadores que se distingan los tonos de foco, confirmación, guardado y error. |
+| Audio | AudioStreamPlayer para música, narraciones y tonos de interfaz, AudioStreamPlayer3D para la radio. Los cuatro tonos originales se sintetizaron para el juego y están en `audio/interfaz/`. | Validar con jugadores que se distingan los tonos de foco, confirmación, guardado y error. |
 | Persistencia | ConfigFile conserva volúmenes, silencio, música, imágenes, descripciones y texto grande. Se verificó la lectura de ajustes anteriores. | Repetir el reinicio con la copia de entrega. |
 | Jerarquía global | Partida → Configuracion → MenuConfiguracion. El mapa técnico explica el orden y las dependencias. | Capturar la pestaña Globales de Godot para el informe. |
 

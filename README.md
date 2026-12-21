@@ -4,6 +4,8 @@ Prototipo de videojuego 3D que representa la sala y el patio de una pareja de ad
 
 El concepto se relaciona con una persona que vive con Alzheimer de grado intermedio. La historia, los objetivos, los diálogos, la integración de esta temática en la mecánica y la evaluación con usuarios siguen en desarrollo.
 
+**[Guía del equipo y mensaje para un chat nuevo](GUIA_EQUIPO.md)** · [Mapa técnico](MAPA_TECNICO.md) · [Índice de Graphify](graphify-out/GRAPH_REPORT.md)
+
 Para elegir una tarea y saber cómo comprobarla, consulta el [estado del proyecto y las prioridades de pulido](ESTADO_PROYECTO.md).
 
 ## Abrir el proyecto
@@ -46,7 +48,7 @@ Al observar el cuadro con **E** suena la narración una vez. Se detiene al devol
 - `objetos/` reúne escenas de muebles, cuadros, plantas, juguetes y recuerdos con sus zonas y colisiones.
 - `escenas/` contiene la escena de la arquitectura y el entorno.
 - `scripts/` contiene el movimiento, la cámara, el transporte de objetos y la personalización de cuadros.
-- `audio/` contiene la música de fondo predeterminada.
+- `audio/` contiene la música de fondo y los tonos de la interfaz. Las narraciones personales se guardan en el dispositivo.
 - `creditos/` documenta fuentes y licencias de los recursos externos.
 - `Fuentes_Blender/Personajes/` incluye los personajes editables, exportaciones y fuentes de conversión.
 - `Fuentes_Blender/Recursos/` incluye los escenarios editables, fotos, modelos descargados y sus licencias. El archivo `.gdignore` evita que Godot importe esta carpeta como parte del juego.

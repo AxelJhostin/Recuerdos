@@ -1,6 +1,6 @@
 # Mapa técnico de Recuerdos
 
-Revisado el 5 de diciembre de 2026 a partir de los archivos del repositorio. Es un punto de entrada: comprueba el código y las escenas relacionados con cada tarea antes de modificarlos.
+Revisado el 20 de diciembre de 2026 a partir de los archivos del repositorio. Es un punto de entrada: comprueba el código y las escenas relacionados con cada tarea antes de modificarlos.
 
 ## Inicio y estructura
 
@@ -11,6 +11,15 @@ La pantalla inicial combina los personajes 3D animados con una captura de la sal
 El orden de arranque es `Partida → Configuracion → MenuConfiguracion`. Partida mantiene el personaje de la sesión y resuelve sus animaciones. Configuracion lee `user://configuracion.cfg`, conserva las claves ya presentes y aplica los volúmenes a Master, Musica y Efectos antes de que el menú construya sus controles. MenuConfiguracion presenta esos valores y envía los cambios a Configuracion. La guía escucha la señal `guia_cambiada` y la radio 3D usa Efectos. El AudioStreamPlayer de MenuConfiguracion reproduce los tonos de foco, confirmación, guardado y error de `audio/interfaz/` en ese mismo bus, incluso al pausar la partida.
 
 `node_3d.tscn` reúne a la jugadora, la cámara, el oso, la interfaz, `escenas/casa_y_patio.tscn` y las escenas de `objetos/`. Su raíz usa `scripts/agarre_oso.gd`. El nodo `Jugadora` usa `scripts/caminar.gd` y su `SoporteCamara`, `scripts/camara_seguimiento.gd`.
+
+## Voz familiar por cuadro
+
+La [guía de equipo](GUIA_EQUIPO.md) incluye búsquedas para Graphify y pruebas por función.
+
+1. `Configuracion.CUADROS` identifica los ocho cuadros por su ruta de escena. El menú pasa esa clave y el texto en edición a `Voz.abrir()` en [voz_cuadro.gd](scripts/voz_cuadro.gd).
+2. `AudioStreamMicrophone` envía el sonido al bus temporal `MicrofonoCuadros`. Su salida está silenciada para evitar eco. `AudioEffectRecord` captura hasta 120 segundos. Al detenerse se retira el bus y se recupera el estado de la música.
+3. `guardar_toma()` escribe un WAV temporal y lo renombra en `user://voces/`. El nombre se deriva del archivo de escena sin extensión. Mantén nombres únicos al añadir cuadros. El texto pendiente se guarda desde el menú en las preferencias locales.
+4. [Inspección](scripts/inspeccion_cuadro.gd) llama a `mostrar()` y `ocultar()` en [descripcion_cuadro.gd](scripts/descripcion_cuadro.gd). El reproductor usa Efectos. La señal `voz_cambiada` detiene la voz previa si se reemplaza o se borra durante la pausa.
 
 ## Dónde trabajar
 

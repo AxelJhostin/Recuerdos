@@ -2,7 +2,7 @@
 
 Recuerdos es un prototipo 3D hecho con Godot y GDScript. Los personajes y el escenario también tienen fuentes editables en Blender. Lee el README antes de hacer cambios y adapta el trabajo al estado actual del proyecto.
 
-Para orientarte, consulta `MAPA_TECNICO.md` y `ESTADO_PROYECTO.md`, comprueba el estado de Git y lee los archivos relacionados con la tarea. El mapa y el estado son guías, no sustitutos del código o las pruebas. Actualízalos cuando cambien la estructura, las decisiones importantes o el estado funcional; evita añadir registros de cambios rutinarios.
+Para ubicar una tarea, sigue las búsquedas de [GUIA_EQUIPO.md](GUIA_EQUIPO.md) en Graphify y contrasta los resultados con el código actual. Para orientarte, consulta `MAPA_TECNICO.md` y `ESTADO_PROYECTO.md`, comprueba el estado de Git y lee los archivos relacionados con la tarea. El mapa y el estado son guías, no sustitutos del código o las pruebas. Actualízalos cuando cambien la estructura, las decisiones importantes o el estado funcional; evita añadir registros de cambios rutinarios.
 
 ## Skills acordadas
 
