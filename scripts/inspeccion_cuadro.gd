@@ -1,4 +1,6 @@
 extends Node3D
+
+const Sonidos := preload("res://scripts/sonidos.gd")
 ## Vista cercana de los marcos, con los brazos del personaje sobre los bordes.
 
 var activo := false
@@ -117,6 +119,7 @@ func comenzar(objeto: Node3D) -> void:
 			"falange": esqueleto.find_bone(prefijo + "HandThumb2"), "contacto_pulgar": contacto_pulgar})
 	activo = true
 	_posar_brazos()
+	Sonidos.accion(self, Sonidos.TOMAR_MARCO)
 	lectura.mostrar(cuadro)
 
 ## Reserva espacio para todas las inclinaciones del marco y las puntas de los dedos.
@@ -210,6 +213,7 @@ func terminar() -> void:
 	activo = false
 	cuadro = null
 	lectura.ocultar()
+	Sonidos.accion(self, Sonidos.DEVOLVER_MARCO)
 
 func _input(event: InputEvent) -> void:
 	if not activo:

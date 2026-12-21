@@ -19,7 +19,7 @@ La [guía de equipo](GUIA_EQUIPO.md) incluye búsquedas para Graphify y pruebas 
 1. `Configuracion.CUADROS` identifica los ocho cuadros por su ruta de escena. El menú pasa esa clave y el texto en edición a `Voz.abrir()` en [voz_cuadro.gd](scripts/voz_cuadro.gd).
 2. `AudioStreamMicrophone` envía el sonido al bus temporal `MicrofonoCuadros`. Su salida está silenciada para evitar eco. `AudioEffectRecord` captura hasta 120 segundos. Al detenerse se retira el bus y se recupera el estado de la música.
 3. `guardar_toma()` escribe un WAV temporal y lo renombra en `user://voces/`. El nombre se deriva del archivo de escena sin extensión. Mantén nombres únicos al añadir cuadros. El texto pendiente se guarda desde el menú en las preferencias locales.
-4. [Inspección](scripts/inspeccion_cuadro.gd) llama a `mostrar()` y `ocultar()` en [descripcion_cuadro.gd](scripts/descripcion_cuadro.gd). El reproductor usa Efectos. La señal `voz_cambiada` detiene la voz previa si se reemplaza o se borra durante la pausa.
+4. [Inspección](scripts/inspeccion_cuadro.gd) llama a `mostrar()` y `ocultar()` en [descripcion_cuadro.gd](scripts/descripcion_cuadro.gd). El reproductor y la vista previa usan el bus Voz con compresor y limitador. La tecla R repite el audio. `Configuracion._mezclar_fondo()` reduce la música y los efectos durante la lectura sin cambiar los porcentajes guardados. La señal `voz_cambiada` detiene la voz previa si se reemplaza o se borra durante la pausa.
 
 ## Dónde trabajar
 
@@ -33,6 +33,7 @@ La [guía de equipo](GUIA_EQUIPO.md) incluye búsquedas para Graphify y pruebas 
 | Cielo de tarde | `scripts/cielo_tarde.gd` extiende Sky3D. `CasaYPatio/Ambiente` usa el complemento de `addons/sky_3d/`, con hora fija y disco alineado con `LuzSolar`. |
 | Configuración, música e imágenes de los cuadros | `scripts/configuracion.gd` guarda preferencias, copia imágenes a `user://cuadros/`, crea el bus `Musica` y reproduce `audio/musica_fondo.mp3` o la canción elegida. `scripts/menu_configuracion.gd` dibuja la ruedita y la ventana (pausa el árbol). `scripts/cuadro.gd` usa la imagen configurada según la ruta de su escena y recurre a la original si no hay ninguna. |
 | Guía de controles | `scripts/guia_controles.gd`, interfaz de `node_3d.tscn` |
+| Acciones y ambiente | [sonidos.gd](scripts/sonidos.gd) reúne los clips de `audio/acciones/` y el ambiente espacial del patio. Los pasos dependen de la distancia recorrida en `caminar.gd`. La puerta usa el movimiento real de la hoja en `puerta_portico.gd`. |
 | Radio de la sala | `objetos/recuerdos/radio_antigua.tscn` (piezas primitivas, `AudioStreamPlayer3D` «Altavoz») con `scripts/radio.gd`, sobre la consola. Pertenece al grupo `objetos_usables`: `agarre_oso.gd` llama a `usar()` con E y muestra `texto_uso()`. Toca en orden las canciones de `audio/radio/` y las del Inspector; si no hay, la música de fondo. Mientras suena, `Configuracion.pausar_fondo()` apaga la música de fondo con un fundido. |
 | Límites del patio | `CasaYPatio/LimitesPatio` en `escenas/casa_y_patio.tscn` tiene cinco cajas invisibles en la capa 5. Cierran ambos costados, el fondo y los huecos junto a la casa. |
 | Casa y patio | `escenas/casa_y_patio.tscn`, `node_3d.tscn`, `modelos/` |

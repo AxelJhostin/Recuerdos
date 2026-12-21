@@ -12,6 +12,7 @@ const ARCHIVO := "user://configuracion.cfg"
 const CARPETA_IMAGENES := "user://cuadros"
 const MUSICA_PREDETERMINADA := "res://audio/musica_fondo.mp3"
 const BUS_MUSICA := &"Musica"
+const BUS_VOZ := &"Voz"
 const BUS_EFECTOS := &"Efectos"
 const LADO_MAXIMO := 2048
 const EXTENSIONES_IMAGEN := ["png", "jpg", "jpeg", "webp", "bmp", "tga", "svg"]
@@ -36,6 +37,7 @@ const CUADROS := [
 # el nivel anterior equivale ahora al deslizador de música a la mitad.
 var volumen_general := 1.0
 var volumen_musica := 1.0
+var volumen_voz := 1.0
 var volumen_efectos := 1.0
 var controles_grandes := false
 var silencio := false
@@ -49,17 +51,28 @@ var musica_personal := ""
 var reproductor: AudioStreamPlayer
 var _texturas: Dictionary = {}
 var _fondo_pausado := false
+var _atenuacion := 0.0
 var _fundido: Tween
 var _archivo := ConfigFile.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for bus in [BUS_MUSICA, BUS_EFECTOS]:
+	for bus in [BUS_MUSICA, BUS_EFECTOS, BUS_VOZ]:
 		if AudioServer.get_bus_index(bus) == -1:
 			AudioServer.add_bus()
 			var indice := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(indice, bus)
 			AudioServer.set_bus_send(indice, &"Master")
+	# Levanta la voz suave sin amplificar en la misma medida los picos fuertes.
+	var voz := AudioServer.get_bus_index(BUS_VOZ)
+	var compresor := AudioEffectCompressor.new()
+	compresor.threshold = -18.0
+	compresor.ratio = 4.0
+	compresor.gain = 12.0
+	compresor.attack_us = 500.0
+	compresor.release_ms = 160.0
+	AudioServer.add_bus_effect(voz, compresor)
+	AudioServer.add_bus_effect(voz, AudioEffectLimiter.new())
 	_cargar()
 	reproductor = AudioStreamPlayer.new()
 	reproductor.bus = BUS_MUSICA
@@ -149,6 +162,11 @@ func establecer_volumen_musica(valor: float) -> void:
 	_aplicar_volumen()
 	guardar()
 
+func establecer_volumen_voz(valor: float) -> void:
+	volumen_voz = clampf(valor, 0.0, 1.0)
+	_aplicar_volumen()
+	guardar()
+
 func establecer_volumen_efectos(valor: float) -> void:
 	volumen_efectos = clampf(valor, 0.0, 1.0)
 	_aplicar_volumen()
@@ -195,11 +213,30 @@ func _aplicar_volumen() -> void:
 	var maestro := AudioServer.get_bus_index(&"Master")
 	AudioServer.set_bus_volume_db(maestro, linear_to_db(maxf(volumen_general, 0.0001)))
 	AudioServer.set_bus_mute(maestro, silencio or volumen_general <= 0.0)
+	var voz := AudioServer.get_bus_index(BUS_VOZ)
+	AudioServer.set_bus_volume_db(voz, linear_to_db(maxf(volumen_voz, 0.0001)))
+	AudioServer.set_bus_mute(voz, volumen_voz <= 0.0)
+	_mezclar_fondo()
+
+func _process(delta: float) -> void:
+	# Incluye la vista previa durante la pausa y descarta la lectura pausada.
+	var objetivo := 0.0
+	if volumen_voz > 0.0 and not silencio:
+		for audio: AudioStreamPlayer in get_tree().get_nodes_in_group(&"narraciones"):
+			if audio.playing and not audio.stream_paused and audio.can_process():
+				objetivo = 1.0
+				break
+	if _atenuacion != objetivo:
+		_atenuacion = move_toward(_atenuacion, objetivo, delta / (0.12 if objetivo > 0.0 else 0.7))
+		_mezclar_fondo()
+
+func _mezclar_fondo() -> void:
+	# El volumen del reproductor queda libre para el fundido propio de la radio.
 	var musica := AudioServer.get_bus_index(BUS_MUSICA)
-	AudioServer.set_bus_volume_db(musica, linear_to_db(maxf(volumen_musica, 0.0001)))
+	AudioServer.set_bus_volume_db(musica, linear_to_db(maxf(volumen_musica, 0.0001)) - 9.0 - 18.0 * _atenuacion)
 	AudioServer.set_bus_mute(musica, volumen_musica <= 0.0)
 	var efectos := AudioServer.get_bus_index(BUS_EFECTOS)
-	AudioServer.set_bus_volume_db(efectos, linear_to_db(maxf(volumen_efectos, 0.0001)))
+	AudioServer.set_bus_volume_db(efectos, linear_to_db(maxf(volumen_efectos, 0.0001)) - 12.0 * _atenuacion)
 	AudioServer.set_bus_mute(efectos, volumen_efectos <= 0.0)
 
 func _poner_musica() -> void:
@@ -255,6 +292,7 @@ func _repetir(stream: AudioStream) -> void:
 
 func guardar() -> void:
 	_archivo.set_value("interfaz", "controles_grandes", controles_grandes)
+	_archivo.set_value("sonido", "volumen_voz", volumen_voz)
 	_archivo.set_value("sonido", "volumen_efectos", volumen_efectos)
 	_archivo.set_value("sonido", "volumen_general", volumen_general)
 	_archivo.set_value("sonido", "volumen_musica", volumen_musica)
@@ -274,6 +312,7 @@ func _cargar() -> void:
 		return
 	volumen_general = _leer_volumen("volumen_general")
 	volumen_musica = _leer_volumen("volumen_musica")
+	volumen_voz = _leer_volumen("volumen_voz")
 	volumen_efectos = _leer_volumen("volumen_efectos")
 	controles_grandes = _archivo.get_value("interfaz", "controles_grandes", false) == true
 	silencio = _archivo.get_value("sonido", "silencio", silencio)

@@ -6,7 +6,7 @@
 
 Se probó en Godot 4.7.2 con audio de prueba y salida simulada. Se verificaron la asociación por cuadro, la reproducción y detención, la cancelación, el rechazo del silencio y el reemplazo y borrado durante la inspección. Al salir de la prueba Godot avisó de dos instancias de ObjectDB pendientes de liberar. Falta investigar ese aviso.
 
-1. Priorizar el micrófono físico, los permisos del sistema y la recuperación de las voces después de reiniciar. Comprobar la claridad frente a la música y la radio.
+1. Axel confirmó la grabación con micrófono y la recuperación al reiniciar. Revisar la nueva mezcla con voces reales, el permiso denegado y la claridad frente a la radio. Probar **R** durante la inspección y el control **Voz de los cuadros** al escuchar una toma.
 2. Repetir el recorrido completo con ambos personajes, revisar cámara, colisiones, animaciones e interfaz en dos tamaños de ventana y registrar errores reproducibles.
 3. Preparar una copia limpia con Git LFS y comprobar el arranque tras extraer el ZIP. Para el video continuo con sonido y enlace público, usar material de demostración autorizado. Las voces locales se configuran en el equipo donde se graba.
 

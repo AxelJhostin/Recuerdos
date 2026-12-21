@@ -1,4 +1,6 @@
 extends Node3D
+
+const Sonidos := preload("res://scripts/sonidos.gd")
 ## Puerta batiente de la sala. La hoja y su colisión giran sobre la bisagra.
 @onready var puerta: AnimatableBody3D = $Puerta
 @onready var umbral: Area3D = $Umbral
@@ -32,5 +34,9 @@ func _physics_process(delta: float) -> void:
 	consulta.collision_mask = umbral.collision_mask
 	if not get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty():
 		return
+	if progreso == 0.0:
+		Sonidos.accion(self, Sonidos.ABRIR)
+	elif siguiente == 0.0:
+		Sonidos.accion(self, Sonidos.CERRAR)
 	progreso = siguiente
 	puerta.transform = giro

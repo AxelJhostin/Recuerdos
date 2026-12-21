@@ -1,5 +1,7 @@
 extends Node3D
 
+const Sonidos := preload("res://scripts/sonidos.gd")
+
 # Las escenas que pertenezcan a este grupo se pueden transportar.
 const GRUPO_TRANSPORTABLE := &"objetos_transportables"
 # Objetos que se activan con E sin recogerlos, como la radio. Deben tener los
@@ -32,6 +34,7 @@ var superposiciones: Dictionary = {}
 var objetivo_elegido: Area3D
 
 func _ready() -> void:
+	Sonidos.ambiente(self)
 	contorno.shader = preload("res://interfaz/contorno.gdshader")
 	inspeccion = Node3D.new()
 	inspeccion.set_script(preload("res://scripts/inspeccion_cuadro.gd"))
@@ -177,6 +180,7 @@ func _recoger_objeto(area: Area3D) -> void:
 		var desplazamiento := centro_relativo + Vector3.UP * limites_objeto.size.y * 0.35
 		objeto.reparent(palma, true)
 		objeto.global_position = palma.global_position - desplazamiento
+	Sonidos.accion(self, Sonidos.RECOGER)
 	_actualizar_indicacion()
 
 func _direccion_frente() -> Vector3:
@@ -221,6 +225,7 @@ func _colocar_objeto() -> void:
 	if not espacio.intersect_shape(consulta, 1).is_empty():
 		mensaje_colocacion = "Busca un lugar libre para colocarlo"
 		return
+	Sonidos.accion(self, Sonidos.COLOCAR)
 	objeto_en_manos.reparent(padre_original, true)
 	objeto_en_manos.global_transform = Transform3D(base_original, centro_destino - centro_relativo)
 	padre_original = null

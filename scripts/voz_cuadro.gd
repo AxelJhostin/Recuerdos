@@ -86,7 +86,8 @@ func construir(menu: CanvasLayer) -> void:
 	borrar.pressed.connect(_borrar)
 	volver.pressed.connect(cancelar)
 	add_child(micro)
-	previa.bus = Configuracion.BUS_EFECTOS
+	previa.bus = Configuracion.BUS_VOZ
+	previa.add_to_group(&"narraciones")
 	add_child(previa)
 	previa.finished.connect(_actualizar)
 

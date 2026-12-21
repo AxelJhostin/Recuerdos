@@ -22,6 +22,7 @@ var aviso: Label
 
 var deslizador_general: HSlider
 var deslizador_musica: HSlider
+var deslizador_voz: HSlider
 var deslizador_efectos: HSlider
 var casilla_silencio: CheckBox
 var etiqueta_musica: Label
@@ -228,12 +229,18 @@ func _crear_ventana() -> void:
 func _crear_pestana_sonido() -> Control:
 	var caja := VBoxContainer.new()
 	caja.add_theme_constant_override("separation", 10)
-	var margen := _margen(caja)
+	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	caja.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(caja)
+	var margen := _margen(scroll)
 	margen.name = "Sonido"
 
 	deslizador_general = _deslizador(caja, "Volumen general", Configuracion.establecer_volumen_general)
 	deslizador_musica = _deslizador(caja, "Música de fondo", Configuracion.establecer_volumen_musica)
 
+	deslizador_voz = _deslizador(caja, "Voz de los cuadros", Configuracion.establecer_volumen_voz)
 	deslizador_efectos = _deslizador(caja, "Radio y efectos", Configuracion.establecer_volumen_efectos)
 	casilla_silencio = CheckBox.new()
 	casilla_silencio.text = "Silenciar todo"
@@ -460,6 +467,8 @@ func _archivo_elegido(ruta: String) -> void:
 func _actualizar_sonido() -> void:
 	deslizador_general.set_value_no_signal(Configuracion.volumen_general * 100)
 	deslizador_musica.set_value_no_signal(Configuracion.volumen_musica * 100)
+	deslizador_voz.set_value_no_signal(Configuracion.volumen_voz * 100)
+	_mostrar_porcentaje(deslizador_voz)
 	deslizador_efectos.set_value_no_signal(Configuracion.volumen_efectos * 100)
 	_mostrar_porcentaje(deslizador_efectos)
 	_mostrar_porcentaje(deslizador_general)

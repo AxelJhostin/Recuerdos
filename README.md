@@ -39,7 +39,7 @@ Cada ficha de **Cuadros** incluye un campo **Descripción** y un botón **Guarda
 
 **Voz familiar.** En **Configuración → Cuadros**, pulsa **Grabar voz** en la ficha y luego **Grabar**. Permite el acceso al micrófono si el sistema lo pide. Puedes leer la descripción durante un máximo de dos minutos. Pulsa **Detener** y **Escuchar** para revisar la toma. **Guardar voz** guarda también el texto pendiente. **Esc** descarta la toma y conserva la grabación anterior.
 
-Al observar el cuadro con **E** suena la narración una vez. Se detiene al devolverlo. Su volumen se ajusta en **Sonido → Radio y efectos**. Cada voz se guarda en un WAV local en `user://voces/`, fuera del repositorio. Al cambiar o restablecer fotos y textos, las voces se conservan. Para eliminar una, entra en **Escuchar o editar voz → Borrar voz** y confirma.
+Al observar el cuadro con **E** suena la narración una vez. Se detiene al devolverlo. Pulsa **R** para repetirla. **Sonido → Voz de los cuadros** ajusta la lectura y la vista previa por separado de la música y los efectos. El juego reduce el fondo mientras suena una voz y lo recupera al terminar. Cada voz se guarda en un WAV local en `user://voces/`, fuera del repositorio. Al cambiar o restablecer fotos y textos, las voces se conservan. Para eliminar una, entra en **Escuchar o editar voz → Borrar voz** y confirma.
 
 ## Organización
 
@@ -48,7 +48,7 @@ Al observar el cuadro con **E** suena la narración una vez. Se detiene al devol
 - `objetos/` reúne escenas de muebles, cuadros, plantas, juguetes y recuerdos con sus zonas y colisiones.
 - `escenas/` contiene la escena de la arquitectura y el entorno.
 - `scripts/` contiene el movimiento, la cámara, el transporte de objetos y la personalización de cuadros.
-- `audio/` contiene la música de fondo y los tonos de la interfaz. Las narraciones personales se guardan en el dispositivo.
+- `audio/` contiene la música, la radio, los tonos de interfaz y los sonidos originales de pasos, puerta, objetos, cuadros, asientos y patio. **Radio y efectos** controla estos efectos y el ambiente. Las narraciones personales se guardan en el dispositivo.
 - `creditos/` documenta fuentes y licencias de los recursos externos.
 - `Fuentes_Blender/Personajes/` incluye los personajes editables, exportaciones y fuentes de conversión.
 - `Fuentes_Blender/Recursos/` incluye los escenarios editables, fotos, modelos descargados y sus licencias. El archivo `.gdignore` evita que Godot importe esta carpeta como parte del juego.

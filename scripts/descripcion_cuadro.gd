@@ -8,10 +8,13 @@ var cuadro: Node3D
 var panel: PanelContainer
 var titulo: Label
 var texto: RichTextLabel
+var ayuda := Label.new()
+var repetir := Label.new()
 
 func _ready() -> void:
 	layer = 5
-	narracion.bus = Configuracion.BUS_EFECTOS
+	narracion.bus = Configuracion.BUS_VOZ
+	narracion.add_to_group(&"narraciones")
 	add_child(narracion)
 	panel = PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -38,11 +41,14 @@ func _ready() -> void:
 	texto.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	texto.add_theme_color_override("default_color", Color("#f5f1e6"))
 	columna.add_child(texto)
-	var ayuda := Label.new()
 	ayuda.text = "RePág / AvPág para leer"
 	ayuda.add_theme_font_size_override("font_size", 12)
 	ayuda.add_theme_color_override("font_color", Color("#bdbeb0"))
 	columna.add_child(ayuda)
+	repetir.text = "R · Repetir voz"
+	repetir.add_theme_font_size_override("font_size", 15)
+	repetir.add_theme_color_override("font_color", Color("#f3d997"))
+	columna.add_child(repetir)
 	panel.hide()
 	get_viewport().size_changed.connect(_ajustar)
 	MenuConfiguracion.editor_voz.voz_cambiada.connect(_al_cambiar_voz)
@@ -51,6 +57,9 @@ func _ready() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not panel.visible or not event is InputEventKey or not event.pressed:
 		return
+	if event.physical_keycode == KEY_R and narracion.stream != null and not event.echo:
+		narracion.play()
+		get_viewport().set_input_as_handled()
 	if event.physical_keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
 		var barra := texto.get_v_scroll_bar()
 		var sentido := 1.0 if event.physical_keycode == KEY_PAGEDOWN else -1.0
@@ -68,7 +77,8 @@ func _al_cambiar_voz(clave: String) -> void:
 	# Si se editó durante la pausa, no reanudar una narración eliminada o sustituida.
 	if is_instance_valid(cuadro) and cuadro.scene_file_path == clave:
 		narracion.stop()
-		narracion.stream = null
+		narracion.stream = Voz.cargar(clave)
+		_actualizar()
 
 func ocultar() -> void:
 	narracion.stop()
@@ -82,7 +92,9 @@ func _actualizar() -> void:
 		return
 	texto.text = cuadro.descripcion_para_lectura()
 	texto.scroll_to_line(0)
-	panel.visible = not texto.text.is_empty()
+	ayuda.visible = not texto.text.is_empty()
+	repetir.visible = narracion.stream != null
+	panel.visible = not texto.text.is_empty() or repetir.visible
 	_ajustar()
 
 func _al_cambiar_descripcion(clave: String) -> void:

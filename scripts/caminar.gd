@@ -1,5 +1,7 @@
 class_name Jugadora
 extends CharacterBody3D
+
+const Sonidos := preload("res://scripts/sonidos.gd")
 ## Movimiento de la jugadora, cambio de personaje según la selección y
 ## estado sentado sobre los muebles.
 
@@ -28,10 +30,15 @@ var anim_reposo: StringName
 var anim_sentarse: StringName
 
 var sentada := false
+var paso := AudioStreamPlayer.new()
+var distancia_paso := 0.0
+var indice_paso := 0
 var asiento_actual: Node3D = null
 var _posicion_antes_de_sentarse := Vector3.ZERO
 
 func _ready() -> void:
+	paso.bus = Configuracion.BUS_EFECTOS
+	add_child(paso)
 	if Partida.personaje != "Abuelita":
 		_cambiar_personaje(Partida.personaje)
 	var esqueleto := agarre_mano.get_parent() as Skeleton3D
@@ -71,12 +78,29 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity += get_gravity() * delta
 	move_and_slide()
+	_actualizar_pasos(corriendo, avance)
 	if avance != 0.0:
 		var animacion := anim_correr if corriendo and not anim_correr.is_empty() else anim_caminar
 		if animaciones.current_animation != animacion or not animaciones.is_playing():
 			animaciones.play(animacion, 0.12)
 	elif animaciones.current_animation in [anim_caminar, anim_correr]:
 		quedarse_quieta()
+
+func _actualizar_pasos(corriendo: bool, avance: float) -> void:
+	var desplazamiento := get_position_delta()
+	var distancia := Vector2(desplazamiento.x, desplazamiento.z).length()
+	if not is_on_floor() or is_zero_approx(avance) or distancia < 0.0001:
+		distancia_paso = 0.0
+		return
+	distancia_paso += distancia
+	var zancada := 1.03 if corriendo else 0.77
+	if distancia_paso >= zancada:
+		distancia_paso = fmod(distancia_paso, zancada)
+		paso.stream = Sonidos.PASOS[indice_paso]
+		indice_paso = (indice_paso + 1) % Sonidos.PASOS.size()
+		paso.pitch_scale = randf_range(0.94, 1.06)
+		paso.volume_db = -1.0 if corriendo else -5.0
+		paso.play()
 
 func preparar_transporte() -> void:
 	# Los dos modelos comparten este clip con los brazos relajados.
@@ -112,6 +136,8 @@ func sentarse(asiento: Node3D) -> void:
 	var destino := _calcular_asiento(asiento)
 	_posicion_antes_de_sentarse = global_position
 	sentada = true
+	distancia_paso = 0.0
+	Sonidos.accion(self, Sonidos.SENTARSE)
 	asiento_actual = asiento
 	velocity = Vector3.ZERO
 	colision.set_deferred("disabled", true)
@@ -125,6 +151,7 @@ func levantarse() -> void:
 	if not sentada:
 		return
 	sentada = false
+	Sonidos.accion(self, Sonidos.LEVANTARSE)
 	asiento_actual = null
 	global_position = _posicion_antes_de_sentarse
 	colision.set_deferred("disabled", false)
