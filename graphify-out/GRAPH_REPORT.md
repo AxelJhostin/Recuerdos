@@ -1,11 +1,11 @@
-# Graph Report - trabajo-clase  (2026-12-13)
+# Graph Report - Recuerdos  (2026-12-20)
 
 ## Corpus Check
-- 109 files · ~38,058 words
+- 111 files · ~40,009 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 926 nodes · 1266 edges · 88 communities (78 shown, 10 thin omitted)
+- 949 nodes · 1324 edges · 89 communities (78 shown, 11 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
@@ -16,11 +16,11 @@
 - configuracion
 - seleccion personaje
 - radio antigua
+- agarre oso
+- voz cuadro
 - caminar
 - fachada portico
 - casa y patio
-- agarre oso
-- inspeccion cuadro
 - valle terrabrush
 - triciclo recuerdo de los hijos
 - maceta fondo derecho
@@ -94,15 +94,15 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `menu_configuracion.sonar` - 13 edges
-2. `menu_configuracion._crear_ventana` - 12 edges
+2. `menu_configuracion._crear_ventana` - 13 edges
 3. `configuracion.guardar` - 11 edges
-4. `agarre_oso._actualizar_indicacion` - 10 edges
-5. `menu_configuracion._crear_ficha` - 10 edges
+4. `menu_configuracion._crear_ficha` - 11 edges
+5. `agarre_oso._actualizar_indicacion` - 10 edges
 6. `menu_configuracion._ready` - 9 edges
 7. `menu_configuracion.abrir` - 8 edges
-8. `menu_configuracion._crear_pestana_sonido` - 7 edges
-9. `menu_configuracion._estilo` - 7 edges
-10. `seleccion_personaje._ready` - 7 edges
+8. `menu_configuracion._actualizar_ficha` - 8 edges
+9. `menu_configuracion._crear_pestana_sonido` - 7 edges
+10. `menu_configuracion._estilo` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `menu_configuracion._crear_ventana` --calls_preloaded--> `pictogramas.icono`  [EXTRACTED]
@@ -111,12 +111,12 @@
   scripts/guia_controles.gd → interfaz/pictogramas.gd
 - `guia_controles._actualizar` --calls_preloaded--> `pictogramas.icono`  [EXTRACTED]
   scripts/guia_controles.gd → interfaz/pictogramas.gd
-- `caminar.preparar_transporte` --calls_autoload--> `partida.animacion`  [EXTRACTED]
-  scripts/caminar.gd → scripts/partida.gd
-- `caminar.reproducir` --calls_autoload--> `partida.animacion`  [EXTRACTED]
-  scripts/caminar.gd → scripts/partida.gd
+- `menu_configuracion._actualizar_descripcion` --calls_autoload--> `configuracion.descripcion`  [EXTRACTED]
+  scripts/menu_configuracion.gd → scripts/configuracion.gd
+- `menu_configuracion._actualizar_sonido` --calls_autoload--> `configuracion.nombre_musica`  [EXTRACTED]
+  scripts/menu_configuracion.gd → scripts/configuracion.gd
 
-## Communities (88 total, 10 thin omitted)
+## Communities (89 total, 11 thin omitted)
 
 ### Community 0 - "node 3d"
 Cohesion: 0.03
@@ -124,15 +124,15 @@ Nodes (70): AccesoPergola [instancia/heredado], Ambiente [instancia/heredado], M
 
 ### Community 1 - "cuadro"
 Cohesion: 0.05
-Nodes (38): Portarretrato fotografia familiar [instancia/heredado], Recuerdo familiar cuadro 01 [instancia/heredado], Recuerdo familiar cuadro 02 [instancia/heredado], Recuerdo familiar cuadro 03 [instancia/heredado], Recuerdo familiar cuadro 04 [instancia/heredado], Recuerdo familiar cuadro 05 [instancia/heredado], Modelo [instancia/heredado], Portarretrato fotografia familiar [Node3D] (+30 more)
+Nodes (38): Dibujo de los hijos casa [instancia/heredado], Portarretrato fotografia familiar [instancia/heredado], Recuerdo familiar cuadro 01 [instancia/heredado], Recuerdo familiar cuadro 02 [instancia/heredado], Recuerdo familiar cuadro 04 [instancia/heredado], Recuerdo familiar cuadro 05 [instancia/heredado], Dibujo de los hijos casa [Node3D], Modelo [instancia/heredado] (+30 more)
 
 ### Community 2 - "menu configuracion"
-Cohesion: 0.12
-Nodes (34): configuracion.descripcion, configuracion.nombre_musica, configuracion.textura, menu_configuracion._actualizar_descripcion, menu_configuracion._actualizar_ficha, menu_configuracion._actualizar_sonido, menu_configuracion._boton, menu_configuracion._crear_dialogo (+26 more)
+Cohesion: 0.13
+Nodes (34): menu_configuracion._abrir_voz, menu_configuracion._actualizar_descripcion, menu_configuracion._actualizar_ficha, menu_configuracion._actualizar_sonido, menu_configuracion._archivo_elegido, menu_configuracion._boton, menu_configuracion._crear_dialogo, menu_configuracion._crear_engranaje (+26 more)
 
 ### Community 3 - "configuracion"
-Cohesion: 0.10
-Nodes (31): Dibujo de los hijos casa [instancia/heredado], Dibujo de los hijos familia [instancia/heredado], Dibujo de los hijos casa [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D], Dibujo de los hijos familia [Node3D], Modelo [instancia/heredado] (+23 more)
+Cohesion: 0.09
+Nodes (33): Dibujo de los hijos familia [instancia/heredado], Recuerdo familiar cuadro 03 [instancia/heredado], Dibujo de los hijos familia [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D], Modelo [instancia/heredado], Recuerdo familiar cuadro 03 [Node3D] (+25 more)
 
 ### Community 4 - "seleccion personaje"
 Cohesion: 0.06
@@ -142,25 +142,25 @@ Nodes (27): Autoload Configuracion, Autoload MenuConfiguracion, Autoload Partida
 Cohesion: 0.08
 Nodes (30): Radio antigua [instancia/heredado], Altavoz [AudioStreamPlayer3D], Cuerpo [StaticBody3D], CollisionShape3D [CollisionShape3D], Modelo [Node3D], Antena [MeshInstance3D], Caja [MeshInstance3D], Dial [MeshInstance3D] (+22 more)
 
-### Community 6 - "caminar"
+### Community 6 - "agarre oso"
+Cohesion: 0.13
+Nodes (25): contorno.fragment, contorno.vertex, agarre_oso._actualizar_indicacion, agarre_oso._al_pulsar_objeto, agarre_oso._alternar_asiento, agarre_oso._area_de, agarre_oso._asiento_cercano, agarre_oso._colocar_objeto (+17 more)
+
+### Community 7 - "voz cuadro"
+Cohesion: 0.16
+Nodes (26): descripcion_cuadro._actualizar, descripcion_cuadro._ajustar, descripcion_cuadro._al_cambiar_descripcion, descripcion_cuadro._al_cambiar_voz, descripcion_cuadro._ready, descripcion_cuadro._unhandled_key_input, descripcion_cuadro.mostrar, descripcion_cuadro.ocultar (+18 more)
+
+### Community 8 - "caminar"
 Cohesion: 0.15
 Nodes (21): caminar._calcular_asiento, caminar._cambiar_personaje, caminar._physics_process, caminar._ready, caminar.levantarse, caminar.preparar_transporte, caminar.quedarse_quieta, caminar.reproducir (+13 more)
 
-### Community 7 - "fachada portico"
+### Community 9 - "fachada portico"
 Cohesion: 0.10
 Nodes (19): Borde [StaticBody3D], Frente [CollisionShape3D], LateralDerecha [CollisionShape3D], LateralIzquierda [CollisionShape3D], Estructura [StaticBody3D], ColumnaDerecha [CollisionShape3D], ColumnaIzquierda [CollisionShape3D], Dintel [CollisionShape3D] (+11 more)
 
-### Community 8 - "casa y patio"
+### Community 10 - "casa y patio"
 Cohesion: 0.11
 Nodes (17): AccesoPergola [StaticBody3D], CollisionShape3D [CollisionShape3D], Tablon [MeshInstance3D], Ambiente [WorldEnvironment], Arquitectura [instancia/heredado], CamaraPatio [Camera3D], CamaraSala [Camera3D], CasaYPatio [Node3D] (+9 more)
-
-### Community 9 - "agarre oso"
-Cohesion: 0.21
-Nodes (17): contorno.fragment, contorno.vertex, agarre_oso._actualizar_indicacion, agarre_oso._al_pulsar_objeto, agarre_oso._alternar_asiento, agarre_oso._area_de, agarre_oso._asiento_cercano, agarre_oso._colocar_objeto (+9 more)
-
-### Community 10 - "inspeccion cuadro"
-Cohesion: 0.18
-Nodes (15): descripcion_cuadro._actualizar, descripcion_cuadro._ajustar, descripcion_cuadro._al_cambiar_descripcion, descripcion_cuadro._ready, descripcion_cuadro._unhandled_key_input, descripcion_cuadro.mostrar, descripcion_cuadro.ocultar, inspeccion_cuadro._input (+7 more)
 
 ### Community 11 - "valle terrabrush"
 Cohesion: 0.20
@@ -432,13 +432,13 @@ Nodes (3): camara_seguimiento._elegir_diagonal, camara_seguimiento._physics_proc
 
 ## Knowledge Gaps
 - **444 isolated node(s):** `contorno.vertex`, `contorno.fragment`, `sala_inicio.sombra`, `sala_inicio.fragment`, `camara_seguimiento._ready` (+439 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 469 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 470 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `menu_configuracion._archivo_elegido` connect `configuracion` to `menu configuracion`?**
+- **Why does `menu_configuracion._actualizar_ficha` connect `menu configuracion` to `configuracion`, `voz cuadro`?**
   _High betweenness centrality (0.000) - this node is a cross-community bridge._
 - **What connects `contorno.vertex`, `contorno.fragment`, `sala_inicio.sombra` to the rest of the system?**
   _444 weakly-connected nodes found - possible missing edges._
@@ -447,11 +447,11 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `cuadro` be split into smaller, more focused modules?**
   _Cohesion score 0.050980392156862744 - nodes in this community are weakly interconnected._
 - **Should `menu configuracion` be split into smaller, more focused modules?**
-  _Cohesion score 0.12073170731707317 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
 - **Should `configuracion` be split into smaller, more focused modules?**
-  _Cohesion score 0.0960960960960961 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08771929824561403 - nodes in this community are weakly interconnected._
 - **Should `seleccion personaje` be split into smaller, more focused modules?**
-  _Cohesion score 0.06349206349206349 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06156156156156156 - nodes in this community are weakly interconnected._
 ## Alcance verificado del índice Godot
 
 - Extracción estructural local de `.gd`, `.tscn`, `.tres`, `.gdshader`, `.svg` y `project.godot`.
