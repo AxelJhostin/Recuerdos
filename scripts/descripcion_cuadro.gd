@@ -2,6 +2,8 @@ extends CanvasLayer
 ## Lectura opcional durante la inspección. El texto siempre se muestra como
 ## texto plano y se mantiene junto al borde derecho, fuera del marco central.
 
+const Voz := preload("res://scripts/voz_cuadro.gd")
+var narracion := AudioStreamPlayer.new()
 var cuadro: Node3D
 var panel: PanelContainer
 var titulo: Label
@@ -9,6 +11,8 @@ var texto: RichTextLabel
 
 func _ready() -> void:
 	layer = 5
+	narracion.bus = Configuracion.BUS_EFECTOS
+	add_child(narracion)
 	panel = PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	var estilo := StyleBoxFlat.new()
@@ -41,6 +45,7 @@ func _ready() -> void:
 	columna.add_child(ayuda)
 	panel.hide()
 	get_viewport().size_changed.connect(_ajustar)
+	MenuConfiguracion.editor_voz.voz_cambiada.connect(_al_cambiar_voz)
 	Configuracion.descripcion_cambiada.connect(_al_cambiar_descripcion)
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -54,9 +59,20 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func mostrar(objeto: Node3D) -> void:
 	cuadro = objeto
+	narracion.stream = Voz.cargar(cuadro.scene_file_path)
+	if narracion.stream != null:
+		narracion.play()
 	_actualizar()
 
+func _al_cambiar_voz(clave: String) -> void:
+	# Si se editó durante la pausa, no reanudar una narración eliminada o sustituida.
+	if is_instance_valid(cuadro) and cuadro.scene_file_path == clave:
+		narracion.stop()
+		narracion.stream = null
+
 func ocultar() -> void:
+	narracion.stop()
+	narracion.stream = null
 	cuadro = null
 	panel.hide()
 

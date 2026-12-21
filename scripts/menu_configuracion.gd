@@ -36,9 +36,13 @@ const GUARDAR_AUDIO := preload("res://audio/interfaz/guardar.wav")
 const ERROR_AUDIO := preload("res://audio/interfaz/error.wav")
 var efecto := AudioStreamPlayer.new()
 
+const Voz := preload("res://scripts/voz_cuadro.gd")
+var editor_voz := Voz.new()
 var _pausaba := false
 
 func sonar(clip: AudioStream) -> void:
+	if editor_voz.grabando:
+		return
 	efecto.stream = clip
 	efecto.play()
 
@@ -70,7 +74,10 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_cancel"):
-		cerrar()
+		if editor_voz.visible:
+			editor_voz.cancelar()
+		else:
+			cerrar()
 		get_viewport().set_input_as_handled()
 
 func abierto() -> bool:
@@ -99,6 +106,8 @@ func abrir(pestana := PESTANA_SONIDO) -> void:
 func cerrar() -> void:
 	if not abierto():
 		return
+	if editor_voz.visible:
+		editor_voz.cancelar()
 	ventana.hide()
 	fondo.hide()
 	boton_engranaje.show()
@@ -208,6 +217,9 @@ func _crear_ventana() -> void:
 	pestanas.set_tab_title(PESTANA_SONIDO, "  Sonido  ")
 	pestanas.set_tab_title(PESTANA_CUADROS, "  Cuadros  ")
 
+	columna.add_child(editor_voz)
+	editor_voz.construir(self)
+	editor_voz.terminado.connect(_volver_de_voz)
 	aviso = Label.new()
 	aviso.add_theme_color_override("font_color", Color(0.65, 0.25, 0.18))
 	aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -257,7 +269,7 @@ func _crear_pestana_cuadros() -> Control:
 	margen.name = "Cuadros"
 
 	var explicacion := Label.new()
-	explicacion.text = "Elige una imagen y escribe qué significa. Guarda la descripción para leerla al observar el cuadro con E. La foto se ajusta completa a su marco."
+	explicacion.text = "Elige una imagen, escribe su historia y graba tu voz. Al observar el cuadro con E podrás leerla y escucharla."
 	explicacion.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	explicacion.add_theme_color_override("font_color", Color(0.45, 0.36, 0.3))
 	caja.add_child(explicacion)
@@ -277,8 +289,8 @@ func _crear_pestana_cuadros() -> Control:
 	for datos in Configuracion.CUADROS:
 		rejilla.add_child(_crear_ficha(datos))
 
-	var restablecer := _boton("Restablecer cuadros", NARANJA)
-	restablecer.tooltip_text = "Restaurar las imágenes y borrar las descripciones personalizadas."
+	var restablecer := _boton("Restablecer fotos y textos", NARANJA)
+	restablecer.tooltip_text = "Restaurar las imágenes y borrar las descripciones. Las voces se conservan."
 	restablecer.size_flags_horizontal = Control.SIZE_SHRINK_END
 	restablecer.pressed.connect(_restablecer_cuadros)
 	caja.add_child(restablecer)
@@ -356,11 +368,26 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	descripcion.add_theme_stylebox_override("focus", FOCO)
 	contenido.add_child(descripcion)
 	descripcion.text_changed.connect(_descripcion_editada.bind(clave))
-	fichas[clave] = {"miniatura": miniatura, "estado": estado, "quitar": quitar,
+	var voz := _boton("Grabar voz", VERDE, 15)
+	voz.pressed.connect(_abrir_voz.bind(clave, datos["nombre"]))
+	contenido.add_child(voz)
+	fichas[clave] = {"voz": voz, "miniatura": miniatura, "estado": estado, "quitar": quitar,
 		"descripcion": descripcion, "guardar": guardar, "pendiente": false}
 	_actualizar_ficha(clave)
 	_actualizar_descripcion(clave)
 	return ficha
+
+func _abrir_voz(clave: String, nombre: String) -> void:
+	pestanas.hide()
+	aviso.hide()
+	editor_voz.abrir(clave, nombre, fichas[clave]["descripcion"].text)
+
+func _volver_de_voz(clave: String, guardada: bool) -> void:
+	pestanas.show()
+	if guardada and fichas[clave]["pendiente"]:
+		_guardar_descripcion(clave)
+	_actualizar_ficha(clave)
+	fichas[clave]["voz"].grab_focus()
 
 func _descripcion_editada(clave: String) -> void:
 	var ficha: Dictionary = fichas[clave]
@@ -444,6 +471,7 @@ func _actualizar_ficha(clave: String) -> void:
 	if not fichas.has(clave):
 		return
 	var ficha: Dictionary = fichas[clave]
+	fichas[clave]["voz"].text = "Escuchar o editar voz" if Voz.existe(clave) else "Grabar voz"
 	var personal := Configuracion.textura(clave)
 	ficha["miniatura"].texture = personal if personal else _predeterminada(clave)
 	ficha["estado"].text = "Imagen personalizada" if personal else "Imagen predeterminada"
