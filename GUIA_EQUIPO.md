@@ -15,6 +15,7 @@ Descarga el repositorio y abre [graph.html](graphify-out/graph.html) en un naveg
 | Quiero revisar | Buscar en el mapa | Dónde empezar |
 | --- | --- | --- |
 | Inicio y personajes | `seleccion_personaje.seleccionar` | [Selección](scripts/seleccion_personaje.gd) y [partida](scripts/partida.gd) |
+| Pausa y regreso al inicio | `menu_pausa._pausar` y `menu_pausa._confirmar` | [Pausa](scripts/menu_pausa.gd) y [configuración](scripts/menu_configuracion.gd) |
 | Ficha de cada foto | `menu_configuracion._abrir_voz` | [Menú](scripts/menu_configuracion.gd) y [claves de cuadros](scripts/configuracion.gd) |
 | Micrófono y guardado | `voz_cuadro._alternar_grabacion` y `voz_cuadro.guardar_toma` | [Editor de voz](scripts/voz_cuadro.gd) |
 | Texto y audio al pulsar E | `descripcion_cuadro.mostrar` y `descripcion_cuadro.ocultar` | [Inspección](scripts/inspeccion_cuadro.gd) y [lectura](scripts/descripcion_cuadro.gd) |

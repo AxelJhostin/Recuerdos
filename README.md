@@ -27,6 +27,17 @@ Al comenzar, el personaje aparece en el pórtico mirando hacia la puerta de la c
 
 Para inspeccionar un cuadro o dibujo, acércate con las manos libres y pulsa **E**. La vista pasa a primera persona y muestra el marco entre las manos del personaje. Usa las flechas para girarlo, **Z / X** para acercar o alejar la vista y pulsa **E**, **Q** o **Esc** para devolverlo a su lugar. Si estás muy cerca de la pared, la vista y las manos se apartan lo justo para que puedas ver el marco completo al girarlo. Al devolverlo, continúas desde donde lo tomaste.
 
+### Pausa y regreso al inicio
+
+Durante la partida, pulsa **P**, **Esc** o el botón **Pausa**. Al observar un cuadro, **Esc** lo devuelve y **P** permite pausar sin soltarlo. Usa las flechas o Tab para elegir y pulsa Intro para confirmar.
+
+- **Continuar** reanuda el recorrido en el mismo lugar.
+- **Configuración** permite ajustar sonido, cuadros e interfaz. Al cerrar los ajustes vuelves a la pausa.
+- **Volver al inicio** abre la selección de personaje. Al comenzar de nuevo, la casa recupera su estado inicial.
+- **Salir del juego** cierra la aplicación.
+
+Las dos últimas opciones piden confirmación. **Esc** cancela la decisión. Las preferencias y los recuerdos guardados en el dispositivo se conservan.
+
 ### Configuración
 
 Pulsa **Tab** o **Mayús + Tab** para recorrer los controles. El borde claro indica dónde está el foco. Usa **← / →** sobre las pestañas para elegir Sonido o Cuadros y sobre un deslizador para ajustar el volumen. **Intro** activa el botón enfocado.

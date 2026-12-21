@@ -34,6 +34,7 @@ var superposiciones: Dictionary = {}
 var objetivo_elegido: Area3D
 
 func _ready() -> void:
+	add_child(preload("res://scripts/menu_pausa.gd").new())
 	Sonidos.ambiente(self)
 	contorno.shader = preload("res://interfaz/contorno.gdshader")
 	inspeccion = Node3D.new()
@@ -50,6 +51,8 @@ func _ready() -> void:
 		if area:
 			area.input_event.connect(_al_pulsar_objeto.bind(area))
 	jugadora.reproducir("saludo")
+	# Aplica la pose incluso si se pausa antes del primer paso de física.
+	jugadora.animaciones.advance(0.0)
 	_actualizar_indicacion()
 
 func _unhandled_key_input(event: InputEvent) -> void:

@@ -20,7 +20,7 @@ El enunciado pide una interfaz completa en el lobby y durante la partida, contro
 
 | Requisito | Base existente | Trabajo pendiente |
 | --- | --- | --- |
-| Lobby y HUD completos | Selección de ambos personajes, Comenzar, configuración global, guía contextual y lectura de cuadros. | Definir el retorno al lobby desde la partida. |
+| Lobby y HUD completos | Selección de ambos personajes, Comenzar, configuración global, guía contextual y lectura de cuadros. | Comprobar la pausa y el regreso al inicio en el equipo de entrega. |
 | Pictogramas comprensibles | Engranaje con K, pestañas con iconos y guía de acciones con tecla, pictograma y texto. | Validar con jugadores si reconocen los símbolos y leen los textos con comodidad. |
 | Accesibilidad de interacción | Flechas para elegir personaje o pestaña, Tab y Mayús + Tab para navegar, Intro para activar, K para configurar y Esc para regresar. | Revisar el diálogo nativo al elegir archivos en cada plataforma de entrega. |
 | Audio | AudioStreamPlayer para música, narraciones y tonos de interfaz, AudioStreamPlayer3D para la radio. Los cuatro tonos originales se sintetizaron para el juego y están en `audio/interfaz/`. | Validar con jugadores que se distingan los tonos de foco, confirmación, guardado y error. |
@@ -34,7 +34,7 @@ El enunciado pide una interfaz completa en el lobby y durante la partida, contro
 3. Preparar el ZIP del proyecto con los recursos de Git LFS descargados. Extraerlo en otra carpeta y probar el arranque sin caché ni preferencias previas.
 4. Grabar el recorrido continuo con audio y comprobar el acceso público al enlace. Preparar el PDF institucional con capturas del lobby, HUD y autoloads, fragmentos comentados, explicación técnica, enlace, conclusiones y bibliografía. Entregar el PDF fuera del ZIP.
 
-Volver desde la partida a la selección de personaje es una mejora opcional. La configuración ya permite pausar con K y reanudar con Esc.
+El menú de pausa permite continuar, configurar, volver a elegir personaje y salir. Se probó con teclado y ambos personajes en Godot sin ventana, incluida la pausa durante una inspección. Se revisó el menú en 800×450 y la confirmación en 1280×720. El cierre desde Salir del juego detiene el audio antes de terminar.
 
 ## Tareas que se pueden tomar
 

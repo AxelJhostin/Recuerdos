@@ -111,7 +111,7 @@ func cerrar() -> void:
 		editor_voz.cancelar()
 	ventana.hide()
 	fondo.hide()
-	boton_engranaje.show()
+	boton_engranaje.visible = not _pausaba
 	get_tree().paused = _pausaba
 	if is_instance_valid(_foco_anterior) and _foco_anterior.is_visible_in_tree():
 		_foco_anterior.grab_focus()

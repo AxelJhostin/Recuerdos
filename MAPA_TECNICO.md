@@ -26,6 +26,7 @@ La [guía de equipo](GUIA_EQUIPO.md) incluye búsquedas para Graphify y pruebas 
 | Tarea | Archivos de partida |
 | --- | --- |
 | Selección y datos de personajes | `escenas/seleccion_personaje.tscn`, `scripts/seleccion_personaje.gd`, `scripts/partida.gd` |
+| Pausa durante la partida | [menu_pausa.gd](scripts/menu_pausa.gd) se crea en el nivel desde `agarre_oso.gd`. Su CanvasLayer sigue activo en pausa. La configuración conserva el estado de pausa anterior. Esc devuelve primero el cuadro y P abre la pausa. |
 | Movimiento, animaciones y asientos | `scripts/caminar.gd`, `scripts/partida.gd`, `node_3d.tscn` |
 | Cámara de seguimiento | `scripts/camara_seguimiento.gd` elige una diagonal frontal al sentarse y vuelve detrás al levantarse. También regula la distancia del brazo cerca del grupo `umbrales_camara`. La fachada incluye el área `Umbral` en ese grupo. |
 | Recoger y colocar objetos; interacción con asientos | `scripts/agarre_oso.gd`, `scripts/caminar.gd`, escenas correspondientes en `objetos/` |
