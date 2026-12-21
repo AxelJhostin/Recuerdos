@@ -1,6 +1,18 @@
 # Recuerdos · Estado y próximos trabajos
 
-**Revisión del 20 de diciembre de 2026.** Los ocho cuadros admiten una voz local opcional. Consulta la [guía para repartir las pruebas o abrir un chat nuevo](GUIA_EQUIPO.md).
+Los ocho cuadros admiten una voz local opcional. Consulta la [guía para repartir las pruebas o abrir un chat nuevo](GUIA_EQUIPO.md).
+
+## Próximas prioridades del juego
+
+Ya pasaron 38 casos por personaje en Godot. Se probaron 31 objetos transportables y ocho cuadros. El portarretrato pertenece a ambos conjuntos. Las pruebas partieron de posiciones cercanas a cada objeto.
+
+1. [ ] **Recorrido continuo.** Con cada personaje, salir del menú, pasar por la puerta, recoger objetos de mesas y patio, sentarse en la pérgola y volver al menú. Comprobar cámara, límites, selección con Tab y coincidencia entre el brillo y la acción de E.
+2. [ ] **Agarre visual.** Revisar de cerca la postura compartida de los dedos al caminar y girar con tazas, regadera, objetos finos y macetas. Ajustar las piezas donde se vea separación o penetración.
+3. [ ] **Audio.** Escuchar voces reales con música y radio, repetir con R, denegar el micrófono y revisar el cierre de la prueba de narraciones. La prueba de agarre a velocidad normal terminó sin avisos.
+4. [ ] **Accesibilidad.** Validar con jugadores la lectura, el foco, los iconos y los avisos en silencio en ventana pequeña y maximizada. Probar el selector de archivos en Windows.
+5. [ ] **Copia limpia.** Extraer el ZIP con recursos de Git LFS en otra carpeta, arrancar sin caché y comprobar que los ajustes y recuerdos locales se conservan al reiniciar.
+
+El equipo puede preparar en paralelo las descripciones iniciales de los ocho cuadros. Las decisiones narrativas pendientes se detallan al final.
 
 ## Validación de TA1-U2
 
