@@ -7,7 +7,7 @@ const EXPLORACION := [
 	["↑ ↓", "Avanzar / retroceder", Iconos.CAMINAR],
 	["← →", "Girar", Iconos.GIRAR],
 	["Shift", "Correr", Iconos.CORRER],
-	["E", "Recoger / observar / radio", Iconos.MANO],
+	["E", "Interactuar", Iconos.MANO],
 	["E / Q", "Colocar", Iconos.COLOCAR],
 	["F", "Sentarse / levantarse", Iconos.ASIENTO],
 	["G", "Abrir / cerrar puerta", Iconos.PUERTA],
@@ -35,6 +35,7 @@ func mostrar_accion(tipo: int) -> void:
 func _ready() -> void:
 	Configuracion.guia_cambiada.connect(_actualizar)
 	panel.minimum_size_changed.connect(_ajustar_altura)
+	get_viewport().size_changed.connect(_actualizar)
 	add_theme_constant_override("separation", 1)
 	_actualizar()
 
@@ -45,13 +46,18 @@ func mostrar_inspeccion(valor: bool) -> void:
 
 func _actualizar() -> void:
 	var grande := Configuracion.controles_grandes
-	get_node("../Indicacion").add_theme_font_size_override("font_size", 18 if grande else 14)
+	var pequena := get_window().size.x < 1000
+	var fuente := (22 if grande else 19) if pequena else (20 if grande else 17)
+	get_node("../Indicacion").add_theme_font_size_override("font_size", fuente)
+	get_node("../TituloControles").add_theme_font_size_override("font_size", fuente - 2)
+	icono_interaccion = null
 	for fila in get_children():
 		remove_child(fila)
 		fila.queue_free()
 	for atajo in (INSPECCION if inspeccion else EXPLORACION):
 		var fila := HBoxContainer.new()
 		fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fila.add_theme_constant_override("separation", 7)
 		add_child(fila)
 		var icono := TextureRect.new()
 		if atajo[2] == Iconos.MANO:
@@ -61,20 +67,18 @@ func _actualizar() -> void:
 			icono.texture = Iconos.icono(atajo[2])
 		icono.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icono.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icono.custom_minimum_size = Vector2(20, 20)
+		icono.custom_minimum_size = Vector2.ONE * (fuente + 4)
 		icono.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fila.add_child(icono)
 		var tecla := Label.new()
 		tecla.text = atajo[0]
-		tecla.custom_minimum_size.x = 82 if inspeccion else 48
+		tecla.custom_minimum_size.x = ceilf(fuente * (5.0 if inspeccion else 2.85))
 		tecla.add_theme_color_override("font_color", Color("#f3d997"))
-		if grande:
-			tecla.add_theme_font_size_override("font_size", 20)
+		tecla.add_theme_font_size_override("font_size", fuente)
 		fila.add_child(tecla)
 		var accion := Label.new()
 		accion.text = atajo[1]
-		if grande:
-			accion.add_theme_font_size_override("font_size", 20)
+		accion.add_theme_font_size_override("font_size", fuente)
 		fila.add_child(accion)
 
 	# Las manos entran por abajo al levantar el cuadro.
@@ -82,7 +86,7 @@ func _actualizar() -> void:
 	panel.set_anchors_preset(esquina)
 	panel.offset_left = MARGEN
 	panel.grow_vertical = Control.GROW_DIRECTION_END if inspeccion else Control.GROW_DIRECTION_BEGIN
-	panel.offset_right = 234 if inspeccion else 260
+	panel.offset_right = MARGEN + fuente * (15 if inspeccion else 16)
 	_ajustar_altura()
 
 func _ajustar_altura() -> void:

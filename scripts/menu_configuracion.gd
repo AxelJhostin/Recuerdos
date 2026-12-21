@@ -153,6 +153,7 @@ func _crear_engranaje() -> void:
 		estilo.set_content_margin_all(9)
 		boton_engranaje.add_theme_stylebox_override(estado, estilo)
 	boton_engranaje.pressed.connect(abrir)
+	boton_engranaje.add_theme_font_size_override("font_size", 19)
 	add_child(boton_engranaje)
 
 func _crear_ventana() -> void:
@@ -204,11 +205,27 @@ func _crear_ventana() -> void:
 	interfaz.name = "Interfaz"
 	pestanas.add_child(interfaz)
 	var grandes := CheckBox.new()
-	grandes.text = "Texto grande en la guía de controles"
+	grandes.text = "Texto grande en la guía y los cuadros"
 	grandes.button_pressed = Configuracion.controles_grandes
 	grandes.toggled.connect(Configuracion.establecer_controles_grandes)
 	grandes.toggled.connect(func(_activo: bool): sonar(CONFIRMAR_AUDIO))
 	lectura.add_child(grandes)
+	var ejemplo := Label.new()
+	ejemplo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ejemplo.text = "Así se verá el texto de tus recuerdos."
+	ejemplo.add_theme_color_override("font_color", CREMA)
+	var muestra := _estilo(Color("#1d2922"), 10)
+	muestra.set_content_margin_all(14)
+	ejemplo.add_theme_stylebox_override("normal", muestra)
+	lectura.add_child(ejemplo)
+	var actualizar_ejemplo := func():
+		var escala := maxf(ventana.scale.x, 1.0)
+		var fuente := Configuracion.fuente_lectura()
+		ejemplo.add_theme_font_size_override("font_size", roundi(fuente / escala))
+		grandes.set_pressed_no_signal(Configuracion.controles_grandes)
+	Configuracion.guia_cambiada.connect(actualizar_ejemplo)
+	get_viewport().size_changed.connect(actualizar_ejemplo, CONNECT_DEFERRED)
+	actualizar_ejemplo.call_deferred()
 	pestanas.get_tab_bar().focus_mode = Control.FOCUS_ALL
 	pestanas.get_tab_bar().add_theme_stylebox_override("tab_focus", FOCO)
 	pestanas.set_tab_icon(PESTANA_SONIDO, Iconos.icono(Iconos.SONIDO))
@@ -228,7 +245,7 @@ func _crear_ventana() -> void:
 
 func _crear_pestana_sonido() -> Control:
 	var caja := VBoxContainer.new()
-	caja.add_theme_constant_override("separation", 10)
+	caja.add_theme_constant_override("separation", 7)
 	var scroll := ScrollContainer.new()
 	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -249,10 +266,6 @@ func _crear_pestana_sonido() -> Control:
 	caja.add_child(casilla_silencio)
 
 	caja.add_child(HSeparator.new())
-	var titulo := Label.new()
-	titulo.text = "Canción de fondo"
-	titulo.add_theme_font_size_override("font_size", 20)
-	caja.add_child(titulo)
 	etiqueta_musica = Label.new()
 	etiqueta_musica.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	etiqueta_musica.add_theme_color_override("font_color", Color(0.45, 0.36, 0.3))
@@ -335,12 +348,14 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	nombre.add_theme_font_size_override("font_size", 17)
 	columna.add_child(nombre)
 	var estado := Label.new()
-	estado.add_theme_font_size_override("font_size", 13)
+	estado.add_theme_font_size_override("font_size", 15)
 	columna.add_child(estado)
 	var elegir := _boton("Elegir imagen…", VERDE, 14)
+	elegir.accessibility_name = "Elegir imagen para " + str(datos["nombre"])
 	elegir.pressed.connect(_elegir_imagen.bind(clave))
 	columna.add_child(elegir)
 	var quitar := _boton("Predeterminada", NARANJA, 14)
+	quitar.accessibility_name = "Restaurar imagen de " + str(datos["nombre"])
 	quitar.tooltip_text = "Restaurar solo la imagen; la descripción se conserva."
 	quitar.pressed.connect(Configuracion.quitar_imagen.bind(clave))
 	quitar.pressed.connect(sonar.bind(CONFIRMAR_AUDIO))
@@ -351,9 +366,10 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	var titulo_descripcion := Label.new()
 	titulo_descripcion.text = "Descripción"
 	titulo_descripcion.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	titulo_descripcion.add_theme_font_size_override("font_size", 14)
+	titulo_descripcion.add_theme_font_size_override("font_size", 16)
 	cabecera_descripcion.add_child(titulo_descripcion)
 	var guardar := _boton("Guardar", VERDE, 14)
+	guardar.accessibility_name = "Guardar descripción de " + str(datos["nombre"])
 	guardar.tooltip_text = "Guardar la descripción de este recuerdo."
 	guardar.disabled = true
 	guardar.pressed.connect(_guardar_descripcion.bind(clave))
@@ -365,10 +381,10 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	descripcion.tab_input_mode = false
 	descripcion.accessibility_name = "Descripción de " + str(datos["nombre"])
 	descripcion.placeholder_text = "¿Quién aparece o qué significa esta imagen?"
-	descripcion.add_theme_font_size_override("font_size", 14)
+	descripcion.add_theme_font_size_override("font_size", 16)
 	descripcion.add_theme_color_override("font_color", TINTA)
 	descripcion.add_theme_color_override("caret_color", TINTA)
-	descripcion.add_theme_color_override("font_placeholder_color", Color(0.5, 0.42, 0.36))
+	descripcion.add_theme_color_override("font_placeholder_color", Color("#685545"))
 	var papel := _estilo(Color(1, 0.99, 0.95), 6)
 	papel.set_content_margin_all(8)
 	descripcion.add_theme_stylebox_override("normal", papel)
@@ -376,6 +392,7 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	contenido.add_child(descripcion)
 	descripcion.text_changed.connect(_descripcion_editada.bind(clave))
 	var voz := _boton("Grabar voz", VERDE, 15)
+	voz.accessibility_name = "Voz de " + str(datos["nombre"])
 	voz.pressed.connect(_abrir_voz.bind(clave, datos["nombre"]))
 	contenido.add_child(voz)
 	fichas[clave] = {"voz": voz, "miniatura": miniatura, "estado": estado, "quitar": quitar,
@@ -474,7 +491,7 @@ func _actualizar_sonido() -> void:
 	_mostrar_porcentaje(deslizador_general)
 	_mostrar_porcentaje(deslizador_musica)
 	casilla_silencio.set_pressed_no_signal(Configuracion.silencio)
-	etiqueta_musica.text = "Sonando: " + Configuracion.nombre_musica()
+	etiqueta_musica.text = "Música de fondo · " + Configuracion.nombre_musica()
 
 func _actualizar_ficha(clave: String) -> void:
 	if not fichas.has(clave):
@@ -484,7 +501,7 @@ func _actualizar_ficha(clave: String) -> void:
 	var personal := Configuracion.textura(clave)
 	ficha["miniatura"].texture = personal if personal else _predeterminada(clave)
 	ficha["estado"].text = "Imagen personalizada" if personal else "Imagen predeterminada"
-	ficha["estado"].add_theme_color_override("font_color", VERDE if personal else Color(0.5, 0.42, 0.36))
+	ficha["estado"].add_theme_color_override("font_color", VERDE if personal else Color("#685545"))
 	ficha["quitar"].disabled = personal == null
 
 ## Busca la textura original de la fotografía dentro de la escena del cuadro.
@@ -518,7 +535,7 @@ func _deslizador(padre: Control, texto: String, al_cambiar: Callable) -> HSlider
 	padre.add_child(fila)
 	var etiqueta := Label.new()
 	etiqueta.text = texto
-	etiqueta.custom_minimum_size.x = 180
+	etiqueta.custom_minimum_size.x = 194
 	fila.add_child(etiqueta)
 	var deslizador := HSlider.new()
 	deslizador.accessibility_name = texto
@@ -528,9 +545,16 @@ func _deslizador(padre: Control, texto: String, al_cambiar: Callable) -> HSlider
 	deslizador.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	deslizador.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	fila.add_child(deslizador)
+	# HSlider no dibuja el borde de foco de los botones.
+	deslizador.focus_entered.connect(func():
+		etiqueta.text = "▶ " + texto
+		etiqueta.add_theme_color_override("font_color", VERDE))
+	deslizador.focus_exited.connect(func():
+		etiqueta.text = texto
+		etiqueta.remove_theme_color_override("font_color"))
 	var porcentaje := Label.new()
-	porcentaje.custom_minimum_size.x = 56
-	porcentaje.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	porcentaje.custom_minimum_size.x = 64
+	porcentaje.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	fila.add_child(porcentaje)
 	deslizador.set_meta("porcentaje", porcentaje)
 	deslizador.value_changed.connect(func(valor: float) -> void:
@@ -555,10 +579,10 @@ func _boton(texto: String, color: Color, tamano := 17) -> Button:
 	boton.add_theme_font_size_override("font_size", maxi(16, tamano))
 	for estado in ["font_color", "font_hover_color", "font_pressed_color"]:
 		boton.add_theme_color_override(estado, Color(1, 0.97, 0.9))
-	boton.add_theme_color_override("font_disabled_color", Color(1, 0.97, 0.9, 0.6))
+	boton.add_theme_color_override("font_disabled_color", Color("#564738"))
 	var normal := _estilo(color, 10)
 	var encima := _estilo(color.lightened(0.05), 10)
-	var apagado := _estilo(Color(color, 0.35), 10)
+	var apagado := _estilo(Color("#ded4c3"), 10)
 	for estilo in [normal, encima, apagado]:
 		estilo.content_margin_left = 14
 		estilo.content_margin_right = 14
@@ -579,7 +603,7 @@ func _estilo(color: Color, radio: int) -> StyleBoxFlat:
 func _tema() -> Theme:
 	var tema := Theme.new()
 	tema.default_font_size = 17
-	for tipo in ["Button", "CheckBox", "HSlider", "TextEdit"]:
+	for tipo in ["Button", "TextEdit"]:
 		tema.set_stylebox("focus", tipo, FOCO)
 	tema.set_color("font_focus_color", "CheckBox", TINTA)
 	for tipo in ["Label", "CheckBox"]:
@@ -595,7 +619,24 @@ func _tema() -> Theme:
 	tema.set_stylebox("tab_hovered", "TabContainer", _estilo_pestana(Color(0.39, 0.34, 0.29)))
 	var panel := _estilo(Color(0.95, 0.89, 0.78), 10)
 	tema.set_stylebox("panel", "TabContainer", panel)
-	var pista := _estilo(Color(0.82, 0.74, 0.62), 4)
+	# El borde oscuro sigue siendo visible sobre el papel claro.
+	var borde := FOCO.duplicate() as StyleBoxFlat
+	borde.border_color = TINTA
+	borde.shadow_size = 0
+	borde.set_expand_margin_all(2)
+	tema.set_stylebox("focus", "CheckBox", borde)
+	var marca := GradientTexture2D.new()
+	marca.width = 22
+	marca.height = 22
+	marca.fill = GradientTexture2D.FILL_RADIAL
+	marca.fill_from = Vector2(0.5, 0.5)
+	marca.fill_to = Vector2(1.0, 0.5)
+	marca.gradient = Gradient.new()
+	marca.gradient.offsets = PackedFloat32Array([0.0, 0.61, 0.66, 0.88, 0.98])
+	marca.gradient.colors = PackedColorArray([CREMA, CREMA, TINTA, TINTA, Color(TINTA, 0)])
+	tema.set_icon("grabber", "HSlider", marca)
+	tema.set_icon("grabber_highlight", "HSlider", marca)
+	var pista := _estilo(Color("#c8b391"), 4)
 	pista.content_margin_top = 4
 	pista.content_margin_bottom = 4
 	tema.set_stylebox("slider", "HSlider", pista)

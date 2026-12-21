@@ -42,6 +42,9 @@ func _ready() -> void:
 
 func _encuadrar() -> void:
 	var vista := get_viewport().get_visible_rect().size
+	var pequena := get_window().size.x < 1000
+	descripcion.add_theme_font_size_override("font_size", 21 if pequena else 18)
+	$Interfaz/Panel/AyudaTeclado.add_theme_font_size_override("font_size", 19 if pequena else 16)
 	var camara: Camera3D = $Camara
 	# Conserva la alineación de cada nombre con los pies al cambiar de formato.
 	for nombre in modelos:

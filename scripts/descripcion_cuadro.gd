@@ -41,16 +41,18 @@ func _ready() -> void:
 	texto.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	texto.add_theme_color_override("default_color", Color("#f5f1e6"))
 	columna.add_child(texto)
-	ayuda.text = "RePág / AvPág para leer"
-	ayuda.add_theme_font_size_override("font_size", 12)
-	ayuda.add_theme_color_override("font_color", Color("#bdbeb0"))
+	ayuda.text = "W / S · Subir / bajar"
+	ayuda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texto.get_v_scroll_bar().changed.connect(_mostrar_ayuda, CONNECT_DEFERRED)
+	ayuda.add_theme_color_override("font_color", Color("#e0e3d7"))
 	columna.add_child(ayuda)
 	repetir.text = "R · Repetir voz"
-	repetir.add_theme_font_size_override("font_size", 15)
+	repetir.accessibility_name = "Repetir la voz con R"
 	repetir.add_theme_color_override("font_color", Color("#f3d997"))
 	columna.add_child(repetir)
 	panel.hide()
 	get_viewport().size_changed.connect(_ajustar)
+	Configuracion.guia_cambiada.connect(_ajustar)
 	MenuConfiguracion.editor_voz.voz_cambiada.connect(_al_cambiar_voz)
 	Configuracion.descripcion_cambiada.connect(_al_cambiar_descripcion)
 
@@ -60,9 +62,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event.physical_keycode == KEY_R and narracion.stream != null and not event.echo:
 		narracion.play()
 		get_viewport().set_input_as_handled()
-	if event.physical_keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+	if event.physical_keycode in [KEY_PAGEUP, KEY_PAGEDOWN, KEY_W, KEY_S] and texto.visible:
 		var barra := texto.get_v_scroll_bar()
-		var sentido := 1.0 if event.physical_keycode == KEY_PAGEDOWN else -1.0
+		var sentido := 1.0 if event.physical_keycode in [KEY_PAGEDOWN, KEY_S] else -1.0
 		barra.value += sentido * barra.page * 0.8
 		get_viewport().set_input_as_handled()
 
@@ -92,7 +94,8 @@ func _actualizar() -> void:
 		return
 	texto.text = cuadro.descripcion_para_lectura()
 	texto.scroll_to_line(0)
-	ayuda.visible = not texto.text.is_empty()
+	texto.visible = not texto.text.is_empty()
+	_mostrar_ayuda.call_deferred()
 	repetir.visible = narracion.stream != null
 	panel.visible = not texto.text.is_empty() or repetir.visible
 	_ajustar()
@@ -101,15 +104,22 @@ func _al_cambiar_descripcion(clave: String) -> void:
 	if is_instance_valid(cuadro) and cuadro.scene_file_path == clave:
 		_actualizar()
 
+func _mostrar_ayuda() -> void:
+	var barra := texto.get_v_scroll_bar()
+	ayuda.visible = texto.visible and barra.max_value > barra.page
+
 func _ajustar() -> void:
 	var ventana := get_viewport().get_visible_rect().size
-	var ancho := clampf(ventana.x * 0.255, 180.0, 340.0)
-	var alto := clampf(ventana.y * 0.34, 160.0, 300.0)
+	var grande := Configuracion.controles_grandes
+	var fuente := Configuracion.fuente_lectura()
+	var ancho := minf(ventana.x * 0.28, fuente * 17.0)
+	var alto := ventana.y * (0.44 if grande else 0.40) if texto.visible else 0.0
 	# La ruedita de Configuración ocupa los primeros 68 píxeles.
 	panel.offset_left = -12.0 - ancho
 	panel.offset_right = -12.0
 	panel.offset_top = 80.0
 	panel.offset_bottom = 80.0 + alto
-	var fuente := 14 if ventana.x < 900 else 17
+	ayuda.add_theme_font_size_override("font_size", fuente - 2)
+	repetir.add_theme_font_size_override("font_size", fuente - 1)
 	titulo.add_theme_font_size_override("font_size", fuente)
 	texto.add_theme_font_size_override("normal_font_size", fuente)

@@ -20,6 +20,7 @@ func _ready() -> void:
 	layer = 90
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	acceso.text = "Pausa (P)"
+	acceso.add_theme_font_size_override("font_size", 19)
 	acceso.focus_mode = Control.FOCUS_NONE
 	acceso.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	acceso.offset_left = -212

@@ -274,14 +274,16 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 	guia.mostrar_accion(icono)
 	if jugadora.sentada:
 		detalles.append("F o flechas para levantarse")
-	elif not is_instance_valid(objeto_en_manos) and _asiento_cercano():
-		detalles.append("F para sentarse en " + _asiento_cercano().name)
+	elif not is_instance_valid(objeto_en_manos):
+		var asiento := _asiento_cercano()
+		if asiento:
+			detalles.append("F para sentarse en " + asiento.name)
 	if is_instance_valid(objeto_en_manos):
 		detalles.append("Llevas: " + objeto_en_manos.name)
 		detalles.append("E para colocar")
 		if not mensaje_colocacion.is_empty():
 			detalles.append(mensaje_colocacion)
-	elif not objetivo_visible:
+	elif detalles.is_empty():
 		var cercano: Area3D
 		var distancia_minima := INF
 		for candidata in zona_interaccion.get_overlapping_areas():
@@ -294,7 +296,7 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 		if cercano:
 			detalles.append("Cerca de " + str(cercano.get_parent().name))
 	if not is_instance_valid(objeto_en_manos) and opciones.size() > 1:
-		detalles.append("Tab para elegir otro objeto cercano")
+		detalles.append("Tab para cambiar de objeto")
 	indicacion.text = "\n".join(detalles).replace("Osito_Innerscene", "Osito") if not detalles.is_empty() else "Acércate a un objeto para interactuar"
 
 func _asiento_cercano() -> Node3D:

@@ -30,7 +30,7 @@ El enunciado pide una interfaz completa en el lobby y durante la partida, contro
 ### Pendientes de PL2-U2
 
 1. Probar una partida continua con cada personaje desde el lobby. Revisar el selector de imágenes y canciones, la radio, los cuadros y los asientos con teclado y ratón.
-2. Comprobar la legibilidad en ventana pequeña y maximizada, con texto grande y normal. Verificar que los avisos basten en silencio y que se distingan los cuatro tonos con sonido.
+2. Se revisaron la interfaz en 800×450 y la lectura de cuadros también en 1440×810. Se comprobaron el foco en los volúmenes, el ajuste de texto grande y el desplazamiento con W y S. Queda validar con jugadores la comprensión de pictogramas y la comodidad de lectura, también en silencio.
 3. Preparar el ZIP del proyecto con los recursos de Git LFS descargados. Extraerlo en otra carpeta y probar el arranque sin caché ni preferencias previas.
 4. Grabar el recorrido continuo con audio y comprobar el acceso público al enlace. Preparar el PDF institucional con capturas del lobby, HUD y autoloads, fragmentos comentados, explicación técnica, enlace, conclusiones y bibliografía. Entregar el PDF fuera del ZIP.
 
@@ -40,7 +40,7 @@ El menú de pausa permite continuar, configurar, volver a elegir personaje y sal
 
 | Trabajo | Cómo reproducirlo y dónde mirar | Cuándo darlo por resuelto |
 | --- | --- | --- |
-| **Aclarar el aviso cuando coinciden objetos** | Recorrer el camino hasta el banco bajo la pérgola. La enredadera y el asiento tienen áreas próximas. Comparar el texto antes y después de entrar al alcance de F. Repetir mirando dos macetas cercanas. La selección con Tab ya está integrada. Repetir el recorrido jugado tras ajustar las colisiones de las mesas. Revisar `_actualizar_indicacion` y `_resaltar` en `scripts/agarre_oso.gd`. | Cuando F ya permite sentarse, su aviso se distingue del texto de la enredadera. Al pulsar E se recoge el mismo objeto que anuncia la guía. Comprobar con ambos personajes. |
+| **Verificar la selección entre objetos próximos** | Con ambos personajes se comprobó que el aviso de sentarse o levantarse tiene prioridad sobre el de cercanía a la enredadera. Repetir mirando dos macetas cercanas. La selección con Tab ya está integrada. Repetir el recorrido jugado tras ajustar las colisiones de las mesas. Revisar `_actualizar_indicacion` y `_resaltar` en `scripts/agarre_oso.gd`. | Cuando F ya permite sentarse, su aviso se distingue del texto de la enredadera. Al pulsar E se recoge el mismo objeto que anuncia la guía. Comprobar con ambos personajes. |
 
 Para repartir el trabajo, cada persona puede anotar su tarea en la rama o PR que abra. En la revisión conviene indicar personaje, tamaño de ventana, pasos y resultado observado. Una captura ayuda para el panel y un vídeo corto para movimientos de cámara.
 

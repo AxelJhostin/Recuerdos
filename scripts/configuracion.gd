@@ -172,6 +172,11 @@ func establecer_volumen_efectos(valor: float) -> void:
 	_aplicar_volumen()
 	guardar()
 
+func fuente_lectura() -> int:
+	if get_window().size.x < 1000:
+		return 24 if controles_grandes else 20
+	return 21 if controles_grandes else 17
+
 func establecer_controles_grandes(valor: bool) -> void:
 	controles_grandes = valor
 	guardar()
