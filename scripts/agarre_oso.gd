@@ -89,12 +89,24 @@ func _objetivos_cercanos() -> Array[Area3D]:
 		if jugadora.sentada and not objeto.is_in_group(GRUPO_USABLE):
 			continue
 		if objeto.is_in_group(GRUPO_TRANSPORTABLE) or objeto.is_in_group(GRUPO_USABLE) or objeto.has_method("aplicar_fotografia"):
-			opciones.append(area)
+			if _al_alcance(area):
+				opciones.append(area)
 	# La altura del florero y del cuadro puede diferir aunque ambos estén enfrente.
 	var frente := _direccion_frente()
 	opciones.sort_custom(func(a: Area3D, b: Area3D):
 		return _prioridad(a, frente) < _prioridad(b, frente))
 	return opciones
+
+func _al_alcance(area: Area3D) -> bool:
+	# Una esfera de proximidad puede alcanzar el otro lado de un muro.
+	var origen := jugadora.global_position + Vector3.UP * 1.25
+	var forma := area.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	var destino := forma.global_position if forma else area.global_position
+	# Comprobar a la altura del pecho para poder alcanzar objetos sobre muebles bajos.
+	destino.y = origen.y
+	var rayo := PhysicsRayQueryParameters3D.create(origen, destino, 1 | 16, [jugadora.get_rid()])
+	var golpe := get_world_3d().direct_space_state.intersect_ray(rayo)
+	return golpe.is_empty() or area.get_parent().is_ancestor_of(golpe.collider)
 
 func _prioridad(area: Area3D, frente: Vector3) -> float:
 	var hacia := area.global_position - jugadora.global_position
@@ -120,7 +132,7 @@ func _interactuar(area: Area3D) -> void:
 	if is_instance_valid(objeto_en_manos):
 		if not jugadora.sentada:
 			_colocar_objeto()
-	elif is_instance_valid(area) and zona_interaccion.overlaps_area(area):
+	elif is_instance_valid(area) and zona_interaccion.overlaps_area(area) and _al_alcance(area):
 		var objeto := area.get_parent()
 		if objeto.is_in_group(GRUPO_USABLE):
 			objeto.usar()
@@ -140,23 +152,16 @@ func _al_pulsar_objeto(_camera: Node, event: InputEvent, _position: Vector3,
 func _recoger_objeto(area: Area3D) -> void:
 	if jugadora.sentada or is_instance_valid(objeto_en_manos) or not is_instance_valid(area) or not zona_interaccion.overlaps_area(area):
 		return
+	if inspeccion.activo or not _al_alcance(area):
+		return
 	var objeto := area.get_parent() as Node3D
 	if not objeto or not objeto.is_in_group(GRUPO_TRANSPORTABLE):
 		return
 	var forma := area.get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if not forma or not forma.shape:
 		return
-	# La zona de detección puede ser más grande que la pieza visible.
-	var mallas := objeto.find_children("*", "MeshInstance3D", true, false)
-	var tiene_malla := false
-	for nodo in mallas:
-		var malla := nodo as MeshInstance3D
-		if not malla.mesh or not malla.is_visible_in_tree():
-			continue
-		var caja := malla.global_transform * malla.get_aabb()
-		limites_objeto = limites_objeto.merge(caja) if tiene_malla else caja
-		tiene_malla = true
-	if not tiene_malla:
+	limites_objeto = _limites_visibles(objeto)
+	if not limites_objeto.has_surface():
 		limites_objeto = forma.global_transform * forma.shape.get_debug_mesh().get_aabb()
 	centro_relativo = limites_objeto.get_center() - objeto.global_position
 	objeto_en_manos = objeto
@@ -173,16 +178,18 @@ func _recoger_objeto(area: Area3D) -> void:
 	padre_original = objeto.get_parent_node_3d()
 	base_original = objeto.global_basis
 	var contacto := objeto.get_node_or_null("ContactoMano") as Marker3D
+	jugadora.preparar_transporte()
+	objeto.reparent(jugadora.soporte_objeto, true)
+	# Mantener la vertical al caminar. El marcador orienta el asa hacia la palma.
+	var orientacion := contacto.basis.inverse() if contacto else Basis.IDENTITY
+	objeto.global_basis = (personaje.global_basis.orthonormalized() * orientacion).scaled_local(base_original.get_scale())
 	if contacto:
-		jugadora.preparar_transporte()
-		objeto.reparent(jugadora.soporte_objeto, true)
-		objeto.global_basis = personaje.global_basis.orthonormalized().scaled_local(base_original.get_scale())
 		objeto.global_position += jugadora.soporte_objeto.global_position - contacto.global_position
 	else:
-		var palma := jugadora.punto_agarre
-		var desplazamiento := centro_relativo + Vector3.UP * limites_objeto.size.y * 0.35
-		objeto.reparent(palma, true)
-		objeto.global_position = palma.global_position - desplazamiento
+		var limites := _limites_visibles(objeto)
+		var borde := objeto.global_basis.x.normalized() * maxf(0.0, limites_objeto.size.x * 0.5 - 0.015)
+		var apoyo := limites.get_center() + borde + Vector3.UP * limites.size.y * 0.25
+		objeto.global_position += jugadora.soporte_objeto.global_position - apoyo
 	Sonidos.accion(self, Sonidos.RECOGER)
 	_actualizar_indicacion()
 
@@ -191,42 +198,34 @@ func _direccion_frente() -> Vector3:
 	frente.y = 0.0
 	return frente.normalized() if frente.length_squared() > 0.001 else Vector3.FORWARD
 
+func _limites_visibles(objeto: Node3D) -> AABB:
+	var limites := AABB()
+	for malla: MeshInstance3D in objeto.find_children("*", "MeshInstance3D", true, false):
+		if malla.mesh and malla.is_visible_in_tree():
+			var caja := malla.global_transform * malla.get_aabb()
+			limites = limites.merge(caja) if limites.has_surface() else caja
+	return limites
+
+func _ocupado_por_otro(destino: AABB) -> bool:
+	# Las tazas y otros recuerdos solo tienen Area3D. Su zona de detección
+	# es más grande que el modelo y no sirve para medir el espacio ocupado.
+	for otro: Node3D in get_tree().get_nodes_in_group(GRUPO_TRANSPORTABLE):
+		if otro != objeto_en_manos and destino.intersects(_limites_visibles(otro)):
+			return true
+	return false
+
 func _colocar_objeto() -> void:
 	if not is_instance_valid(objeto_en_manos):
 		return
 	var espacio := get_world_3d().direct_space_state
 	var distancia := 0.55 + maxf(limites_objeto.size.x, limites_objeto.size.z) * 0.5
-	var centro := jugadora.global_position + _direccion_frente() * distancia
-	var excluir: Array[RID] = [jugadora.get_rid()]
-	if cuerpo_en_manos:
-		excluir.append(cuerpo_en_manos.get_rid())
-	# Evita colocar un objeto a través de una pared o de la cerca.
-	var inicio := jugadora.global_position + Vector3.UP * 1.4
-	var fin := Vector3(centro.x, inicio.y, centro.z)
-	var paso := PhysicsRayQueryParameters3D.create(inicio, fin, 17, excluir)
-	if not espacio.intersect_ray(paso).is_empty():
-		mensaje_colocacion = "Busca un lugar libre para colocarlo"
-		return
-	var desde := Vector3(centro.x, jugadora.global_position.y + 2.5, centro.z)
-	var hasta := Vector3(centro.x, jugadora.global_position.y - 1.5, centro.z)
-	var suelo := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(desde, hasta, 1, excluir))
-	if suelo.is_empty() or suelo.normal.y < 0.7:
-		mensaje_colocacion = "Busca una superficie para colocarlo"
-		return
-	var centro_destino := Vector3(centro.x, suelo.position.y + limites_objeto.size.y * 0.5, centro.z)
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(maxf(0.02, limites_objeto.size.x - 0.04), maxf(0.02, limites_objeto.size.y - 0.04), maxf(0.02, limites_objeto.size.z - 0.04))
-	var consulta := PhysicsShapeQueryParameters3D.new()
-	consulta.shape = caja
-	# La caja mínima de un recuerdo fino puede ser más alta que la malla.
-	# Mantener la comprobación sobre el apoyo sin elevar el objeto visible.
-	var centro_consulta := centro_destino
-	centro_consulta.y = maxf(centro_consulta.y, suelo.position.y + caja.size.y * 0.5 + 0.002)
-	consulta.transform = Transform3D(Basis.IDENTITY, centro_consulta)
-	consulta.collision_mask = 1 | 8 | 16
-	consulta.exclude = excluir
-	if not espacio.intersect_shape(consulta, 1).is_empty():
-		mensaje_colocacion = "Busca un lugar libre para colocarlo"
+	var frente := _direccion_frente()
+	var centro_destino := _buscar_apoyo(espacio, jugadora.global_position + frente * distancia)
+	# Junto a un desnivel, probar un apoyo algo más próximo sin cruzar obstáculos.
+	if not centro_destino.is_finite() and maxf(limites_objeto.size.x, limites_objeto.size.z) > 0.7:
+		centro_destino = _buscar_apoyo(espacio, jugadora.global_position + frente * (distancia - 0.22))
+	if not centro_destino.is_finite():
+		_actualizar_indicacion()
 		return
 	Sonidos.accion(self, Sonidos.COLOCAR)
 	objeto_en_manos.reparent(padre_original, true)
@@ -242,6 +241,46 @@ func _colocar_objeto() -> void:
 	area_en_manos = null
 	cuerpo_en_manos = null
 	mensaje_colocacion = ""
+
+func _buscar_apoyo(espacio: PhysicsDirectSpaceState3D, centro: Vector3) -> Vector3:
+	var excluir: Array[RID] = [jugadora.get_rid()]
+	if cuerpo_en_manos:
+		excluir.append(cuerpo_en_manos.get_rid())
+	# Evita colocar un objeto a través de una pared o de la cerca.
+	var inicio := jugadora.global_position + Vector3.UP * 1.4
+	var fin := Vector3(centro.x, inicio.y, centro.z)
+	var paso := PhysicsRayQueryParameters3D.create(inicio, fin, 17, excluir)
+	if not espacio.intersect_ray(paso).is_empty():
+		mensaje_colocacion = "Busca un lugar libre para colocarlo"
+		return Vector3.INF
+	var desde := Vector3(centro.x, jugadora.global_position.y + 2.5, centro.z)
+	var hasta := Vector3(centro.x, jugadora.global_position.y - 1.5, centro.z)
+	var suelo := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(desde, hasta, 1, excluir))
+	if suelo.is_empty() or suelo.normal.y < 0.7:
+		mensaje_colocacion = "Busca una superficie para colocarlo"
+		return Vector3.INF
+	if suelo.collider.get_parent().is_in_group(GRUPO_TRANSPORTABLE):
+		mensaje_colocacion = "Ya hay un objeto en ese lugar"
+		return Vector3.INF
+	var centro_destino := Vector3(centro.x, suelo.position.y + limites_objeto.size.y * 0.5, centro.z)
+	var caja := BoxShape3D.new()
+	caja.size = Vector3(maxf(0.02, limites_objeto.size.x - 0.04), maxf(0.02, limites_objeto.size.y - 0.04), maxf(0.02, limites_objeto.size.z - 0.04))
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.shape = caja
+	# La caja mínima de un recuerdo fino puede ser más alta que la malla.
+	# Mantener la comprobación sobre el apoyo sin elevar el objeto visible.
+	var centro_consulta := centro_destino
+	centro_consulta.y = maxf(centro_consulta.y, suelo.position.y + caja.size.y * 0.5 + 0.002)
+	consulta.transform = Transform3D(Basis.IDENTITY, centro_consulta)
+	consulta.collision_mask = 1 | 8 | 16
+	consulta.exclude = excluir
+	if not espacio.intersect_shape(consulta, 1).is_empty():
+		mensaje_colocacion = "Busca un lugar libre para colocarlo"
+		return Vector3.INF
+	if _ocupado_por_otro(AABB(centro_destino - limites_objeto.size * 0.5, limites_objeto.size)):
+		mensaje_colocacion = "Ya hay un objeto en ese lugar"
+		return Vector3.INF
+	return centro_destino
 
 func _actualizar_indicacion(_area: Area3D = null) -> void:
 	if not is_inside_tree() or not zona_interaccion.is_inside_tree():

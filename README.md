@@ -69,7 +69,7 @@ Los escenarios principales de Blender son `Fuentes_Blender/Recursos/DisenioCasa/
 
 La Abuelita y el Abuelito disponen de 21 acciones cada uno: ambos tienen los mismos tipos de movimiento, conservando sus propias versiones de las acciones que ya compartían. Están en su `AnimationPlayer` y en el editable de Blender; las nuevas aún no tienen controles asignados durante la partida.
 
-Los objetos transportables incluyen el oso, la pelota, el triciclo, el carrito, macetas, suculentas y una selección de recuerdos pequeños. Se identifican por el grupo `objetos_transportables` en sus escenas; el oso se agrega desde el script. El transporte es una primera versión: el objeto sigue la mano derecha del personaje y aún no usa una animación específica para agarrarlo.
+Los objetos transportables incluyen el oso, la pelota, el triciclo, el carrito, macetas, suculentas y una selección de recuerdos pequeños. Se identifican por el grupo `objetos_transportables` en sus escenas; el oso se agrega desde el script. El objeto sigue la mano derecha durante el transporte. El marcador `ContactoMano` define el agarre de piezas como las tazas y la regadera. En las demás piezas sin marcador se calcula el apoyo a partir del modelo visible. La pose de los dedos es compartida. Si el lugar elegido está ocupado, el personaje conserva el objeto y puedes moverte y volver a pulsar E o Q.
 
 ## Trabajar en equipo
 
