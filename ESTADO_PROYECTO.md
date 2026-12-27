@@ -1,5 +1,7 @@
 # Recuerdos · Estado y próximos trabajos
 
+[Plan de Sol y Opus, mensajes de relevo y pruebas de integración](RELEVO.md)
+
 Los ocho cuadros admiten una voz local opcional. Consulta la [guía para repartir las pruebas o abrir un chat nuevo](GUIA_EQUIPO.md).
 
 ## Próximas prioridades del juego

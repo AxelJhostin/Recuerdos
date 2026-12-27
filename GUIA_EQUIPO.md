@@ -1,5 +1,7 @@
 # Recuerdos · Cómo retomar el proyecto
 
+[Plan de Sol y Opus, mensajes de relevo y pruebas de integración](RELEVO.md)
+
 Para probar el juego, sigue la [instalación con Godot y Git LFS](README.md#abrir-el-proyecto). Para elegir trabajo, revisa los [pendientes](ESTADO_PROYECTO.md) y las [escenas y scripts por función](MAPA_TECNICO.md).
 
 ## Mensaje para copiar en un chat nuevo
