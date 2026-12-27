@@ -81,7 +81,11 @@ func cambiar() -> void:
 func restablecer() -> void:
 	var claves: Array = Configuracion.CUADROS.map(func(d): return d.clave)
 	MenuConfiguracion.abrir(MenuConfiguracion.PESTANA_CUADROS)
-	MenuConfiguracion.fichas[claves[0]].quitar.pressed.emit()
+	var quitar: Button = MenuConfiguracion.fichas[claves[0]].quitar
+	quitar.pressed.emit()
+	comprobar("quitar una imagen pide confirmación", Configuracion.imagenes.size() == 8, quitar.text)
+	await esperar(0.7)
+	quitar.pressed.emit()
 	comprobar("Predeterminada restaura una sola imagen y conserva texto y voz", not Configuracion.imagenes.has(claves[0]) and Configuracion.imagenes.size() == 7 and Configuracion.descripcion(claves[0]) == texto(0) and Voz.existe(claves[0]))
 	comprobar("los originales siguen en su sitio", FileAccess.file_exists("user://origen_0.png") and FileAccess.file_exists("user://origen.wav"))
 	var boton: Button = MenuConfiguracion.find_children("*", "Button", true, false).filter(func(b): return b.text == "Restablecer fotos y textos")[0]
