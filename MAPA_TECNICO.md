@@ -19,7 +19,10 @@ La [guía de equipo](GUIA_EQUIPO.md) incluye búsquedas para Graphify y pruebas 
 1. `Configuracion.CUADROS` identifica los ocho cuadros por su ruta de escena. El menú pasa esa clave y el texto en edición a `Voz.abrir()` en [voz_cuadro.gd](scripts/voz_cuadro.gd).
 2. `AudioStreamMicrophone` envía el sonido al bus temporal `MicrofonoCuadros`. Su salida está silenciada para evitar eco. `AudioEffectRecord` captura hasta 120 segundos. Al detenerse se retira el bus y se recupera el estado de la música.
 3. `guardar_toma()` escribe un WAV temporal y lo renombra en `user://voces/`. El nombre se deriva del archivo de escena sin extensión. Mantén nombres únicos al añadir cuadros. El texto pendiente se guarda desde el menú en las preferencias locales.
-4. [Inspección](scripts/inspeccion_cuadro.gd) llama a `mostrar()` y `ocultar()` en [descripcion_cuadro.gd](scripts/descripcion_cuadro.gd). El reproductor y la vista previa usan el bus Voz con compresor y limitador. La tecla R repite el audio. `Configuracion._mezclar_fondo()` reduce la música y los efectos durante la lectura sin cambiar los porcentajes guardados. La señal `voz_cambiada` detiene la voz previa si se reemplaza o se borra durante la pausa.
+4. [Inspección](scripts/inspeccion_cuadro.gd) llama a `mostrar()` y `ocultar()` en [descripcion_cuadro.gd](scripts/descripcion_cuadro.gd). El reproductor y la vista previa usan el bus Voz con compresor y limitador. La tecla R repite el audio. `Configuracion._mezclar_fondo()` atenúa 18 dB la música y 24 dB los efectos y la radio durante la lectura sin cambiar los porcentajes guardados. La señal `voz_cambiada` detiene la voz previa si se reemplaza o se borra durante la pausa.
+
+5. `Configuracion._cerrar_ventana()` pausa el árbol, detiene los reproductores y espera hasta tres mezclas de audio con un límite de 500 ms antes de salir. Las pruebas de recorrido y selección reproducen el cierre con la X si pasan.
+6. `agarre_oso._nombre_visible()` busca la ruta de cada cuadro en `Configuracion.CUADROS`. La guía y el menú comparten los mismos nombres. Las confirmaciones de borrado de voz y restablecimiento de fotos y textos bloquean el segundo clic durante 600 ms.
 
 ## Dónde trabajar
 

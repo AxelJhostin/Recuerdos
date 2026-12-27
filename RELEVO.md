@@ -2,9 +2,15 @@
 
 **Objetivo de esta etapa.** Dejar una versión estable y compartible del juego de Godot 4.7.2. Sol releva a Astra en la coordinación técnica. Opus continúa con audio y accesibilidad. La prioridad es pulir el recorrido existente. El informe, el video, la historia y las nuevas mecánicas quedan fuera de esta etapa.
 
+## Estado actual de la integración
+
+Trabajar desde `~/Recuerdos-Integracion-01` en `integracion/recuerdos-01`. Ya se integró `ef11541` en `2f03175`, se conservó la revisión de Sol en `a2b0456` y se ajustaron la guía, los nombres y el cierre en `f1b9b22`. El árbol local de main conserva cambios sin confirmar. No duplicar los cambios de Sol al actualizar main.
+
+La tercera ronda de Opus está en `opus/robustez-experiencia`. Esperar su SHA antes de incorporarla. Revisar el diff desde `ef11541` y repetir la fase conjunta en esta misma rama. La publicación y el ZIP final siguen pendientes. Este estado sustituye las instrucciones de arranque inicial que siguen.
+
 ## Mensaje para Sol
 
-> Soy Axel. Retoma el rol de Astra como Sol en Recuerdos. En mi Mac abre ~/trabajo-clase y lee RELEVO.md, AGENTS.md, GUIA_EQUIPO.md, ESTADO_PROYECTO.md y MAPA_TECNICO.md. Comprueba primero las ramas y los cambios sin guardar. Usa Graphify para localizar el código y comprueba las referencias en los scripts actuales. Empieza por S1 o por la primera tarea que siga pendiente. Respeta el trabajo local y la carpeta de Opus. Si Opus sigue trabajando, avanza solo en tareas independientes. Cuando te pase su entrega, comprueba el commit exacto y sigue la fase conjunta en una copia aislada. No publiques sin mi indicación. Al terminar cada bloque, registra evidencia, pendientes y siguiente paso para quien te releve. Respóndeme en español.
+> Soy Axel. Retoma el rol de Astra como Sol en Recuerdos. En mi Mac abre ~/trabajo-clase y lee RELEVO.md, AGENTS.md, GUIA_EQUIPO.md, ESTADO_PROYECTO.md y MAPA_TECNICO.md. Comprueba primero las ramas y los cambios sin guardar. Usa Graphify para localizar el código y comprueba las referencias en los scripts actuales. Consulta el estado actual en ~/Recuerdos-Integracion-01/RELEVO.md y continúa en esa carpeta. Respeta el trabajo local y la carpeta de Opus. Si Opus sigue trabajando, avanza solo en tareas independientes. Cuando te pase su entrega, comprueba el commit exacto y sigue la fase conjunta en una copia aislada. No publiques sin mi indicación. Al terminar cada bloque, registra evidencia, pendientes y siguiente paso para quien te releve. Respóndeme en español.
 
 ## Mensaje para Opus
 
