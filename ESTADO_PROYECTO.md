@@ -6,13 +6,23 @@ Los ocho cuadros admiten una voz local opcional. Consulta la [guía para reparti
 
 Ya pasaron 38 casos por personaje en Godot. Se probaron 31 objetos transportables y ocho cuadros. El portarretrato pertenece a ambos conjuntos. Las pruebas partieron de posiciones cercanas a cada objeto.
 
-1. [ ] **Recorrido continuo.** Con cada personaje, salir del menú, pasar por la puerta, recoger objetos de mesas y patio, sentarse en la pérgola y volver al menú. Comprobar cámara, límites, selección con Tab y coincidencia entre el brillo y la acción de E.
-2. [ ] **Agarre visual.** Revisar de cerca la postura compartida de los dedos al caminar y girar con tazas, regadera, objetos finos y macetas. Ajustar las piezas donde se vea separación o penetración.
+1. [x] **Recorrido continuo.** Ambos personajes pasaron del menú al pórtico, recogieron una carta, observaron y devolvieron un cuadro, llevaron el oso al patio, tomaron una taza, se sentaron y se levantaron del banco. Después cerraron y abrieron la puerta desde dentro, salieron, volvieron a entrar y regresaron al menú. Se comprobó la vista en 800 × 450. Repetir tras integrar cambios de interfaz.
+2. [ ] **Agarre visual.** Los dedos se ajustan según los nudillos del personaje y el tipo de pieza. Se verificó el contacto con las cuatro tazas y la regadera. Falta revisar de cerca el agarre de todas las macetas y objetos finos en movimiento.
 3. [ ] **Audio.** Escuchar voces reales con música y radio, repetir con R, denegar el micrófono y revisar el cierre de la prueba de narraciones. La prueba de agarre a velocidad normal terminó sin avisos.
 4. [ ] **Accesibilidad.** Validar con jugadores la lectura, el foco, los iconos y los avisos en silencio en ventana pequeña y maximizada. Probar el selector de archivos en Windows.
 5. [ ] **Copia limpia.** Extraer el ZIP con recursos de Git LFS en otra carpeta, arrancar sin caché y comprobar que los ajustes y recuerdos locales se conservan al reiniciar.
 
 El equipo puede preparar en paralelo las descripciones iniciales de los ocho cuadros. Las decisiones narrativas pendientes se detallan al final.
+
+### Repetir el recorrido
+
+En una copia importada con perfil de prueba independiente, ejecutar desde la raíz del proyecto:
+
+```sh
+godot --headless --max-fps 60 --script res://pruebas/codex/recorrido.gd
+```
+
+La prueba usa las entradas de movimiento a 60 pasos físicos por segundo. Comprueba las posiciones alcanzadas, las acciones y el encuadre del torso. El límite de 30 cm por paso permite detectar saltos bruscos. La prueba visual sigue siendo necesaria para comprobar oclusiones y postura de los dedos. Al cerrar la prueba gráfica quedaron dos instancias de ObjectDB pendientes. En la prueba sin ventana a velocidad normal con audio Dummy, Godot indicó ocho instancias y tres recursos (foco y ambiente de patio) incluso tras detener los reproductores. Contrastar con la salida normal del menú antes de atribuirlo al juego.
 
 ## Validación de TA1-U2
 
