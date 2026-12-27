@@ -19,6 +19,15 @@ func grabar(audio: AudioStreamWAV, segundos := 0.9) -> void:
 	falso.free()
 	await get_tree().process_frame
 
+## Con una grabación sin guardar, volver pregunta y pide una segunda pulsación.
+func descartar() -> void:
+	var habia: bool = editor.toma != null
+	await tecla(KEY_ESCAPE)
+	comprobar("volver pregunta antes de descartar", editor.visible and editor.toma != null and "descartarla" in editor.estado.text if habia else not editor.visible, editor.estado.text)
+	if habia:
+		await esperar(0.7)
+		await tecla(KEY_ESCAPE)
+
 func probar() -> void:
 	comprobar("entrada de audio desactivada", not ProjectSettings.get_setting("audio/driver/enable_input"))
 	editor = MenuConfiguracion.editor_voz
@@ -42,7 +51,7 @@ func probar() -> void:
 		comprobar("se indica qué suena", "Sonando la grabación nueva" in editor.estado.text, editor.estado.text)
 		comprobar("preescucha suena una vez", editor.previa.playing and reproducciones_activas() == 1)
 		comprobar("aún no se escribe", not Voz.existe(clave))
-		await tecla(KEY_ESCAPE)
+		await descartar()
 		comprobar("Esc cancela solo el editor", not editor.visible and MenuConfiguracion.abierto() and not editor.previa.playing and not Voz.existe(clave))
 		MenuConfiguracion._abrir_voz(clave, "Recuerdo familiar 1")
 		await grabar(tono(2.0))
@@ -54,7 +63,7 @@ func probar() -> void:
 
 		MenuConfiguracion._abrir_voz(clave, "Recuerdo familiar 1")
 		await grabar(tono(2.0, 880.0))
-		editor.volver.pressed.emit()
+		await descartar()
 		comprobar("cancelar conserva la anterior", huella(ruta) == primera)
 
 		MenuConfiguracion._abrir_voz(clave, "Recuerdo familiar 1")
@@ -110,7 +119,7 @@ func probar() -> void:
 	editor.escuchar.pressed.emit()
 	await get_tree().process_frame
 	comprobar("explica por qué no se oye", "sonido está apagado" in editor.estado.text, editor.estado.text)
-	editor.volver.pressed.emit()
+	await descartar()
 	MenuConfiguracion.cerrar()
 	Voz.guardar_toma(clave, tono(1.0))
 	var nivel := get_tree().current_scene
@@ -136,7 +145,7 @@ func probar() -> void:
 	MenuConfiguracion.abrir(MenuConfiguracion.PESTANA_CUADROS)
 	MenuConfiguracion._abrir_voz(clave, "Recuerdo familiar 1")
 	await grabar(tono(2.0), 1.1)
-	editor.volver.pressed.emit()
+	await descartar()
 	MenuConfiguracion.cerrar()
 	comprobar("con la radio encendida la música sigue detenida", Configuracion.reproductor.stream_paused, "volumen %s dB" % Configuracion.reproductor.volume_db)
 	radio.apagar()
