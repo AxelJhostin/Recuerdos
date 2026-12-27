@@ -47,7 +47,7 @@ func probar() -> void:
 			comprobar("la radio detiene la música", Configuracion.reproductor.stream_paused)
 		await esperar(1.0)
 		var bus: StringName = &"Musica" if fuente == "música" else &"Efectos"
-		var baja := 18.0 if fuente == "música" else 12.0
+		var baja := 18.0 if fuente == "música" else 24.0
 		var reposo := db(bus)
 		var pico_reposo := await pico(bus)
 		vista.comenzar(cuadro_de(juego, con_voz))

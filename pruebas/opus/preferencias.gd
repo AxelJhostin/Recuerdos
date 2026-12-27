@@ -21,7 +21,7 @@ func probar() -> void:
 		"leer": leer(-1)
 		"cambiar": cambiar()
 		"cambiado": leer(3)
-		"restablecer": restablecer()
+		"restablecer": await restablecer()
 	terminar()
 
 func escribir() -> void:
@@ -87,6 +87,7 @@ func restablecer() -> void:
 	var boton: Button = MenuConfiguracion.find_children("*", "Button", true, false).filter(func(b): return b.text == "Restablecer fotos y textos")[0]
 	boton.pressed.emit()
 	comprobar("restablecer todo pide confirmación", Configuracion.imagenes.size() == 7, "%d fotos, %d textos tras el primer clic" % [Configuracion.imagenes.size(), Configuracion.descripciones.size()])
+	await esperar(0.7)
 	boton.pressed.emit()
 	comprobar("al confirmar borra fotos y textos y conserva voces", Configuracion.imagenes.is_empty() and Configuracion.descripciones.is_empty() and claves.all(func(c): return Voz.existe(c)))
 	Configuracion.quitar_musica()

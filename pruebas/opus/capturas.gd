@@ -49,6 +49,8 @@ func probar() -> void:
 		get_tree().change_scene_to_file("res://escenas/seleccion_personaje.tscn")
 		await get_tree().scene_changed
 		await foto("1_seleccion")
+		get_tree().current_scene.boton_comenzar.grab_focus()
+		await foto("1b_foco_comenzar")
 		menu.abrir()
 		await foto("2_sonido")
 		menu.deslizador_voz.grab_focus()
@@ -69,7 +71,12 @@ func probar() -> void:
 		var boton: Button = menu.editor_voz.borrar
 		boton.pressed.emit()
 		await foto("8_borrar_voz")
-		menu.editor_voz.cancelar()
+		menu.editor_voz._actualizar()
+		menu.editor_voz.escuchar.pressed.emit()
+		await foto("8b_sonando")
+		menu.editor_voz.toma = tono(1.0)
+		menu.editor_voz.guardar.pressed.emit()
+		await foto("8c_voz_guardada")
 		menu.pestanas.current_tab = 1
 		menu._clave_pendiente = claves[1]
 		menu._archivo_elegido("user://no_existe.png")
