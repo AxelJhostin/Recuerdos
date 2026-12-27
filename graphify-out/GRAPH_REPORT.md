@@ -1,26 +1,26 @@
-# Graph Report - Recuerdos  (2026-12-21)
+# Graph Report - Recuerdos-Integracion-01  (2026-12-27)
 
 ## Corpus Check
-- 113 files · ~42,005 words
+- 115 files · ~48,149 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 989 nodes · 1410 edges · 88 communities (78 shown, 10 thin omitted)
+- 1014 nodes · 1474 edges · 96 communities (85 shown, 11 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
 - node 3d
 - menu configuracion
-- cuadro
 - agarre oso
 - configuracion
 - seleccion personaje
-- radio antigua
 - voz cuadro
+- radio antigua
 - caminar
 - fachada portico
 - casa y patio
+- arbol sombra del patio
 - valle terrabrush
 - triciclo recuerdo de los hijos
 - maceta fondo derecho
@@ -46,12 +46,12 @@
 - mesa para el cafe en patio
 - silla visita 01
 - silla visita 02
-- arbol sombra del patio
 - jardinera derecha entrada
 - jardinera derecha fondo
 - jardinera izquierda entrada
 - jardinera izquierda fondo
 - baul de la infancia
+- cuadro
 - pelota
 - regadera
 - taza del patio 1
@@ -59,8 +59,20 @@
 - suculenta mesa cultivo 1
 - suculenta mesa cultivo 2
 - suculenta mesa cultivo 3
+- album familiar
+- boligrafo conservado
 - cafe de la tarde 1
 - cafe de la tarde 2
+- carta abierta
+- cartas guardadas
+- gafas de lectura
+- dibujo de los hijos familia
+- portarretrato fotografia familiar
+- recuerdo familiar cuadro 01
+- recuerdo familiar cuadro 02
+- recuerdo familiar cuadro 03
+- recuerdo familiar cuadro 04
+- recuerdo familiar cuadro 05
 - carrito juguete conservado
 - alfombra de sala
 - cojin familiar 0
@@ -71,14 +83,9 @@
 - bandeja de sobremesa
 - guirnalda
 - enredadera
-- album familiar
 - albumes de los hijos
-- boligrafo conservado
-- carta abierta
-- cartas guardadas
 - cesta tejida
 - florero ceramica familiar
-- gafas de lectura
 - libros de lectura
 - libros del librero
 - marcas de crecimiento
@@ -92,16 +99,16 @@
 - cielo tarde
 
 ## God Nodes (most connected - your core abstractions)
-1. `menu_configuracion.sonar` - 15 edges
-2. `menu_configuracion._crear_ventana` - 14 edges
-3. `configuracion.guardar` - 12 edges
-4. `agarre_oso._actualizar_indicacion` - 11 edges
+1. `menu_configuracion.sonar` - 19 edges
+2. `menu_configuracion._crear_ventana` - 15 edges
+3. `agarre_oso._actualizar_indicacion` - 12 edges
+4. `configuracion.guardar` - 12 edges
 5. `menu_configuracion._crear_ficha` - 11 edges
-6. `menu_configuracion._ready` - 9 edges
-7. `configuracion._aplicar_volumen` - 8 edges
-8. `menu_configuracion.abrir` - 8 edges
-9. `menu_configuracion._actualizar_ficha` - 8 edges
-10. `menu_configuracion._estilo` - 8 edges
+6. `voz_cuadro._detener` - 10 edges
+7. `menu_configuracion._ready` - 9 edges
+8. `menu_configuracion.abrir` - 9 edges
+9. `voz_cuadro.existe` - 9 edges
+10. `configuracion._aplicar_volumen` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `menu_configuracion._crear_ventana` --calls_preloaded--> `pictogramas.icono`  [EXTRACTED]
@@ -110,12 +117,12 @@
   scripts/guia_controles.gd → interfaz/pictogramas.gd
 - `guia_controles._actualizar` --calls_preloaded--> `pictogramas.icono`  [EXTRACTED]
   scripts/guia_controles.gd → interfaz/pictogramas.gd
-- `agarre_oso._ready` --calls_preloaded--> `sonidos.ambiente`  [EXTRACTED]
-  scripts/agarre_oso.gd → scripts/sonidos.gd
-- `caminar.preparar_transporte` --calls_autoload--> `partida.animacion`  [EXTRACTED]
-  scripts/caminar.gd → scripts/partida.gd
+- `menu_configuracion._actualizar_descripcion` --calls_autoload--> `configuracion.descripcion`  [EXTRACTED]
+  scripts/menu_configuracion.gd → scripts/configuracion.gd
+- `menu_configuracion._actualizar_sonido` --calls_autoload--> `configuracion.nombre_musica`  [EXTRACTED]
+  scripts/menu_configuracion.gd → scripts/configuracion.gd
 
-## Communities (88 total, 10 thin omitted)
+## Communities (96 total, 11 thin omitted)
 
 ### Community 0 - "node 3d"
 Cohesion: 0.03
@@ -123,43 +130,43 @@ Nodes (70): AccesoPergola [instancia/heredado], Ambiente [instancia/heredado], M
 
 ### Community 1 - "menu configuracion"
 Cohesion: 0.10
-Nodes (45): configuracion.descripcion, configuracion.nombre_musica, configuracion.textura, menu_configuracion._abrir_voz, menu_configuracion._actualizar_descripcion, menu_configuracion._actualizar_ficha, menu_configuracion._actualizar_sonido, menu_configuracion._boton (+37 more)
+Nodes (47): menu_configuracion._abrir_voz, menu_configuracion._actualizar_descripcion, menu_configuracion._actualizar_ficha, menu_configuracion._actualizar_sonido, menu_configuracion._al_cambiar_foco, menu_configuracion._archivo_elegido, menu_configuracion._avisar, menu_configuracion._boton (+39 more)
 
-### Community 2 - "cuadro"
-Cohesion: 0.05
-Nodes (38): Dibujo de los hijos familia [instancia/heredado], Portarretrato fotografia familiar [instancia/heredado], Recuerdo familiar cuadro 01 [instancia/heredado], Recuerdo familiar cuadro 03 [instancia/heredado], Recuerdo familiar cuadro 04 [instancia/heredado], Recuerdo familiar cuadro 05 [instancia/heredado], Dibujo de los hijos familia [Node3D], Modelo [instancia/heredado] (+30 more)
-
-### Community 3 - "agarre oso"
+### Community 2 - "agarre oso"
 Cohesion: 0.07
-Nodes (33): contorno.fragment, contorno.vertex, agarre_oso._actualizar_indicacion, agarre_oso._al_alcance, agarre_oso._al_pulsar_objeto, agarre_oso._alternar_asiento, agarre_oso._area_de, agarre_oso._asiento_cercano (+25 more)
+Nodes (34): contorno.fragment, contorno.vertex, agarre_oso._actualizar_indicacion, agarre_oso._al_alcance, agarre_oso._al_pulsar_objeto, agarre_oso._alternar_asiento, agarre_oso._area_de, agarre_oso._asiento_cercano (+26 more)
 
-### Community 4 - "configuracion"
-Cohesion: 0.09
-Nodes (34): Dibujo de los hijos casa [instancia/heredado], Recuerdo familiar cuadro 02 [instancia/heredado], Dibujo de los hijos casa [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D], Modelo [instancia/heredado], Recuerdo familiar cuadro 02 [Node3D] (+26 more)
+### Community 3 - "configuracion"
+Cohesion: 0.10
+Nodes (35): Dibujo de los hijos casa [instancia/heredado], Dibujo de los hijos casa [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D], configuracion._aplicar_volumen, configuracion._cargar, configuracion._cargar_audio (+27 more)
 
-### Community 5 - "seleccion personaje"
+### Community 4 - "seleccion personaje"
 Cohesion: 0.06
 Nodes (27): Autoload Configuracion, Autoload MenuConfiguracion, Autoload Partida, Ambiente [WorldEnvironment], Camara [Camera3D], Foco [SpotLight3D], Fondo [CanvasLayer], Sala [ColorRect] (+19 more)
+
+### Community 5 - "voz cuadro"
+Cohesion: 0.14
+Nodes (34): configuracion.fuente_lectura, configuracion.voz_apagada, descripcion_cuadro._actualizar, descripcion_cuadro._ajustar, descripcion_cuadro._al_cambiar_descripcion, descripcion_cuadro._al_cambiar_voz, descripcion_cuadro._mostrar_ayuda, descripcion_cuadro._mostrar_voz (+26 more)
 
 ### Community 6 - "radio antigua"
 Cohesion: 0.08
 Nodes (30): Radio antigua [instancia/heredado], Altavoz [AudioStreamPlayer3D], Cuerpo [StaticBody3D], CollisionShape3D [CollisionShape3D], Modelo [Node3D], Antena [MeshInstance3D], Caja [MeshInstance3D], Dial [MeshInstance3D] (+22 more)
 
-### Community 7 - "voz cuadro"
-Cohesion: 0.15
-Nodes (28): configuracion.fuente_lectura, descripcion_cuadro._actualizar, descripcion_cuadro._ajustar, descripcion_cuadro._al_cambiar_descripcion, descripcion_cuadro._al_cambiar_voz, descripcion_cuadro._mostrar_ayuda, descripcion_cuadro._ready, descripcion_cuadro._unhandled_key_input (+20 more)
+### Community 7 - "caminar"
+Cohesion: 0.14
+Nodes (24): caminar._actualizar_pasos, caminar._calcular_asiento, caminar._cambiar_personaje, caminar._physics_process, caminar._ready, caminar._ubicar_agarre, caminar.levantarse, caminar.preparar_transporte (+16 more)
 
-### Community 8 - "caminar"
-Cohesion: 0.15
-Nodes (22): caminar._actualizar_pasos, caminar._calcular_asiento, caminar._cambiar_personaje, caminar._physics_process, caminar._ready, caminar.levantarse, caminar.preparar_transporte, caminar.quedarse_quieta (+14 more)
-
-### Community 9 - "fachada portico"
+### Community 8 - "fachada portico"
 Cohesion: 0.10
 Nodes (19): Borde [StaticBody3D], Frente [CollisionShape3D], LateralDerecha [CollisionShape3D], LateralIzquierda [CollisionShape3D], Estructura [StaticBody3D], ColumnaDerecha [CollisionShape3D], ColumnaIzquierda [CollisionShape3D], Dintel [CollisionShape3D] (+11 more)
 
-### Community 10 - "casa y patio"
+### Community 9 - "casa y patio"
 Cohesion: 0.11
 Nodes (17): AccesoPergola [StaticBody3D], CollisionShape3D [CollisionShape3D], Tablon [MeshInstance3D], Ambiente [WorldEnvironment], Arquitectura [instancia/heredado], CamaraPatio [Camera3D], CamaraSala [Camera3D], CasaYPatio [Node3D] (+9 more)
+
+### Community 10 - "arbol sombra del patio"
+Cohesion: 0.20
+Nodes (8): Arbol sombra del patio [instancia/heredado], Arbol sombra del patio [Node3D], Cuerpo [StaticBody3D], CollisionShape3D [CollisionShape3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D], sombra_arbol._ready
 
 ### Community 11 - "valle terrabrush"
 Cohesion: 0.20
@@ -261,29 +268,29 @@ Nodes (7): Silla visita 01 [instancia/heredado], Cuerpo [StaticBody3D], Collisio
 Cohesion: 0.25
 Nodes (7): Silla visita 02 [instancia/heredado], Cuerpo [StaticBody3D], CollisionShape3D [CollisionShape3D], Modelo [instancia/heredado], Silla visita 02 [Node3D], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 36 - "arbol sombra del patio"
-Cohesion: 0.25
-Nodes (7): Arbol sombra del patio [instancia/heredado], Arbol sombra del patio [Node3D], Cuerpo [StaticBody3D], CollisionShape3D [CollisionShape3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
-
-### Community 37 - "jardinera derecha entrada"
+### Community 36 - "jardinera derecha entrada"
 Cohesion: 0.25
 Nodes (7): Jardinera derecha entrada [instancia/heredado], Cuerpo [StaticBody3D], CollisionShape3D [CollisionShape3D], Jardinera derecha entrada [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 38 - "jardinera derecha fondo"
+### Community 37 - "jardinera derecha fondo"
 Cohesion: 0.25
 Nodes (7): Jardinera derecha fondo [instancia/heredado], Cuerpo [StaticBody3D], CollisionShape3D [CollisionShape3D], Jardinera derecha fondo [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 39 - "jardinera izquierda entrada"
+### Community 38 - "jardinera izquierda entrada"
 Cohesion: 0.25
 Nodes (7): Jardinera izquierda entrada [instancia/heredado], Cuerpo [StaticBody3D], CollisionShape3D [CollisionShape3D], Jardinera izquierda entrada [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 40 - "jardinera izquierda fondo"
+### Community 39 - "jardinera izquierda fondo"
 Cohesion: 0.25
 Nodes (7): Jardinera izquierda fondo [instancia/heredado], Cuerpo [StaticBody3D], CollisionShape3D [CollisionShape3D], Jardinera izquierda fondo [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 41 - "baul de la infancia"
+### Community 40 - "baul de la infancia"
 Cohesion: 0.25
 Nodes (7): Baul de la infancia [instancia/heredado], Baul de la infancia [Node3D], Cuerpo [StaticBody3D], CollisionShape3D [CollisionShape3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
+
+### Community 41 - "cuadro"
+Cohesion: 0.47
+Nodes (8): cuadro._ajustar_fotografia, cuadro._al_cambiar_configuracion, cuadro._configuracion, cuadro._imagen_completa, cuadro._imagen_elegida, cuadro._ready, cuadro.aplicar_fotografia, cuadro.descripcion_para_lectura
 
 ### Community 42 - "pelota"
 Cohesion: 0.29
@@ -313,144 +320,172 @@ Nodes (6): Suculenta mesa cultivo 2 [instancia/heredado], ContactoMano [Marker3D
 Cohesion: 0.29
 Nodes (6): Suculenta mesa cultivo 3 [instancia/heredado], ContactoMano [Marker3D], Modelo [instancia/heredado], Suculenta mesa cultivo 3 [Node3D], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 49 - "cafe de la tarde 1"
+### Community 49 - "album familiar"
+Cohesion: 0.29
+Nodes (6): Album familiar [instancia/heredado], Album familiar [Node3D], ContactoMano [Marker3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
+
+### Community 50 - "boligrafo conservado"
+Cohesion: 0.29
+Nodes (6): Boligrafo conservado [instancia/heredado], Boligrafo conservado [Node3D], ContactoMano [Marker3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
+
+### Community 51 - "cafe de la tarde 1"
 Cohesion: 0.29
 Nodes (6): Cafe de la tarde 1 [instancia/heredado], Cafe de la tarde 1 [Node3D], ContactoMano [Marker3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 50 - "cafe de la tarde 2"
+### Community 52 - "cafe de la tarde 2"
 Cohesion: 0.29
 Nodes (6): Cafe de la tarde 2 [instancia/heredado], Cafe de la tarde 2 [Node3D], ContactoMano [Marker3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 51 - "carrito juguete conservado"
+### Community 53 - "carta abierta"
+Cohesion: 0.29
+Nodes (6): Carta abierta [instancia/heredado], Carta abierta [Node3D], ContactoMano [Marker3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
+
+### Community 54 - "cartas guardadas"
+Cohesion: 0.29
+Nodes (6): Cartas guardadas [instancia/heredado], Cartas guardadas [Node3D], ContactoMano [Marker3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
+
+### Community 55 - "gafas de lectura"
+Cohesion: 0.29
+Nodes (6): Gafas de lectura [instancia/heredado], ContactoMano [Marker3D], Gafas de lectura [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
+
+### Community 56 - "dibujo de los hijos familia"
+Cohesion: 0.33
+Nodes (5): Dibujo de los hijos familia [instancia/heredado], Dibujo de los hijos familia [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
+
+### Community 57 - "portarretrato fotografia familiar"
+Cohesion: 0.33
+Nodes (5): Portarretrato fotografia familiar [instancia/heredado], Modelo [instancia/heredado], Portarretrato fotografia familiar [Node3D], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
+
+### Community 58 - "recuerdo familiar cuadro 01"
+Cohesion: 0.33
+Nodes (5): Recuerdo familiar cuadro 01 [instancia/heredado], Modelo [instancia/heredado], Recuerdo familiar cuadro 01 [Node3D], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
+
+### Community 59 - "recuerdo familiar cuadro 02"
+Cohesion: 0.33
+Nodes (5): Recuerdo familiar cuadro 02 [instancia/heredado], Modelo [instancia/heredado], Recuerdo familiar cuadro 02 [Node3D], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
+
+### Community 60 - "recuerdo familiar cuadro 03"
+Cohesion: 0.33
+Nodes (5): Recuerdo familiar cuadro 03 [instancia/heredado], Modelo [instancia/heredado], Recuerdo familiar cuadro 03 [Node3D], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
+
+### Community 61 - "recuerdo familiar cuadro 04"
+Cohesion: 0.33
+Nodes (5): Recuerdo familiar cuadro 04 [instancia/heredado], Modelo [instancia/heredado], Recuerdo familiar cuadro 04 [Node3D], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
+
+### Community 62 - "recuerdo familiar cuadro 05"
+Cohesion: 0.33
+Nodes (5): Recuerdo familiar cuadro 05 [instancia/heredado], Modelo [instancia/heredado], Recuerdo familiar cuadro 05 [Node3D], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
+
+### Community 63 - "carrito juguete conservado"
 Cohesion: 0.33
 Nodes (5): Carrito juguete conservado [instancia/heredado], Carrito juguete conservado [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 52 - "alfombra de sala"
+### Community 64 - "alfombra de sala"
 Cohesion: 0.33
 Nodes (5): Alfombra de sala [instancia/heredado], Alfombra de sala [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 53 - "cojin familiar 0"
+### Community 65 - "cojin familiar 0"
 Cohesion: 0.33
 Nodes (5): Cojin familiar 0 [instancia/heredado], Cojin familiar 0 [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 54 - "cojin familiar 1"
+### Community 66 - "cojin familiar 1"
 Cohesion: 0.33
 Nodes (5): Cojin familiar 1 [instancia/heredado], Cojin familiar 1 [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 55 - "cortinas derecha"
+### Community 67 - "cortinas derecha"
 Cohesion: 0.33
 Nodes (5): Cortinas derecha [instancia/heredado], Cortinas derecha [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 56 - "cortinas izquierda"
+### Community 68 - "cortinas izquierda"
 Cohesion: 0.33
 Nodes (5): Cortinas izquierda [instancia/heredado], Cortinas izquierda [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 57 - "manta del sofa"
+### Community 69 - "manta del sofa"
 Cohesion: 0.33
 Nodes (5): Manta del sofa [instancia/heredado], Manta del sofa [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 58 - "bandeja de sobremesa"
+### Community 70 - "bandeja de sobremesa"
 Cohesion: 0.33
 Nodes (5): Bandeja de sobremesa [instancia/heredado], Bandeja de sobremesa [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 59 - "guirnalda"
+### Community 71 - "guirnalda"
 Cohesion: 0.33
 Nodes (5): Guirnalda [instancia/heredado], Guirnalda [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 60 - "enredadera"
+### Community 72 - "enredadera"
 Cohesion: 0.33
 Nodes (5): Enredadera [instancia/heredado], Enredadera [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 61 - "album familiar"
-Cohesion: 0.33
-Nodes (5): Album familiar [instancia/heredado], Album familiar [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
-
-### Community 62 - "albumes de los hijos"
+### Community 73 - "albumes de los hijos"
 Cohesion: 0.33
 Nodes (5): Albumes de los hijos [instancia/heredado], Albumes de los hijos [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 63 - "boligrafo conservado"
-Cohesion: 0.33
-Nodes (5): Boligrafo conservado [instancia/heredado], Boligrafo conservado [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
-
-### Community 64 - "carta abierta"
-Cohesion: 0.33
-Nodes (5): Carta abierta [instancia/heredado], Carta abierta [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
-
-### Community 65 - "cartas guardadas"
-Cohesion: 0.33
-Nodes (5): Cartas guardadas [instancia/heredado], Cartas guardadas [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
-
-### Community 66 - "cesta tejida"
+### Community 74 - "cesta tejida"
 Cohesion: 0.33
 Nodes (5): Cesta tejida [instancia/heredado], Cesta tejida [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 67 - "florero ceramica familiar"
+### Community 75 - "florero ceramica familiar"
 Cohesion: 0.33
 Nodes (5): Florero ceramica familiar [instancia/heredado], Florero ceramica familiar [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 68 - "gafas de lectura"
-Cohesion: 0.33
-Nodes (5): Gafas de lectura [instancia/heredado], Gafas de lectura [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
-
-### Community 69 - "libros de lectura"
+### Community 76 - "libros de lectura"
 Cohesion: 0.33
 Nodes (5): Libros de lectura [instancia/heredado], Libros de lectura [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 70 - "libros del librero"
+### Community 77 - "libros del librero"
 Cohesion: 0.33
 Nodes (5): Libros del librero [instancia/heredado], Libros del librero [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 71 - "marcas de crecimiento"
+### Community 78 - "marcas de crecimiento"
 Cohesion: 0.33
 Nodes (5): Marcas de crecimiento [instancia/heredado], Marcas de crecimiento [Node3D], Modelo [instancia/heredado], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 72 - "reloj heredado"
+### Community 79 - "reloj heredado"
 Cohesion: 0.33
 Nodes (5): Reloj heredado [instancia/heredado], Modelo [instancia/heredado], Reloj heredado [Node3D], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 73 - "reproductor familiar casetes"
+### Community 80 - "reproductor familiar casetes"
 Cohesion: 0.33
 Nodes (5): Reproductor familiar casetes [instancia/heredado], Modelo [instancia/heredado], Reproductor familiar casetes [Node3D], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 74 - "tablero de postales"
+### Community 81 - "tablero de postales"
 Cohesion: 0.33
 Nodes (5): Tablero de postales [instancia/heredado], Modelo [instancia/heredado], Tablero de postales [Node3D], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 75 - "tejido y agujas"
+### Community 82 - "tejido y agujas"
 Cohesion: 0.33
 Nodes (5): Tejido y agujas [instancia/heredado], Modelo [instancia/heredado], Tejido y agujas [Node3D], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 76 - "titulo de galeria"
+### Community 83 - "titulo de galeria"
 Cohesion: 0.40
 Nodes (4): Modelo [instancia/heredado], Titulo de galeria [Node3D], ZonaInteraccion [Area3D], CollisionShape3D [CollisionShape3D]
 
-### Community 77 - "camara seguimiento"
+### Community 84 - "camara seguimiento"
 Cohesion: 0.67
 Nodes (3): camara_seguimiento._elegir_diagonal, camara_seguimiento._physics_process, camara_seguimiento._ready
 
 ## Knowledge Gaps
-- **449 isolated node(s):** `contorno.vertex`, `contorno.fragment`, `sala_inicio.sombra`, `sala_inicio.fragment`, `camara_seguimiento._ready` (+444 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 487 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **453 isolated node(s):** `contorno.vertex`, `contorno.fragment`, `sala_inicio.sombra`, `sala_inicio.fragment`, `camara_seguimiento._ready` (+448 more)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 492 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `menu_configuracion._archivo_elegido` connect `configuracion` to `menu configuracion`?**
+- **Why does `menu_configuracion._archivo_elegido` connect `menu configuracion` to `configuracion`?**
   _High betweenness centrality (0.000) - this node is a cross-community bridge._
 - **What connects `contorno.vertex`, `contorno.fragment`, `sala_inicio.sombra` to the rest of the system?**
-  _449 weakly-connected nodes found - possible missing edges._
+  _453 weakly-connected nodes found - possible missing edges._
 - **Should `node 3d` be split into smaller, more focused modules?**
   _Cohesion score 0.0273972602739726 - nodes in this community are weakly interconnected._
-- **Why does `menu_configuracion._actualizar_ficha` connect `menu configuracion` to `voz cuadro`?**
-  _High betweenness centrality (0.000) - this node is a cross-community bridge._
 - **Should `menu configuracion` be split into smaller, more focused modules?**
-  _Cohesion score 0.09728506787330317 - nodes in this community are weakly interconnected._
-- **Should `cuadro` be split into smaller, more focused modules?**
-  _Cohesion score 0.050980392156862744 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10202655485674354 - nodes in this community are weakly interconnected._
 - **Should `agarre oso` be split into smaller, more focused modules?**
-  _Cohesion score 0.07020408163265306 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06901960784313725 - nodes in this community are weakly interconnected._
+- **Should `configuracion` be split into smaller, more focused modules?**
+  _Cohesion score 0.09581646423751687 - nodes in this community are weakly interconnected._
+- **Should `seleccion personaje` be split into smaller, more focused modules?**
+  _Cohesion score 0.06156156156156156 - nodes in this community are weakly interconnected._
 ## Alcance verificado del índice Godot
 
 - Extracción estructural local de `.gd`, `.tscn`, `.tres`, `.gdshader`, `.svg` y `project.godot`.
