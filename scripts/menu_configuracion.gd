@@ -33,7 +33,8 @@ var fichas: Dictionary = {}  # clave -> {miniatura, estado, quitar}
 var _predeterminadas: Dictionary = {}
 var _clave_pendiente := ""
 var boton_restablecer: Button
-var _confirmar_restablecer := false
+var boton_quitar_musica: Button
+var _preguntando: Button  # Botón que espera la segunda pulsación.
 var _pregunta_en := 0
 var _novedad_voz := ""
 var _foco_anterior: Control
@@ -296,10 +297,9 @@ func _crear_pestana_sonido() -> Control:
 	var elegir := _boton("Elegir canción…", VERDE)
 	elegir.pressed.connect(_elegir_musica)
 	fila.add_child(elegir)
-	var predeterminada := _boton("Usar la original", NARANJA)
-	predeterminada.pressed.connect(Configuracion.quitar_musica)
-	predeterminada.pressed.connect(sonar.bind(CONFIRMAR_AUDIO))
-	fila.add_child(predeterminada)
+	boton_quitar_musica = _boton("Usar la original", NARANJA)
+	_con_pregunta(boton_quitar_musica, "Sí, quitar mi canción", _quitar_musica)
+	fila.add_child(boton_quitar_musica)
 	return margen
 
 func _crear_pestana_cuadros() -> Control:
@@ -332,8 +332,7 @@ func _crear_pestana_cuadros() -> Control:
 	boton_restablecer = _boton("Restablecer fotos y textos", NARANJA)
 	boton_restablecer.tooltip_text = "Vuelve a las imágenes originales y borra los textos. Las voces se conservan."
 	boton_restablecer.size_flags_horizontal = Control.SIZE_SHRINK_END
-	boton_restablecer.pressed.connect(_restablecer_cuadros)
-	boton_restablecer.focus_exited.connect(_pedir_confirmacion.bind(false))
+	_con_pregunta(boton_restablecer, "Sí, borrar las 8 fotos y textos", _restablecer_cuadros)
 	caja.add_child(boton_restablecer)
 	return margen
 
@@ -370,6 +369,7 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	columna.add_child(nombre)
 	var estado := Label.new()
 	estado.add_theme_font_size_override("font_size", 15)
+	estado.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	columna.add_child(estado)
 	var elegir := _boton("Elegir imagen…", VERDE, 14)
 	elegir.accessibility_name = "Elegir imagen para " + str(datos["nombre"])
@@ -378,8 +378,7 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	var quitar := _boton("Usar la original", NARANJA, 14)
 	quitar.accessibility_name = "Restaurar imagen de " + str(datos["nombre"])
 	quitar.tooltip_text = "Vuelve a la imagen original. El texto y la voz se conservan."
-	quitar.pressed.connect(Configuracion.quitar_imagen.bind(clave))
-	quitar.pressed.connect(sonar.bind(CONFIRMAR_AUDIO))
+	_con_pregunta(quitar, "Sí, quitar mi imagen", _quitar_imagen.bind(clave))
 	columna.add_child(quitar)
 
 	var cabecera_descripcion := HBoxContainer.new()
@@ -449,30 +448,52 @@ func _descripcion_editada(clave: String) -> void:
 	ficha["guardar"].disabled = false
 	ficha["guardar"].text = "Guardar"
 
-## El primer clic pregunta en el propio botón; salir de él cancela.
-func _pedir_confirmacion(valor: bool) -> void:
-	_confirmar_restablecer = valor
-	_pregunta_en = Time.get_ticks_msec()
-	boton_restablecer.text = "¿Borrar las 8 fotos y textos? Confirmar" if valor else "Restablecer fotos y textos"
+## La primera pulsación pregunta en el propio botón y la segunda confirma. Salir
+## del botón cancela. Pulsar muy seguido no confirma: cada vez reinicia la espera.
+func _con_pregunta(boton: Button, pregunta: String, accion: Callable) -> void:
+	var normal := boton.text
+	boton.pressed.connect(func():
+		var ahora := Time.get_ticks_msec()
+		if _preguntando != boton:
+			_preguntando = boton
+			_pregunta_en = ahora
+			boton.text = pregunta
+			sonar(CONFIRMAR_AUDIO)
+		elif ahora - _pregunta_en < Voz.PAUSA_CONFIRMAR:
+			_pregunta_en = ahora
+		else:
+			_preguntando = null
+			boton.text = normal
+			sonar(CONFIRMAR_AUDIO)
+			accion.call())
+	boton.focus_exited.connect(func():
+		if _preguntando == boton:
+			_preguntando = null
+			boton.text = normal)
+
+func _quitar_imagen(clave: String) -> void:
+	Configuracion.quitar_imagen(clave)
+	_avisar_cambio("Imagen original recuperada ✓")
+
+func _quitar_musica() -> void:
+	Configuracion.quitar_musica()
+	_avisar_cambio("Canción original recuperada ✓")
+
+func _avisar_cambio(hecho: String) -> void:
+	if Configuracion.error_guardado == OK:
+		_avisar(hecho, false)
+	else:
+		_avisar("No se pudo guardar el cambio. Revisa si queda espacio.")
+		sonar(ERROR_AUDIO)
 
 func _restablecer_cuadros() -> void:
-	if _confirmar_restablecer and Time.get_ticks_msec() - _pregunta_en < Voz.PAUSA_CONFIRMAR:
-		return
-	sonar(CONFIRMAR_AUDIO)
-	if not _confirmar_restablecer:
-		_pedir_confirmacion(true)
-		return
-	_pedir_confirmacion(false)
 	for clave in fichas:
 		fichas[clave]["pendiente"] = false
 		fichas[clave]["guardar"].text = "Guardar"
 	Configuracion.restablecer_cuadros()
 	for clave in fichas:
 		_actualizar_descripcion(clave)
-	if Configuracion.error_guardado == OK:
-		_avisar("Fotos y textos originales recuperados ✓", false)
-	else:
-		_avisar("No se pudo guardar el cambio. Revisa si queda espacio.")
+	_avisar_cambio("Fotos y textos originales recuperados ✓")
 
 func _guardar_descripcion(clave: String) -> void:
 	var ficha: Dictionary = fichas[clave]
@@ -545,6 +566,7 @@ func _actualizar_sonido() -> void:
 	_mostrar_porcentaje(deslizador_musica)
 	casilla_silencio.set_pressed_no_signal(Configuracion.silencio)
 	etiqueta_musica.text = "Música de fondo · " + Configuracion.nombre_musica()
+	boton_quitar_musica.disabled = Configuracion.musica_personal.is_empty()
 
 func _actualizar_ficha(clave: String) -> void:
 	if not fichas.has(clave):
@@ -553,9 +575,11 @@ func _actualizar_ficha(clave: String) -> void:
 	fichas[clave]["voz"].text = "Escuchar o editar voz" if Voz.existe(clave) else "Grabar voz"
 	var personal := Configuracion.textura(clave)
 	ficha["miniatura"].texture = personal if personal else _predeterminada(clave)
-	ficha["estado"].text = "Tu imagen" if personal else "Imagen original"
-	ficha["estado"].add_theme_color_override("font_color", VERDE if personal else Color("#685545"))
-	ficha["quitar"].disabled = personal == null
+	var elegida := Configuracion.imagenes.has(clave)
+	var ilegible := elegida and personal == null
+	ficha["estado"].text = "No se pudo abrir tu imagen" if ilegible else ("Tu imagen" if elegida else "Imagen original")
+	ficha["estado"].add_theme_color_override("font_color", ROJO if ilegible else (VERDE if elegida else Color("#685545")))
+	ficha["quitar"].disabled = not elegida
 
 ## Busca la textura original de la fotografía dentro de la escena del cuadro.
 func _predeterminada(clave: String) -> Texture2D:

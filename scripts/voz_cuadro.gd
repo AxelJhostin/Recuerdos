@@ -29,21 +29,40 @@ var _pregunta_en := 0
 
 ## Segundos sin señal antes de avisar durante la grabación.
 const ESPERA_SENAL := 3
-## Un doble clic no debe preguntar y confirmar un borrado a la vez.
+## Pulsar deprisa no debe preguntar y confirmar un borrado a la vez. Cada
+## pulsación adelantada reinicia la espera.
 const PAUSA_CONFIRMAR := 600
 
 static func ruta(id: String) -> String:
 	return CARPETA.path_join(id.get_file().get_basename() + ".wav")
 
 static func existe(id: String) -> bool:
-	return FileAccess.file_exists(ruta(id))
+	if FileAccess.file_exists(ruta(id)):
+		return true
+	# En Windows, un cierre a mitad del reemplazo deja solo el archivo temporal.
+	var temporal := ruta(id) + ".tmp.wav"
+	return _completa(temporal) and DirAccess.rename_absolute(temporal, ruta(id)) == OK
 
+## Null si no hay voz o si el archivo no contiene sonido.
 static func cargar(id: String) -> AudioStreamWAV:
-	return AudioStreamWAV.load_from_file(ruta(id)) if existe(id) else null
+	var audio := AudioStreamWAV.load_from_file(ruta(id)) if existe(id) else null
+	return audio if audio != null and audio.get_length() > 0.0 else null
+
+## El tamaño anunciado al principio del WAV debe coincidir con el real. Godot no
+## avisa si el disco se llena mientras escribe.
+static func _completa(archivo_wav: String) -> bool:
+	if not FileAccess.file_exists(archivo_wav):
+		return false
+	var archivo := FileAccess.open(archivo_wav, FileAccess.READ)
+	if archivo == null or archivo.get_length() <= 44:
+		return false
+	archivo.seek(4)
+	return archivo.get_32() + 8 == archivo.get_length()
 
 static func eliminar(id: String) -> Error:
 	if not existe(id):
 		return OK
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta(id) + ".tmp.wav"))
 	return DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta(id)))
 
 static func guardar_toma(id: String, audio: AudioStreamWAV) -> Error:
@@ -53,6 +72,8 @@ static func guardar_toma(id: String, audio: AudioStreamWAV) -> Error:
 	var destino := ProjectSettings.globalize_path(ruta(id))
 	var temporal := destino + ".tmp.wav"
 	error = audio.save_to_wav(temporal)
+	if error == OK and not _completa(temporal):
+		error = ERR_FILE_CANT_WRITE
 	if error == OK:
 		error = DirAccess.rename_absolute(temporal, destino)
 	if error != OK:
@@ -257,6 +278,7 @@ func _borrar() -> void:
 		estado.text = "¿Borrar la voz de este cuadro? No se podrá recuperar."
 		return
 	if Time.get_ticks_msec() - _pregunta_en < PAUSA_CONFIRMAR:
+		_pregunta_en = Time.get_ticks_msec()
 		return
 	if eliminar(clave) != OK:
 		_colorear(true)

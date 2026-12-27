@@ -104,7 +104,7 @@ func _actualizar() -> void:
 	texto.scroll_to_line(0)
 	texto.visible = not texto.text.is_empty()
 	_mostrar_ayuda.call_deferred()
-	repetir.visible = narracion.stream != null
+	repetir.visible = Voz.existe(cuadro.scene_file_path)
 	_mostrar_voz()
 	panel.visible = not texto.text.is_empty() or repetir.visible
 	_ajustar()
@@ -115,7 +115,9 @@ func _al_cambiar_descripcion(clave: String) -> void:
 
 ## La voz también se anuncia por escrito, para quien juega sin sonido.
 func _mostrar_voz() -> void:
-	if Configuracion.voz_apagada():
+	if narracion.stream == null:
+		repetir.text = "No se pudo abrir la voz"
+	elif Configuracion.voz_apagada():
 		repetir.text = "Sonido apagado (K)"
 	else:
 		repetir.text = "Voz sonando · R repite" if narracion.playing else "R · Repetir voz"
