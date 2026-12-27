@@ -153,7 +153,7 @@ func asignar_imagen(clave: String, ruta: String) -> String:
 	_texturas.erase(clave)
 	guardar()
 	cuadro_cambiado.emit(clave)
-	return "" if error_guardado == OK else "La imagen se ve ahora, pero no se pudo guardar. Revisa si queda espacio."
+	return "" if error_guardado == OK else "La imagen se ve ahora, pero no se pudo guardar. Revisa si queda espacio en el equipo."
 
 func quitar_imagen(clave: String) -> void:
 	if not imagenes.has(clave):
@@ -249,7 +249,7 @@ func asignar_musica(ruta: String) -> String:
 	guardar()
 	_poner_musica()
 	if error_guardado != OK:
-		return "La canción suena ahora, pero no se pudo guardar. Revisa si queda espacio."
+		return "La canción suena ahora, pero no se pudo guardar. Revisa si queda espacio en el equipo."
 	if anterior != destino and anterior.begins_with(MUSICA_COPIADA):
 		_retirar(anterior)
 	return ""

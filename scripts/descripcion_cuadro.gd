@@ -137,7 +137,7 @@ func _ajustar() -> void:
 	panel.offset_right = -12.0
 	panel.offset_top = 80.0
 	panel.offset_bottom = 80.0 + alto
-	ayuda.add_theme_font_size_override("font_size", fuente - 2)
-	repetir.add_theme_font_size_override("font_size", fuente - 1)
+	ayuda.add_theme_font_size_override("font_size", fuente)
+	repetir.add_theme_font_size_override("font_size", fuente)
 	titulo.add_theme_font_size_override("font_size", fuente)
 	texto.add_theme_font_size_override("normal_font_size", fuente)

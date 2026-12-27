@@ -106,7 +106,7 @@ func construir(menu: CanvasLayer) -> void:
 	escuchar = menu._boton("Escuchar", menu.VERDE)
 	guardar = menu._boton("Guardar voz", menu.VERDE)
 	borrar = menu._boton("Borrar voz", menu.NARANJA)
-	volver = menu._boton("Volver", menu.TINTA)
+	volver = menu._boton("Volver (Esc)", menu.TINTA)
 	for boton in [grabar, escuchar, guardar, borrar, volver]:
 		fila.add_child(boton)
 	grabar.pressed.connect(_alternar_grabacion)
@@ -141,7 +141,7 @@ func _mostrar_situacion() -> void:
 	elif existe(clave):
 		estado.text = "Este cuadro ya tiene una voz guardada."
 	else:
-		estado.text = "Puedes grabar hasta 2 minutos. Al guardar la voz también se guarda el texto."
+		estado.text = "Puedes grabar hasta 2 minutos."
 
 func _colorear(aviso: bool) -> void:
 	if aviso:
@@ -152,9 +152,9 @@ func _colorear(aviso: bool) -> void:
 func _actualizar() -> void:
 	confirmar_borrado = false
 	confirmar_descarte = false
-	volver.text = "Volver"
+	volver.text = "Volver (Esc)"
 	grabar.text = "Detener" if grabando else "Grabar"
-	escuchar.text = "Parar audio" if previa.playing else "Escuchar"
+	escuchar.text = "Detener" if previa.playing else "Escuchar"
 	escuchar.disabled = grabando or (toma == null and not existe(clave))
 	guardar.disabled = grabando or toma == null
 	borrar.text = "Borrar voz"
@@ -265,7 +265,7 @@ func _escuchar() -> void:
 func _guardar() -> void:
 	if guardar_toma(clave, toma) != OK:
 		_colorear(true)
-		estado.text = "No se pudo guardar la voz. Revisa si queda espacio y prueba otra vez."
+		estado.text = "No se pudo guardar la voz. Revisa si queda espacio en el equipo."
 		return
 	voz_cambiada.emit(clave)
 	_salir(true)
@@ -300,9 +300,9 @@ func cancelar() -> void:
 		_actualizar()
 		confirmar_descarte = true
 		_pregunta_en = Time.get_ticks_msec()
-		volver.text = "Sí, descartar"
+		volver.text = "Sí, salir sin guardar"
 		_colorear(true)
-		estado.text = "Tu grabación no está guardada. ¿Quieres descartarla?"
+		estado.text = "Tu grabación no está guardada. ¿Salir sin guardarla?"
 		guardar.grab_focus()
 	elif Time.get_ticks_msec() - _pregunta_en < PAUSA_CONFIRMAR:
 		_pregunta_en = Time.get_ticks_msec()
