@@ -23,7 +23,7 @@ func grabar(audio: AudioStreamWAV, segundos := 0.9) -> void:
 func descartar() -> void:
 	var habia: bool = editor.toma != null
 	await tecla(KEY_ESCAPE)
-	comprobar("volver pregunta antes de descartar", editor.visible and editor.toma != null and "descartarla" in editor.estado.text if habia else not editor.visible, editor.estado.text)
+	comprobar("volver pregunta antes de descartar", editor.visible and editor.toma != null and "sin guardarla" in editor.estado.text if habia else not editor.visible, editor.estado.text)
 	if habia:
 		await esperar(0.7)
 		await tecla(KEY_ESCAPE)

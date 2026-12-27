@@ -274,6 +274,9 @@ func archivos() -> void:
 	comprobar("con el selector abierto no se puede grabar y se explica", not menu.editor_voz.visible and menu.aviso.visible, menu.aviso.text)
 	menu.dialogo.file_selected.emit("user://cancion.wav")
 	comprobar("la canción queda guardada", Configuracion.musica_personal != "")
+	comprobar("se confirma por escrito", "guardada" in menu.aviso.text, menu.aviso.text)
+	menu.pestanas.current_tab = 0
+	comprobar("cambiar de pestaña retira el aviso anterior", not menu.aviso.visible)
 	menu.cerrar()
 	menu.abrir(1)
 	menu._elegir_imagen(claves[3])
