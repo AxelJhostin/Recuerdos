@@ -47,6 +47,9 @@ func _mesa(punto: Vector3, giro: float, esperados: Array) -> void:
 		var objeto: Node3D = nivel.objetivo_visible.get_parent()
 		_verificar(objeto not in vistos, "Tab repite " + objeto.name)
 		var aviso: String = objeto.texto_uso() if objeto.has_method("texto_uso") else str(objeto.name)
+		for ficha in root.get_node("Configuracion").CUADROS:
+			if ficha.clave == objeto.scene_file_path:
+				aviso = "E para observar: " + ficha.nombre
 		_verificar(nivel.indicacion.text.contains(aviso), "Aviso incorrecto " + objeto.name)
 		_verificar(not nivel.superposiciones.is_empty(), "Falta el brillo " + objeto.name)
 		for malla in nivel.superposiciones:
@@ -102,6 +105,23 @@ func _transporte() -> void:
 	print("Transportables probados ", total)
 	_verificar(total >= 31, "Faltan transportables")
 
+func _cuadros() -> void:
+	var fichas := {}
+	for ficha in root.get_node("Configuracion").CUADROS:
+		fichas[ficha.clave] = ficha.nombre
+	var cuadros: Array = nivel.get_node("Objetos/Cuadros").get_children()
+	_verificar(cuadros.size() == 8, "Se esperaban ocho cuadros")
+	for cuadro in cuadros:
+		var nombre: String = fichas.get(cuadro.scene_file_path, "")
+		_verificar(not nombre.is_empty(), "Falta ficha de " + cuadro.name)
+		nivel.inspeccion.comenzar(cuadro)
+		nivel._actualizar_indicacion()
+		_verificar(nivel.indicacion.text == "Observando: " + nombre, "Aviso incorrecto en " + nombre)
+		nivel.inspeccion.terminar()
+		fichas.erase(cuadro.scene_file_path)
+		await _esperar(3)
+	_verificar(fichas.is_empty(), "Hay fichas sin cuadro")
+
 func _probar() -> void:
 	for nombre in ["Abuelita", "Abuelito"]:
 		print(nombre)
@@ -115,9 +135,10 @@ func _probar() -> void:
 				"Suculenta mesa cultivo 2", "Suculenta mesa cultivo 3", "Regadera", "Maceta terraza izquierda"])
 		await _mesa(Vector3(3.1, 0.04, -4.48), PI / 2, ["Taza del patio 1", "Taza del patio 2", "Bandeja de sobremesa"])
 		await _transporte()
+		await _cuadros()
 	print("Fallos de selección y transporte ", fallos)
-	for tipo in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
-		for audio in root.find_children("*", tipo, true, false):
-			audio.stop()
-	await create_timer(0.2, true, false, true).timeout
-	quit(1 if fallos else 0)
+	# El cierre normal de Configuracion devuelve 0. Conservar los fallos para CI.
+	if fallos:
+		quit(1)
+		return
+	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)

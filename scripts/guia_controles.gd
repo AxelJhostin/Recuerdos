@@ -49,7 +49,7 @@ func _actualizar() -> void:
 	var pequena := get_window().size.x < 1000
 	var fuente := (22 if grande else 19) if pequena else (20 if grande else 17)
 	get_node("../Indicacion").add_theme_font_size_override("font_size", fuente)
-	get_node("../TituloControles").add_theme_font_size_override("font_size", fuente - 2)
+	get_node("../TituloControles").add_theme_font_size_override("font_size", fuente if pequena else fuente - 2)
 	icono_interaccion = null
 	for fila in get_children():
 		remove_child(fila)
@@ -67,7 +67,7 @@ func _actualizar() -> void:
 			icono.texture = Iconos.icono(atajo[2])
 		icono.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icono.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icono.custom_minimum_size = Vector2.ONE * (fuente + 4)
+		icono.custom_minimum_size = Vector2.ONE * (fuente + (10 if pequena else 4))
 		icono.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fila.add_child(icono)
 		var tecla := Label.new()

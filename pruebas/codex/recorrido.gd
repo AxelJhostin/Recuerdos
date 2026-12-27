@@ -149,9 +149,8 @@ func _recorrer() -> void:
 		pausa._confirmar()
 		await scene_changed
 	print("Fallos del recorrido ", fallos)
-	# El cierre directo de SceneTree omite la parada de audio del menú de pausa.
-	for tipo in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
-		for audio in root.find_children("*", tipo, true, false):
-			audio.stop()
-	await create_timer(0.2, true, false, true).timeout
-	quit(1 if fallos else 0)
+	# El cierre normal de Configuracion devuelve 0. Conservar los fallos para CI.
+	if fallos:
+		quit(1)
+		return
+	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)

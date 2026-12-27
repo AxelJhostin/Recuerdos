@@ -282,13 +282,19 @@ func _buscar_apoyo(espacio: PhysicsDirectSpaceState3D, centro: Vector3) -> Vecto
 		return Vector3.INF
 	return centro_destino
 
+func _nombre_visible(objeto: Node) -> String:
+	for ficha in Configuracion.CUADROS:
+		if ficha.clave == objeto.scene_file_path:
+			return ficha.nombre
+	return str(objeto.name)
+
 func _actualizar_indicacion(_area: Area3D = null) -> void:
 	if not is_inside_tree() or not zona_interaccion.is_inside_tree():
 		return
 	if inspeccion.activo:
 		_resaltar(null)
 		guia.mostrar_inspeccion(true)
-		indicacion.text = "Observando: " + inspeccion.cuadro.name
+		indicacion.text = "Observando: " + _nombre_visible(inspeccion.cuadro)
 		return
 	guia.mostrar_inspeccion(false)
 	var detalles := PackedStringArray()
@@ -307,7 +313,7 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 			detalles.append(objeto.texto_uso())
 		elif objeto.has_method("aplicar_fotografia"):
 			icono = guia.Iconos.CUADRO
-			detalles.append("E para observar: " + objeto.name)
+			detalles.append("E para observar: " + _nombre_visible(objeto))
 		else:
 			detalles.append("E o clic para recoger: " + objeto.name)
 	guia.mostrar_accion(icono)
@@ -318,7 +324,7 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 		if asiento:
 			detalles.append("F para sentarse en " + asiento.name)
 	if is_instance_valid(objeto_en_manos):
-		detalles.append("Llevas: " + objeto_en_manos.name)
+		detalles.append("Llevas: " + _nombre_visible(objeto_en_manos))
 		detalles.append("E para colocar")
 		if not mensaje_colocacion.is_empty():
 			detalles.append(mensaje_colocacion)
@@ -333,7 +339,7 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 				cercano = candidata
 				distancia_minima = distancia
 		if cercano:
-			detalles.append("Cerca de " + str(cercano.get_parent().name))
+			detalles.append("Cerca de " + _nombre_visible(cercano.get_parent()))
 	if not is_instance_valid(objeto_en_manos) and opciones.size() > 1:
 		detalles.append("Tab para cambiar de objeto")
 	indicacion.text = "\n".join(detalles).replace("Osito_Innerscene", "Osito") if not detalles.is_empty() else "Acércate a un objeto para interactuar"
