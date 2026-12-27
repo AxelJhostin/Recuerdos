@@ -39,7 +39,7 @@ La [guía de equipo](GUIA_EQUIPO.md) incluye búsquedas para Graphify y pruebas 
 | Límites del patio | `CasaYPatio/LimitesPatio` en `escenas/casa_y_patio.tscn` tiene cinco cajas invisibles en la capa 5. Cierran ambos costados, el fondo y los huecos junto a la casa. |
 | Casa y patio | `escenas/casa_y_patio.tscn`, `node_3d.tscn`, `modelos/` |
 | Puerta y pórtico | `escenas/fachada_portico.tscn` y `scripts/puerta_portico.gd` controlan el giro de la hoja y su colisión. El lado de apertura se decide al abrir desde la posición cerrada. |
-| Iluminación, acceso al banco y paisaje | `escenas/casa_y_patio.tscn` contiene el sol, el entorno, la rampa `AccesoPergola` y la instancia `ValleExterior`. El panorama usa `escenas/valle_terrabrush.tscn`, con un nodo TerraBrush, lago y arboleda distante. Sus mapas editables están en `modelos/paisaje/terrabrush/`. |
+| Iluminación, acceso al banco y paisaje | `escenas/casa_y_patio.tscn` contiene el sol, el entorno, la rampa `AccesoPergola` y la instancia `ValleExterior`. El panorama usa `escenas/valle_terrabrush.tscn`, con un nodo TerraBrush, lago y arboleda distante. Sus mapas editables están en `modelos/paisaje/terrabrush/`. `scripts/sombra_arbol.gd` reutiliza la malla del árbol con menos detalle para las sombras. La prueba `pruebas/codex/paisaje.gd` mide cinco vistas. |
 | Postura al transportar objetos | `scripts/pose_transporte.gd` estabiliza los brazos. Los objetos ajustados tienen un marcador `ContactoMano`. |
 | Modelos originales de Blender | `Fuentes_Blender/Personajes/`, `Fuentes_Blender/Recursos/` |
 

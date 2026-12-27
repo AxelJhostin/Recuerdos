@@ -27,6 +27,26 @@ La prueba de selección recorre con Tab los objetos de las mesas de cartas, jard
 
 La prueba de recorrido usa las entradas de movimiento a 60 pasos físicos por segundo. Comprueba las posiciones alcanzadas, las acciones y el encuadre del torso. El límite de 30 cm por paso permite detectar saltos bruscos. La prueba visual sigue siendo necesaria para comprobar oclusiones y postura de los dedos. Al cerrar la prueba gráfica quedaron dos instancias de ObjectDB pendientes. En la prueba sin ventana a velocidad normal con audio Dummy, Godot indicó ocho instancias y tres recursos (foco y ambiente de patio) incluso tras detener los reproductores. Contrastar con la salida normal del menú antes de atribuirlo al juego.
 
+### Rendimiento del paisaje
+
+TerraBrush usa cuatro niveles de detalle. El árbol del patio mantiene la copa original y proyecta una sombra simplificada. Para comparar cambios, ejecutar en una copia importada con perfil de prueba y ventana gráfica.
+
+```sh
+godot --resolution 1440x810 --script res://pruebas/codex/paisaje.gd
+```
+
+Godot 4.7.2 con Metal en Apple M4 registró estas primitivas por fotograma a 1440 × 810 con cámara fija.
+
+| Vista | Antes | Después | Reducción |
+| --- | ---: | ---: | ---: |
+| Sala | 1 776 676 | 944 952 | 46,8 % |
+| Patio | 357 430 | 331 422 | 7,3 % |
+| Pórtico | 1 457 219 | 623 343 | 57,2 % |
+| Banco | 1 290 912 | 1 164 692 | 9,8 % |
+| Lago | 2 669 416 | 1 555 632 | 41,7 % |
+
+También se ejecutaron las cinco vistas a 800 × 450. El controlador no proporcionó tiempos de GPU. La reducción de geometría no permite deducir el aumento de FPS. Si se amplía la zona jugable, comprobar que el terreno sigue cubriendo el horizonte.
+
 ## Validación de TA1-U2
 
 Se probó en Godot 4.7.2 con audio de prueba y salida simulada. Se verificaron la asociación por cuadro, la reproducción y detención, la cancelación, el rechazo del silencio y el reemplazo y borrado durante la inspección. Al salir de la prueba Godot avisó de dos instancias de ObjectDB pendientes de liberar. Falta investigar ese aviso.
