@@ -20,7 +20,6 @@ func _ready() -> void:
 	layer = 90
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	acceso.text = "Pausa (P)"
-	acceso.add_theme_font_size_override("font_size", 19)
 	acceso.focus_mode = Control.FOCUS_NONE
 	acceso.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	acceso.offset_left = -212
@@ -54,7 +53,6 @@ func _ready() -> void:
 	panel.add_child(columna)
 	titulo.text = "Partida en pausa"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titulo.add_theme_font_size_override("font_size", 26)
 	columna.add_child(titulo)
 	for lista in [opciones, confirmacion]:
 		lista.add_theme_constant_override("separation", 10)
@@ -63,7 +61,7 @@ func _ready() -> void:
 	_opcion(opciones, "Configuración", Menu.TINTA, MenuConfiguracion.abrir)
 	volver = _opcion(opciones, "Volver al inicio", Menu.TINTA, _preguntar.bind(false))
 	salir = _opcion(opciones, "Salir del juego", Menu.NARANJA, _preguntar.bind(true))
-	aviso.text = "El recorrido actual terminará. Tus fotos, textos y voces guardados se conservarán."
+	aviso.text = "Tu recorrido terminará. Tus fotos, textos y voces guardados se conservan."
 	aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	confirmacion.add_child(aviso)
@@ -71,6 +69,18 @@ func _ready() -> void:
 	_opcion(confirmacion, "Confirmar", Menu.NARANJA, _confirmar)
 	confirmacion.hide()
 	MenuConfiguracion.ventana.visibility_changed.connect(_actualizar)
+	get_viewport().size_changed.connect(_ajustar_texto)
+	_ajustar_texto()
+
+## Compensa la reducción del lienzo en ventanas pequeñas, como la guía.
+func _ajustar_texto() -> void:
+	var extra := 6 if get_window().size.x < 1000 else 0
+	acceso.add_theme_font_size_override("font_size", 23 if extra else 19)
+	acceso.offset_left = -232 if extra else -212
+	titulo.add_theme_font_size_override("font_size", 26 + extra)
+	aviso.add_theme_font_size_override("font_size", 17 + extra)
+	for boton: Button in opciones.get_children() + confirmacion.find_children("*", "Button", false, false):
+		boton.add_theme_font_size_override("font_size", 19 + extra)
 
 func _opcion(lista: VBoxContainer, texto: String, color: Color, accion: Callable) -> Button:
 	var boton := MenuConfiguracion._boton(texto, color, 19)
@@ -120,12 +130,14 @@ func _preguntar(cerrar: bool) -> void:
 	opciones.hide()
 	confirmacion.show()
 	cancelar.grab_focus()
+	MenuConfiguracion.sonar(Menu.CONFIRMAR_AUDIO)
 
 func _cancelar() -> void:
 	titulo.text = "Partida en pausa"
 	confirmacion.hide()
 	opciones.show()
 	destino.grab_focus()
+	MenuConfiguracion.sonar(Menu.CONFIRMAR_AUDIO)
 
 func _confirmar() -> void:
 	if destino == salir:

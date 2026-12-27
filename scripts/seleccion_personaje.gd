@@ -29,6 +29,11 @@ func _ready() -> void:
 		boton.focus_entered.connect(seleccionar.bind(nombre))
 		boton.gui_input.connect(_tecla_personaje.bind(boton))
 	boton_comenzar.pressed.connect(comenzar)
+	# El borde dorado común se pierde sobre el fondo amarillo de este botón.
+	var borde := MenuConfiguracion.FOCO.duplicate() as StyleBoxFlat
+	borde.border_color = boton_comenzar.get_theme_color("font_color")
+	borde.set_corner_radius_all(14)
+	boton_comenzar.add_theme_stylebox_override("focus", borde)
 	boton_comenzar.focus_next = boton_comenzar.get_path_to(boton_configurar)
 	boton_configurar.focus_previous = boton_configurar.get_path_to(boton_comenzar)
 	# Antes de entrar se pueden elegir las imágenes de los cuadros.
@@ -45,6 +50,7 @@ func _encuadrar() -> void:
 	var pequena := get_window().size.x < 1000
 	descripcion.add_theme_font_size_override("font_size", 21 if pequena else 18)
 	$Interfaz/Panel/AyudaTeclado.add_theme_font_size_override("font_size", 19 if pequena else 16)
+	boton_configurar.add_theme_font_size_override("font_size", 23 if pequena else 19)
 	var camara: Camera3D = $Camara
 	# Conserva la alineación de cada nombre con los pies al cambiar de formato.
 	for nombre in modelos:

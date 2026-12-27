@@ -19,11 +19,18 @@ var volver: Button
 var micro := AudioStreamPlayer.new()
 var previa := AudioStreamPlayer.new()
 var registro: AudioEffectRecord
+var escucha: AudioEffectCapture
 var toma: AudioStreamWAV
 var grabando := false
-var musica_pausada := false
 var inicio := 0
 var confirmar_borrado := false
+var _se_oye := false
+var _pregunta_en := 0
+
+## Segundos sin señal antes de avisar durante la grabación.
+const ESPERA_SENAL := 3
+## Un doble clic no debe preguntar y confirmar un borrado a la vez.
+const PAUSA_CONFIRMAR := 600
 
 static func ruta(id: String) -> String:
 	return CARPETA.path_join(id.get_file().get_basename() + ".wav")
@@ -89,17 +96,36 @@ func construir(menu: CanvasLayer) -> void:
 	previa.bus = Configuracion.BUS_VOZ
 	previa.add_to_group(&"narraciones")
 	add_child(previa)
-	previa.finished.connect(_actualizar)
+	previa.finished.connect(func():
+		_actualizar()
+		_mostrar_situacion())
 
 func abrir(id: String, nombre: String, texto: String) -> void:
 	clave = id
 	titulo.text = "Voz de " + nombre
 	lectura.text = texto if not texto.strip_edges().is_empty() else "Puedes contar el recuerdo con tus propias palabras."
 	lectura.scroll_to_line(0)
-	estado.text = "Hasta 2 minutos. Guardar voz también guarda la descripción en este dispositivo."
+	_mostrar_situacion()
 	_actualizar()
 	show()
 	grabar.grab_focus()
+
+func _mostrar_situacion() -> void:
+	_colorear(false)
+	if toma != null:
+		estado.text = "Grabación lista. Escúchala y pulsa Guardar voz."
+		if existe(clave):
+			estado.text += " Reemplazará la voz anterior."
+	elif existe(clave):
+		estado.text = "Este cuadro ya tiene una voz guardada."
+	else:
+		estado.text = "Puedes grabar hasta 2 minutos. Al guardar la voz también se guarda el texto."
+
+func _colorear(aviso: bool) -> void:
+	if aviso:
+		estado.add_theme_color_override("font_color", MenuConfiguracion.ROJO)
+	else:
+		estado.remove_theme_color_override("font_color")
 
 func _actualizar() -> void:
 	confirmar_borrado = false
@@ -123,11 +149,14 @@ func _alternar_grabacion() -> void:
 	AudioServer.set_bus_name(indice, BUS)
 	AudioServer.set_bus_mute(indice, true)
 	AudioServer.add_bus_effect(indice, registro)
+	escucha = AudioEffectCapture.new()
+	AudioServer.add_bus_effect(indice, escucha)
 	micro.bus = BUS
 	micro.stream = AudioStreamMicrophone.new()
-	musica_pausada = Configuracion.reproductor.stream_paused
 	Configuracion.reproductor.stream_paused = true
 	grabando = true
+	_se_oye = false
+	_colorear(true)
 	registro.set_recording_active(true)
 	micro.play()
 	inicio = Time.get_ticks_msec()
@@ -136,9 +165,22 @@ func _alternar_grabacion() -> void:
 
 func _process(_delta: float) -> void:
 	var segundos := int((Time.get_ticks_msec() - inicio) / 1000.0)
-	estado.text = "● Grabando   %02d:%02d / 02:00    Pulsa Detener al terminar." % [segundos / 60, segundos % 60]
+	if not _se_oye:
+		_se_oye = _llega_sonido()
+	var consejo := "Pulsa Detener al terminar."
+	if not _se_oye and segundos >= ESPERA_SENAL:
+		consejo = "No se oye nada. Revisa el micrófono."
+	estado.text = "● Grabando   %02d:%02d de 02:00   %s" % [segundos / 60, segundos % 60, consejo]
 	if segundos >= LIMITE:
 		_detener(true)
+
+## El bus está silenciado y no informa de su nivel; se leen las muestras.
+func _llega_sonido() -> bool:
+	var muestras := escucha.get_buffer(escucha.get_frames_available())
+	for i in range(0, muestras.size(), 8):
+		if absf(muestras[i].x) > 0.003 or absf(muestras[i].y) > 0.003:
+			return true
+	return false
 
 func _detener(revisar: bool) -> void:
 	if not grabando:
@@ -151,15 +193,20 @@ func _detener(revisar: bool) -> void:
 	var indice := AudioServer.get_bus_index(BUS)
 	if indice > 0:
 		AudioServer.remove_bus(indice)
-	Configuracion.reproductor.stream_paused = musica_pausada
+	# La radio pudo terminar de apagar la música mientras se grababa.
+	Configuracion.reproductor.stream_paused = Configuracion._fondo_pausado
 	if revisar:
 		var audio := registro.get_recording()
 		if _hay_senal(audio):
 			toma = audio
-			estado.text = "Escucha la toma y guarda la voz o vuelve a grabar. Se reemplazará la voz anterior al guardar."
+			_mostrar_situacion()
 		else:
-			estado.text = "No se detectó sonido. Revisa el micrófono y los permisos. Se conserva la toma anterior."
+			_colorear(true)
+			estado.text = "No se oyó nada. Revisa el micrófono y su permiso en el equipo."
+			if toma != null or existe(clave):
+				estado.text += " Tu grabación anterior sigue aquí."
 	registro = null
+	escucha = null
 	_actualizar()
 
 static func _hay_senal(audio: AudioStreamWAV) -> bool:
@@ -177,17 +224,24 @@ static func _hay_senal(audio: AudioStreamWAV) -> bool:
 func _escuchar() -> void:
 	if previa.playing:
 		previa.stop()
+		_mostrar_situacion()
 	else:
 		previa.stream = toma if toma != null else cargar(clave)
 		if previa.stream != null:
 			previa.play()
+			_colorear(Configuracion.voz_apagada())
+			estado.text = "▶ Sonando " + ("la grabación nueva." if toma != null else "la voz guardada.")
+			if Configuracion.voz_apagada():
+				estado.text += " No se oye porque el sonido está apagado."
 		else:
-			estado.text = "No se pudo leer la voz. Intenta grabarla de nuevo."
+			_colorear(true)
+			estado.text = "No se pudo abrir la voz. Grábala de nuevo."
 	_actualizar()
 
 func _guardar() -> void:
 	if guardar_toma(clave, toma) != OK:
-		estado.text = "No se pudo guardar la voz. Revisa el espacio disponible e intenta de nuevo."
+		_colorear(true)
+		estado.text = "No se pudo guardar la voz. Revisa si queda espacio y prueba otra vez."
 		return
 	voz_cambiada.emit(clave)
 	_salir(true)
@@ -197,11 +251,16 @@ func _borrar() -> void:
 	escuchar.text = "Escuchar"
 	if not confirmar_borrado:
 		confirmar_borrado = true
-		borrar.text = "Confirmar borrado"
-		estado.text = "¿Borrar definitivamente la voz de este cuadro?"
+		_pregunta_en = Time.get_ticks_msec()
+		borrar.text = "Sí, borrar"
+		_colorear(true)
+		estado.text = "¿Borrar la voz de este cuadro? No se podrá recuperar."
+		return
+	if Time.get_ticks_msec() - _pregunta_en < PAUSA_CONFIRMAR:
 		return
 	if eliminar(clave) != OK:
-		estado.text = "No se pudo borrar la voz."
+		_colorear(true)
+		estado.text = "No se pudo borrar la voz. Prueba otra vez."
 		return
 	voz_cambiada.emit(clave)
 	cancelar()
@@ -211,6 +270,7 @@ func cancelar() -> void:
 
 func _salir(guardada: bool) -> void:
 	_detener(false)
+	_colorear(false)
 	previa.stop()
 	previa.stream = null
 	toma = null

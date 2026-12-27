@@ -47,6 +47,8 @@ func _ready() -> void:
 	ayuda.add_theme_color_override("font_color", Color("#e0e3d7"))
 	columna.add_child(ayuda)
 	repetir.text = "R · Repetir voz"
+	repetir.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	narracion.finished.connect(_mostrar_voz)
 	repetir.accessibility_name = "Repetir la voz con R"
 	repetir.add_theme_color_override("font_color", Color("#f3d997"))
 	columna.add_child(repetir)
@@ -56,11 +58,17 @@ func _ready() -> void:
 	MenuConfiguracion.editor_voz.voz_cambiada.connect(_al_cambiar_voz)
 	Configuracion.descripcion_cambiada.connect(_al_cambiar_descripcion)
 
+func _notification(aviso: int) -> void:
+	# El sonido pudo cambiar en Configuración mientras el juego estaba en pausa.
+	if aviso == NOTIFICATION_UNPAUSED and is_node_ready():
+		_mostrar_voz.call_deferred()
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not panel.visible or not event is InputEventKey or not event.pressed:
 		return
 	if event.physical_keycode == KEY_R and narracion.stream != null and not event.echo:
 		narracion.play()
+		_mostrar_voz()
 		get_viewport().set_input_as_handled()
 	if event.physical_keycode in [KEY_PAGEUP, KEY_PAGEDOWN, KEY_W, KEY_S] and texto.visible:
 		var barra := texto.get_v_scroll_bar()
@@ -97,12 +105,20 @@ func _actualizar() -> void:
 	texto.visible = not texto.text.is_empty()
 	_mostrar_ayuda.call_deferred()
 	repetir.visible = narracion.stream != null
+	_mostrar_voz()
 	panel.visible = not texto.text.is_empty() or repetir.visible
 	_ajustar()
 
 func _al_cambiar_descripcion(clave: String) -> void:
 	if is_instance_valid(cuadro) and cuadro.scene_file_path == clave:
 		_actualizar()
+
+## La voz también se anuncia por escrito, para quien juega sin sonido.
+func _mostrar_voz() -> void:
+	if Configuracion.voz_apagada():
+		repetir.text = "Sonido apagado (K)"
+	else:
+		repetir.text = "Voz sonando · R repite" if narracion.playing else "R · Repetir voz"
 
 func _mostrar_ayuda() -> void:
 	var barra := texto.get_v_scroll_bar()

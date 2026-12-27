@@ -54,9 +54,14 @@ var _fondo_pausado := false
 var _atenuacion := 0.0
 var _fundido: Tween
 var _archivo := ConfigFile.new()
+var _cerrando := false
+## Resultado del último guardar(). El menú lo consulta para avisar.
+var error_guardado := OK
+var _musica_ilegible := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false
 	for bus in [BUS_MUSICA, BUS_EFECTOS, BUS_VOZ]:
 		if AudioServer.get_bus_index(bus) == -1:
 			AudioServer.add_bus()
@@ -85,6 +90,29 @@ func _exit_tree() -> void:
 	reproductor.stop()
 	reproductor.stream = null
 
+func _notification(aviso: int) -> void:
+	if aviso == NOTIFICATION_WM_CLOSE_REQUEST and not _cerrando:
+		_cerrar_ventana()
+
+## Al cerrar con la X, detiene el audio y espera a que el servidor lo libere.
+## Lo hace al mezclar, así que se cuentan mezclas en lugar de un tiempo fijo.
+func _cerrar_ventana() -> void:
+	_cerrando = true
+	get_tree().paused = true
+	for tipo in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for audio in get_tree().root.find_children("*", tipo, true, false):
+			audio.stop()
+	var limite := Time.get_ticks_msec() + 500
+	var mezclas := 0
+	var anterior := AudioServer.get_time_since_last_mix()
+	while mezclas < 3 and Time.get_ticks_msec() < limite:
+		await get_tree().process_frame
+		var actual := AudioServer.get_time_since_last_mix()
+		if actual < anterior:
+			mezclas += 1
+		anterior = actual
+	get_tree().quit()
+
 # --- Cuadros -----------------------------------------------------------------
 
 ## Textura elegida para el cuadro, o null si usa la imagen predeterminada.
@@ -95,7 +123,8 @@ func textura(clave: String) -> Texture2D:
 		var imagen := Image.load_from_file(imagenes[clave])
 		if imagen == null or imagen.is_empty():
 			push_warning("No se pudo leer la imagen de %s; se usa la predeterminada." % clave)
-			imagenes.erase(clave)
+			# Se conserva la referencia: guardar otro ajuste no debe perder la foto.
+			_texturas[clave] = null
 			return null
 		imagen.generate_mipmaps()
 		_texturas[clave] = ImageTexture.create_from_image(imagen)
@@ -105,7 +134,7 @@ func textura(clave: String) -> Texture2D:
 ## mueva o borre el archivo original. Devuelve un mensaje de error o "".
 func asignar_imagen(clave: String, ruta: String) -> String:
 	if ruta.get_extension().to_lower() not in EXTENSIONES_IMAGEN:
-		return "Formato no compatible. Usa PNG, JPG o WEBP."
+		return "Ese archivo no sirve. Elige una foto PNG, JPG o WEBP."
 	var imagen := Image.load_from_file(ruta)
 	if imagen == null or imagen.is_empty():
 		return "No se pudo abrir la imagen."
@@ -121,7 +150,7 @@ func asignar_imagen(clave: String, ruta: String) -> String:
 	_texturas.erase(clave)
 	guardar()
 	cuadro_cambiado.emit(clave)
-	return ""
+	return "" if error_guardado == OK else "La imagen se ve ahora, pero no se pudo guardar. Revisa si queda espacio."
 
 func quitar_imagen(clave: String) -> void:
 	if not imagenes.has(clave):
@@ -190,17 +219,26 @@ func establecer_silencio(valor: bool) -> void:
 func asignar_musica(ruta: String) -> String:
 	var extension := ruta.get_extension().to_lower()
 	if extension not in EXTENSIONES_MUSICA:
-		return "Formato no compatible. Usa MP3, OGG o WAV."
+		return "Ese archivo no sirve. Elige una canción MP3, OGG o WAV."
 	if _cargar_audio(ruta) == null:
 		return "No se pudo abrir la canción."
 	var destino := "user://musica_personal." + extension
-	if FileAccess.file_exists(musica_personal) and musica_personal != destino:
-		DirAccess.remove_absolute(musica_personal)
-	if DirAccess.copy_absolute(ruta, destino) != OK:
+	# La canción anterior se retira solo cuando la nueva ya está en su sitio.
+	var temporal := "user://musica_nueva." + extension
+	var error := DirAccess.copy_absolute(ruta, temporal)
+	if error == OK:
+		error = DirAccess.rename_absolute(temporal, destino)
+	if error != OK:
+		DirAccess.remove_absolute(temporal)
 		return "No se pudo guardar la canción."
+	var anterior := musica_personal
 	musica_personal = destino
 	guardar()
 	_poner_musica()
+	if error_guardado != OK:
+		return "La canción suena ahora, pero no se pudo guardar. Revisa si queda espacio."
+	if anterior != destino and FileAccess.file_exists(anterior):
+		DirAccess.remove_absolute(anterior)
 	return ""
 
 func quitar_musica() -> void:
@@ -212,7 +250,13 @@ func quitar_musica() -> void:
 	_poner_musica()
 
 func nombre_musica() -> String:
-	return "Predeterminada" if musica_personal.is_empty() else "Canción personal (%s)" % musica_personal.get_extension().to_upper()
+	if _musica_ilegible:
+		return "La original (no se pudo abrir tu canción)"
+	return "La original" if musica_personal.is_empty() else "Tu canción (%s)" % musica_personal.get_extension().to_upper()
+
+## Indica si una narración sonaría sin oírse, para explicarlo en pantalla.
+func voz_apagada() -> bool:
+	return silencio or volumen_general <= 0.0 or volumen_voz <= 0.0
 
 func _aplicar_volumen() -> void:
 	var maestro := AudioServer.get_bus_index(&"Master")
@@ -240,17 +284,19 @@ func _mezclar_fondo() -> void:
 	var musica := AudioServer.get_bus_index(BUS_MUSICA)
 	AudioServer.set_bus_volume_db(musica, linear_to_db(maxf(volumen_musica, 0.0001)) - 9.0 - 18.0 * _atenuacion)
 	AudioServer.set_bus_mute(musica, volumen_musica <= 0.0)
+	# Junto a la radio, una voz suave necesita más margen que sobre la música.
 	var efectos := AudioServer.get_bus_index(BUS_EFECTOS)
-	AudioServer.set_bus_volume_db(efectos, linear_to_db(maxf(volumen_efectos, 0.0001)) - 12.0 * _atenuacion)
+	AudioServer.set_bus_volume_db(efectos, linear_to_db(maxf(volumen_efectos, 0.0001)) - 24.0 * _atenuacion)
 	AudioServer.set_bus_mute(efectos, volumen_efectos <= 0.0)
 
 func _poner_musica() -> void:
 	var stream: AudioStream = null
+	_musica_ilegible = false
 	if not musica_personal.is_empty():
 		stream = _cargar_audio(musica_personal)
 		if stream == null:
 			push_warning("No se pudo cargar la canción personal; se usa la predeterminada.")
-			musica_personal = ""
+			_musica_ilegible = true
 	if stream == null:
 		stream = (load(MUSICA_PREDETERMINADA) as AudioStream).duplicate()
 	_repetir(stream)
@@ -309,24 +355,38 @@ func guardar() -> void:
 	var error := _archivo.save(temporal)
 	if error == OK:
 		error = DirAccess.rename_absolute(temporal, ARCHIVO)
+	error_guardado = error
 	if error != OK:
 		push_error("No se pudieron guardar las preferencias: " + error_string(error))
 
 func _cargar() -> void:
-	if _archivo.load(ARCHIVO) != OK:
+	var error := _archivo.load(ARCHIVO)
+	if error != OK:
+		if error != ERR_FILE_NOT_FOUND:
+			# El próximo guardado lo reemplazaría; se aparta para poder recuperarlo.
+			DirAccess.copy_absolute(ARCHIVO, ARCHIVO + ".respaldo")
 		return
 	volumen_general = _leer_volumen("volumen_general")
 	volumen_musica = _leer_volumen("volumen_musica")
 	volumen_voz = _leer_volumen("volumen_voz")
 	volumen_efectos = _leer_volumen("volumen_efectos")
-	controles_grandes = _archivo.get_value("interfaz", "controles_grandes", false) == true
-	silencio = _archivo.get_value("sonido", "silencio", silencio)
-	musica_personal = _archivo.get_value("sonido", "musica_personal", "")
-	var guardadas: Dictionary = _archivo.get_value("cuadros", "imagenes", {})
-	descripciones = _archivo.get_value("cuadros", "descripciones", {})
-	for clave in guardadas:
-		if FileAccess.file_exists(guardadas[clave]):
-			imagenes[clave] = guardadas[clave]
+	controles_grandes = _leer("interfaz", "controles_grandes", false)
+	silencio = _leer("sonido", "silencio", false)
+	musica_personal = _leer("sonido", "musica_personal", "")
+	imagenes = _solo_textos(_leer("cuadros", "imagenes", {}))
+	descripciones = _solo_textos(_leer("cuadros", "descripciones", {}))
+
+## Un valor ausente o de otro tipo se sustituye sin afectar a los demás.
+func _leer(seccion: String, clave: String, defecto: Variant) -> Variant:
+	var valor: Variant = _archivo.get_value(seccion, clave, defecto)
+	return valor if typeof(valor) == typeof(defecto) else defecto
+
+func _solo_textos(datos: Dictionary) -> Dictionary:
+	var validos := {}
+	for clave in datos:
+		if clave is String and datos[clave] is String:
+			validos[clave] = datos[clave]
+	return validos
 
 func _leer_volumen(clave: String) -> float:
 	var valor: Variant = _archivo.get_value("sonido", clave, 1.0)
