@@ -320,9 +320,11 @@ func textos() -> void:
 	menu.editor_voz._actualizar()
 	await rafaga([KEY_ESCAPE, KEY_ESCAPE, KEY_ESCAPE])
 	comprobar("Esc repetido no descarta una grabación nueva", menu.editor_voz.visible and menu.editor_voz.toma != null, menu.editor_voz.estado.text)
+	if not menu.editor_voz.confirmar_descarte:
+		await tecla(KEY_ESCAPE)
 	await esperar(0.7)
-	await tecla(KEY_ESCAPE)
-	comprobar("tras una pausa Esc la descarta", not menu.editor_voz.visible and menu.abierto())
+	menu.editor_voz.descartar.pressed.emit()
+	comprobar("«Sí, salir sin guardar» la descarta", not menu.editor_voz.visible and menu.abierto())
 	# Se cierra la ventana con otro texto a medias; «textos_leer» lo comprueba.
 	editar(3, "Escrito justo antes de cerrar la ventana")
 

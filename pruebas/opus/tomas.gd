@@ -19,14 +19,14 @@ func grabar(audio: AudioStreamWAV, segundos := 0.9) -> void:
 	falso.free()
 	await get_tree().process_frame
 
-## Con una grabación sin guardar, volver pregunta y pide una segunda pulsación.
+## Con una grabación sin guardar, Esc pregunta y «Sí, salir sin guardar» la descarta.
 func descartar() -> void:
 	var habia: bool = editor.toma != null
 	await tecla(KEY_ESCAPE)
 	comprobar("volver pregunta antes de descartar", editor.visible and editor.toma != null and "sin guardarla" in editor.estado.text if habia else not editor.visible, editor.estado.text)
 	if habia:
 		await esperar(0.7)
-		await tecla(KEY_ESCAPE)
+		editor.descartar.pressed.emit()
 
 func probar() -> void:
 	comprobar("entrada de audio desactivada", not ProjectSettings.get_setting("audio/driver/enable_input"))

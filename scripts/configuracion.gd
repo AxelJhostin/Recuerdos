@@ -57,6 +57,8 @@ var _atenuacion := 0.0
 var _fundido: Tween
 var _archivo := ConfigFile.new()
 var _cerrando := false
+## Función que indica si se puede cerrar o queda algo sin guardar.
+var permiso_cierre: Callable
 ## Resultado del último guardar(). El menú lo consulta para avisar.
 var error_guardado := OK
 var _musica_ilegible := false
@@ -93,14 +95,25 @@ func _exit_tree() -> void:
 	reproductor.stream = null
 
 func _notification(aviso: int) -> void:
-	if aviso == NOTIFICATION_WM_CLOSE_REQUEST and not _cerrando:
-		_cerrar_ventana()
+	if aviso == NOTIFICATION_WM_CLOSE_REQUEST:
+		pedir_cierre()
 
-## Al cerrar con la X, detiene el audio y espera a que el servidor lo libere.
+## Única salida del juego: la X, la orden del sistema y «Salir del juego».
+## Devuelve false si se detiene para preguntar por algo sin guardar.
+func pedir_cierre() -> bool:
+	if _cerrando:
+		return true
+	if permiso_cierre.is_valid() and not permiso_cierre.call():
+		return false
+	_cerrar_ventana()
+	return true
+
+## Detiene el audio y espera a que el servidor lo libere.
 ## Lo hace al mezclar, así que se cuentan mezclas en lugar de un tiempo fijo.
 func _cerrar_ventana() -> void:
 	_cerrando = true
 	get_tree().paused = true
+	get_tree().root.gui_disable_input = true
 	for tipo in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
 		for audio in get_tree().root.find_children("*", tipo, true, false):
 			audio.stop()

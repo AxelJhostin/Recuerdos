@@ -16,6 +16,8 @@ var escuchar: Button
 var guardar: Button
 var borrar: Button
 var volver: Button
+var seguir: Button
+var descartar: Button
 var micro := AudioStreamPlayer.new()
 var previa := AudioStreamPlayer.new()
 var registro: AudioEffectRecord
@@ -24,7 +26,10 @@ var toma: AudioStreamWAV
 var grabando := false
 var inicio := 0
 var confirmar_borrado := false
+## Se está preguntando qué hacer con una grabación sin guardar.
 var confirmar_descarte := false
+## La pregunta viene de cerrar el juego, no de volver a los cuadros.
+var cerrar_despues := false
 var _se_oye := false
 var _pregunta_en := 0
 
@@ -107,13 +112,17 @@ func construir(menu: CanvasLayer) -> void:
 	guardar = menu._boton("Guardar voz", menu.VERDE)
 	borrar = menu._boton("Borrar voz", menu.NARANJA)
 	volver = menu._boton("Volver (Esc)", menu.TINTA)
-	for boton in [grabar, escuchar, guardar, borrar, volver]:
+	seguir = menu._boton("Seguir aquí (Esc)", menu.TINTA)
+	descartar = menu._boton("Sí, salir sin guardar", menu.NARANJA)
+	for boton in [seguir, grabar, escuchar, guardar, borrar, volver, descartar]:
 		fila.add_child(boton)
 	grabar.pressed.connect(_alternar_grabacion)
 	escuchar.pressed.connect(_escuchar)
 	guardar.pressed.connect(_guardar)
 	borrar.pressed.connect(_borrar)
 	volver.pressed.connect(cancelar)
+	seguir.pressed.connect(_seguir)
+	descartar.pressed.connect(_descartar)
 	add_child(micro)
 	previa.bus = Configuracion.BUS_VOZ
 	previa.add_to_group(&"narraciones")
@@ -152,13 +161,23 @@ func _colorear(aviso: bool) -> void:
 func _actualizar() -> void:
 	confirmar_borrado = false
 	confirmar_descarte = false
-	volver.text = "Volver (Esc)"
+	cerrar_despues = false
+	_mostrar_botones()
 	grabar.text = "Detener" if grabando else "Grabar"
 	escuchar.text = "Detener" if previa.playing else "Escuchar"
 	escuchar.disabled = grabando or (toma == null and not existe(clave))
 	guardar.disabled = grabando or toma == null
 	borrar.text = "Borrar voz"
 	borrar.disabled = grabando or not existe(clave) or toma != null
+
+## Durante la pregunta solo quedan sus tres respuestas.
+func _mostrar_botones() -> void:
+	for boton in [grabar, escuchar, borrar, volver]:
+		boton.visible = not confirmar_descarte
+	seguir.visible = confirmar_descarte
+	descartar.visible = confirmar_descarte
+	guardar.text = "Guardar y cerrar" if cerrar_despues else "Guardar voz"
+	descartar.text = "Cerrar sin guardar" if cerrar_despues else "Sí, salir sin guardar"
 
 func _alternar_grabacion() -> void:
 	if grabando:
@@ -194,6 +213,7 @@ func _process(_delta: float) -> void:
 	var consejo := "Pulsa Detener al terminar."
 	if not _se_oye and segundos >= ESPERA_SENAL:
 		consejo = "No se oye nada. Revisa el micrófono."
+	@warning_ignore("integer_division")
 	estado.text = "● Grabando   %02d:%02d de 02:00   %s" % [segundos / 60, segundos % 60, consejo]
 	if segundos >= LIMITE:
 		_detener(true)
@@ -263,12 +283,17 @@ func _escuchar() -> void:
 	_actualizar()
 
 func _guardar() -> void:
+	if confirmar_descarte and _demasiado_pronto():
+		return
+	var cierra := cerrar_despues
 	if guardar_toma(clave, toma) != OK:
 		_colorear(true)
 		estado.text = "No se pudo guardar la voz. Revisa si queda espacio en el equipo."
 		return
 	voz_cambiada.emit(clave)
 	_salir(true)
+	if cierra:
+		Configuracion.pedir_cierre()
 
 func _borrar() -> void:
 	previa.stop()
@@ -280,8 +305,7 @@ func _borrar() -> void:
 		_colorear(true)
 		estado.text = "¿Borrar la voz de este cuadro? No se podrá recuperar."
 		return
-	if Time.get_ticks_msec() - _pregunta_en < PAUSA_CONFIRMAR:
-		_pregunta_en = Time.get_ticks_msec()
+	if _demasiado_pronto():
 		return
 	if eliminar(clave) != OK:
 		_colorear(true)
@@ -290,24 +314,60 @@ func _borrar() -> void:
 	voz_cambiada.emit(clave)
 	cancelar()
 
-## Con una grabación sin guardar pregunta antes de descartarla.
+func _demasiado_pronto() -> bool:
+	var pronto := Time.get_ticks_msec() - _pregunta_en < PAUSA_CONFIRMAR
+	if pronto:
+		_pregunta_en = Time.get_ticks_msec()
+	return pronto
+
+## Con una grabación sin guardar pregunta antes de salir.
 func cancelar() -> void:
 	_detener(true)
 	if toma == null:
 		_salir(false)
 	elif not confirmar_descarte:
-		previa.stop()
-		_actualizar()
-		confirmar_descarte = true
-		_pregunta_en = Time.get_ticks_msec()
-		volver.text = "Sí, salir sin guardar"
-		_colorear(true)
-		estado.text = "Tu grabación no está guardada. ¿Salir sin guardarla?"
-		guardar.grab_focus()
-	elif Time.get_ticks_msec() - _pregunta_en < PAUSA_CONFIRMAR:
-		_pregunta_en = Time.get_ticks_msec()
+		_preguntar(false)
+
+## Esc: en la pregunta equivale a «Seguir aquí»; si no, vuelve a los cuadros.
+func atras() -> void:
+	if confirmar_descarte:
+		_seguir()
 	else:
-		_salir(false)
+		cancelar()
+
+## Al cerrar el juego. Devuelve true si hay que esperar una respuesta.
+func retener_cierre() -> bool:
+	_detener(true)
+	if toma == null:
+		return false
+	if not (confirmar_descarte and cerrar_despues):
+		_preguntar(true)
+	return true
+
+func _preguntar(cerrar: bool) -> void:
+	previa.stop()
+	_actualizar()
+	confirmar_descarte = true
+	cerrar_despues = cerrar
+	_pregunta_en = Time.get_ticks_msec()
+	_mostrar_botones()
+	_colorear(true)
+	estado.text = "Tu grabación no está guardada. " + ("¿Cerrar el juego sin guardarla?" if cerrar else "¿Salir sin guardarla?")
+	# La respuesta inicial no guarda ni borra nada.
+	seguir.grab_focus()
+
+func _seguir() -> void:
+	_actualizar()
+	_mostrar_situacion()
+	escuchar.grab_focus()
+
+func _descartar() -> void:
+	if _demasiado_pronto():
+		return
+	var cierra := cerrar_despues
+	_salir(false)
+	if cierra:
+		Configuracion.pedir_cierre()
 
 func _salir(guardada: bool) -> void:
 	_detener(false)

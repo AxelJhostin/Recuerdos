@@ -62,7 +62,6 @@ func _ready() -> void:
 	_opcion(opciones, "Configuración", Menu.TINTA, MenuConfiguracion.abrir)
 	volver = _opcion(opciones, "Volver al inicio", Menu.TINTA, _preguntar.bind(false))
 	salir = _opcion(opciones, "Salir del juego", Menu.NARANJA, _preguntar.bind(true))
-	aviso.text = "Tu recorrido terminará. Tus fotos, textos y voces guardados se conservan."
 	aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	confirmacion.add_child(aviso)
@@ -129,6 +128,7 @@ func _preguntar(cerrar: bool) -> void:
 	destino = salir if cerrar else volver
 	titulo.text = "¿Salir del juego?" if cerrar else "¿Volver al inicio?"
 	confirmar.text = "Sí, salir" if cerrar else "Sí, volver"
+	aviso.text = "Tu recorrido terminará. Tus fotos, textos y voces guardados se conservan."
 	opciones.hide()
 	confirmacion.show()
 	cancelar.grab_focus()
@@ -143,17 +143,9 @@ func _cancelar() -> void:
 
 func _confirmar() -> void:
 	if destino == salir:
-		# El servidor de audio libera las reproducciones en su siguiente mezcla.
-		set_process_unhandled_key_input(false)
-		MenuConfiguracion.set_process_input(false)
-		confirmacion.hide()
-		titulo.text = "Cerrando el juego…"
-		var arbol_actual := get_tree()
-		for tipo in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
-			for audio in arbol_actual.root.find_children("*", tipo, true, false):
-				audio.stop()
-		await arbol_actual.create_timer(0.2, true, false, true).timeout
-		arbol_actual.quit()
+		if Configuracion.pedir_cierre():
+			confirmacion.hide()
+			titulo.text = "Cerrando el juego…"
 		return
 	var arbol := get_tree()
 	var error := arbol.change_scene_to_file(INICIO)
