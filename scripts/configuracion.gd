@@ -54,9 +54,11 @@ var _fondo_pausado := false
 var _atenuacion := 0.0
 var _fundido: Tween
 var _archivo := ConfigFile.new()
+var _cerrando := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false
 	for bus in [BUS_MUSICA, BUS_EFECTOS, BUS_VOZ]:
 		if AudioServer.get_bus_index(bus) == -1:
 			AudioServer.add_bus()
@@ -84,6 +86,29 @@ func _exit_tree() -> void:
 	# Libera la reproducción al cerrar el juego para no dejar el stream vivo.
 	reproductor.stop()
 	reproductor.stream = null
+
+func _notification(aviso: int) -> void:
+	if aviso == NOTIFICATION_WM_CLOSE_REQUEST and not _cerrando:
+		_cerrar_ventana()
+
+## Al cerrar con la X, detiene el audio y espera a que el servidor lo libere.
+## Lo hace al mezclar, así que se cuentan mezclas en lugar de un tiempo fijo.
+func _cerrar_ventana() -> void:
+	_cerrando = true
+	get_tree().paused = true
+	for tipo in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for audio in get_tree().root.find_children("*", tipo, true, false):
+			audio.stop()
+	var limite := Time.get_ticks_msec() + 500
+	var mezclas := 0
+	var anterior := AudioServer.get_time_since_last_mix()
+	while mezclas < 3 and Time.get_ticks_msec() < limite:
+		await get_tree().process_frame
+		var actual := AudioServer.get_time_since_last_mix()
+		if actual < anterior:
+			mezclas += 1
+		anterior = actual
+	get_tree().quit()
 
 # --- Cuadros -----------------------------------------------------------------
 
