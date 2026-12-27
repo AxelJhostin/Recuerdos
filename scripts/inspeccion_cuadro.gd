@@ -74,7 +74,8 @@ func comenzar(objeto: Node3D) -> void:
 	var factor := 0.20 / maxf(caja.size.x, maxf(caja.size.y, caja.size.z))
 	cuadro.global_transform = Transform3D(rotacion.scaled(Vector3.ONE * factor) * original.basis, camara.global_position)
 	var centro_local := original.affine_inverse() * caja.get_center()
-	giro.position = Vector3(0, -0.030, -DISTANCIA)
+	# Centrar el marco deja margen para las esquinas al girar en diagonal.
+	giro.position = Vector3(0, 0, -DISTANCIA)
 	giro.rotation = Vector3.ZERO
 	cuadro.global_position = giro.global_position - cuadro.global_basis * centro_local
 	cuadro.reparent(giro, true)

@@ -49,9 +49,9 @@ Para cambios en project.godot, node_3d.tscn, escenas compartidas, acciones de en
 
 ### Sol mientras Opus termina
 
-- [ ] **S1 · Preparar la comparación.** Verificar el estado anterior, registrar SHA y revisar diferencias nuevas. En una copia limpia de main ejecutar recorrido y selección. Comparar con la referencia de cero fallos. Si nada cambió desde la última prueba documentada, reutilizar sus resultados indicando el SHA.
-- [ ] **S2 · Revisión visual.** Con cada personaje, mirar la mano al transportar una maceta grande y un recuerdo fino, y comprobar la foto girada junto a una pared. Revisar el cruce de la puerta en ambos sentidos y la vista frontal al sentarse. Guardar evidencia solo de fallos reproducibles. No cambiar el agarre a dos manos sin acordarlo.
-- [ ] **S3 · Preparar Windows.** Identificar quién puede probar en Windows y entregar la lista de comprobaciones de la fase conjunta. Distinguir la prueba preliminar del ZIP antiguo de la validación de la versión integrada.
+- [x] **S1 · Preparar la comparación.** Verificar el estado anterior, registrar SHA y revisar diferencias nuevas. En una copia limpia de main ejecutar recorrido y selección. Comparar con la referencia de cero fallos. Si nada cambió desde la última prueba documentada, reutilizar sus resultados indicando el SHA.
+- [x] **S2 · Revisión visual.** Se completaron los casos con los dos personajes y se corrigió el recorte del marco durante el giro diagonal. Ver el registro de S2 y su comprobación.
+- [x] **S3 · Preparar Windows.** Axel confirmó acceso a Windows x64. La lista de comprobaciones distingue la referencia del ZIP anterior de la validación del ZIP integrado. Ambas ejecuciones quedan pendientes.
 
 ### Opus en su rama
 
@@ -92,3 +92,54 @@ Pendiente, responsable y próximo paso concreto
 ```
 
 **Último relevo de Astra.** Plan preparado. Sol empieza en S1. Opus continúa su bloque y comunica el SHA final. La integración, la publicación y el ZIP conjunto siguen pendientes.
+
+### Sol · S1 verificada el 27 de diciembre de 2026
+
+- **Git.** Se probó `main` en `36d634ec380f08db0f72c3cce4830947b9b2652f`. `origin/main` seguía en `bf16974`, seis commits por detrás. Se preservaron las tres eliminaciones en `Fuentes_Blender/` y el cambio local en el orden de la declaración de la radio en `node_3d.tscn`. La rama de Opus estaba limpia en `ef11541c5626882fe765b02e8172df6461a191f0`, con cuatro commits posteriores a `3e04700` sobre mezcla, foco, avisos y pruebas. Falta que Opus confirme su SHA de entrega.
+- **Entorno.** macOS 27.2.1 en Apple M4, Godot 4.7.2 sin ventana, perfil temporal de Sol y micrófono desactivado. La copia salió del commit, se importó desde cero y se verificaron los 162 recursos Git LFS del juego. Se usaron los guiones del repositorio con `--headless --max-fps 60 --verbose`.
+- **Resultado.** `recorrido.gd` y `seleccion.gd` terminaron con código 0 y cero fallos, igual que la referencia. En el recorrido, ninguno de los personajes quedó fuera de encuadre y la cámara se desplazó como máximo 20,9 cm por paso. La selección comprobó el contorno, el aviso y la acción de E en las tres mesas, además de 31 objetos transportables por personaje.
+- **Cierre.** `recorrido.gd` reprodujo el aviso de ocho instancias de ObjectDB y tres recursos de audio pendientes. `seleccion.gd` cerró sin avisos. Opus tiene en O1 la comparación con la salida desde el menú.
+- **Siguiente paso de Sol.** S2, revisión en ventana de la maceta y el recuerdo fino en la mano, el giro de la foto junto a la pared, la puerta en ambos sentidos y la vista al sentarse con los dos personajes.
+
+### Sol · S2 revisada el 27 de diciembre de 2026
+
+Revisión con Abuelita y Abuelito en una copia aislada de `main` en `36d634e`, macOS 27.2.1, Godot 4.7.2, Forward+ con Metal y ventana de 1440 × 810. Se usaron los controles del juego desde un guion temporal y primeros planos de diagnóstico para la mano.
+
+- **Agarre.** Ambos recogieron y colocaron la Maceta terraza izquierda y la Carta abierta. La maceta se mantuvo en la mano derecha al caminar y girar, con algunos dedos ocultos por el borde y las hojas. La carta mantuvo el contacto con la mano al correr y girar.
+- **Puerta.** Ambos abrieron con G desde el pórtico, entraron a la sala, cerraron y volvieron a abrir desde dentro para salir. La hoja abrió alejándose del personaje y la cámara mantuvo el torso visible durante los cuatro cruces.
+- **Asientos.** La cámara pasó a una diagonal frontal en el banco del jardín y en el sofá de la sala. Con ambos personajes volvió al seguimiento trasero al levantarse.
+- **Cuadro junto a la pared.** El marco giró en ambas diagonales del lado de la sala y se devolvió con Esc. En esta pasada se reprodujo el recorte con ambos personajes. Al pulsar E frente a «Recuerdo familiar cuadro 01» y mantener ↑ + → hasta el tope con el zoom inicial, la esquina inferior izquierda del marco quedaba fuera de la ventana. Se conservaron las dos capturas del recorte previo a la corrección.
+
+La prueba emitió una advertencia puntual de la cola de trabajos de Jolt al probar los asientos. Ambas comprobaciones de cámara del Abuelito se completaron.
+
+### Sol · Recorte corregido y verificado antes de S3
+
+Se centró el pivote del marco en la cámara de inspección y se conservó el zoom inicial de 65°. [Script de inspección](scripts/inspeccion_cuadro.gd)
+
+En Godot 4.7.2 con Metal, sobre una copia aislada de `36d634e` con el ajuste, ambos personajes reprodujeron el mismo giro con ↑ + → a 1440 × 810 y 800 × 450. El marco se vio completo desde el zoom inicial, conservó su separación respecto al plano original junto a la pared y volvió a su sitio con Esc. La prueba de proyección revisó 25 orientaciones de cada uno de los ocho marcos por personaje en cada resolución y obtuvo cero recortes. El guion de recorrido volvió a terminar con cero fallos.
+
+El siguiente punto del plan es S3, preparación de la validación en Windows.
+
+### Sol · S3 preparada el 27 de diciembre de 2026
+
+Axel confirmó que puede ejecutar las dos pasadas en un equipo Windows x64. Sol prepara el ZIP integrado y le indica el SHA cuando esté validado en la copia de integración. Las comprobaciones de abajo están pendientes de ejecución en Windows.
+
+#### Pasada preliminar con `Recuerdos-176c59f.zip`
+
+El ZIP del Escritorio corresponde a `176c59f84d1ad157ec63743dbf51b9cdcd0a13a1`. Se comprobó su integridad y la presencia de las bibliotecas TerraBrush para Windows x64. Sirve como referencia de partida y se generó antes de `4fde350` (importación limpia), de los cambios de Opus y de la corrección del encuadre de S2.
+
+1. Extraer el ZIP completo en una carpeta nueva. En esa copia, dar a `config/name` en `project.godot` un nombre único como `RecuerdosPruebaWindows-176c59f`. Importar `project.godot` con Godot 4.7.2, esperar a que termine y pulsar F5. Comprobar que abre el menú y que se ven la casa y el paisaje. Si se atasca la importación o aparece un recurso ausente, anotar el primer error y el paso alcanzado.
+2. Hacer un recorrido corto con la Abuelita y el Abuelito. Abrir con G y cruzar el pórtico en ambos sentidos, elegir un objeto con Tab y recogerlo con E, sentarse y levantarse con F, inspeccionar y devolver un cuadro, y volver al inicio desde la pausa.
+3. En K → Cuadros y K → Sonido, comprobar que se abren los selectores nativos de imagen y canción. Probar cancelación, elegir una imagen y un audio de prueba con `ñ` en el nombre y reiniciar para comprobar la persistencia básica. Registrar estos resultados junto al SHA `176c59f` como referencia para la segunda pasada.
+
+#### Validación con el ZIP integrado
+
+Usar el ZIP preparado por Sol desde el commit integrado. Extraerlo en otra carpeta, usar un nombre de perfil nuevo con el SHA correspondiente y repetir la importación desde cero, el recorrido con ambos personajes y las pruebas de persistencia. Usar imágenes, sonidos y descripciones de prueba.
+
+1. **Recorrido y encuadre.** Comprobar en las mesas de cartas, jardinería y café que Tab cambia a la vez el aviso y el contorno, E recoge el objeto anunciado y Q lo coloca. Junto a «Recuerdo familiar cuadro 01», pulsar E y mantener ↑ + → hasta el tope con el zoom inicial. El marco debe verse entero con ambos personajes y volver a su posición al pulsar Esc. Confirmar la vista al sentarse y el retorno al seguimiento al levantarse.
+2. **Selectores nativos.** Preparar una carpeta `Prueba niñez` en Documentos con `foto ñ.png`, `foto.jpg`, `canción.mp3`, `otra.wav` y `falsa.png` (un archivo de texto renombrado). En K → Cuadros → Elegir imagen, el selector debe abrirse por encima del juego. Cancelar con Esc y con la X del selector. La ficha debe conservar la imagen y responder al teclado. Cargar `foto ñ.png` en Recuerdo familiar 1 y comprobar que los otros siete quedan iguales. Probar `falsa.png`. Debe aparecer el aviso y conservarse la última foto válida. En Sonido, elegir el MP3 y después el WAV. Comprobar que cada uno se reproduce y que se indica el formato del elegido.
+3. **Persistencia de los recuerdos.** Guardar una descripción, una foto, una canción y ajustes de volumen y texto grande. Reiniciar dos veces y comprobar que se conservan. Mover los originales de prueba a otra carpeta y volver a abrir el juego para comprobar que usa sus copias. Restaurar la imagen y la canción desde sus fichas y comprobar que los archivos fuente siguen en su carpeta. Los errores simulados de lectura y escritura se prueban aparte en la copia de integración con los guiones de Opus.
+4. **Voz, radio y cierre.** Abrir dos cuadros con narraciones de prueba diferentes y otro sin narración. Comprobar que R repite la voz del cuadro abierto, que se detiene al devolverlo y que la música y la radio recuperan sus niveles después de la narración. Abrir K durante una voz y volver con Esc. Con micrófono disponible, probar grabación con la radio encendida, preescucha, guardado, cancelación, reemplazo y borrado. Denegar el permiso en una prueba separada y comprobar que se conserva la toma anterior. Reabrir y comprobar voz y volúmenes. Comparar la salida desde el menú con la X del juego y anotar cualquier aviso.
+5. **Accesibilidad en ventana.** Recorrer inicio, pausa, ajustes y cuadros con Tab, Mayús + Tab, flechas, Intro, K, Esc y ratón. Revisar el foco visible, el contraste, los pictogramas, el texto grande y los avisos con el sonido silenciado en 800 × 450, 1440 × 810 y maximizada. Volver a activar el sonido y comprobar un solo tono por acción. En maximizada, repetir la apertura y cancelación del selector de archivos.
+
+Para cada pasada, anotar el ZIP y el SHA, la versión y compilación de Windows, la versión de Godot, el renderizador y la resolución. Por cada caso, registrar personaje cuando corresponda, pasos, resultado esperado y observado, y estado (pasa, falla o pendiente). Adjuntar el primer mensaje de error o evidencia de los fallos reproducibles. La validación de Windows para la entrega corresponde al SHA integrado.
