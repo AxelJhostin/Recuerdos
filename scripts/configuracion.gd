@@ -280,8 +280,9 @@ func _mezclar_fondo() -> void:
 	var musica := AudioServer.get_bus_index(BUS_MUSICA)
 	AudioServer.set_bus_volume_db(musica, linear_to_db(maxf(volumen_musica, 0.0001)) - 9.0 - 18.0 * _atenuacion)
 	AudioServer.set_bus_mute(musica, volumen_musica <= 0.0)
+	# Junto a la radio, una voz suave necesita más margen que sobre la música.
 	var efectos := AudioServer.get_bus_index(BUS_EFECTOS)
-	AudioServer.set_bus_volume_db(efectos, linear_to_db(maxf(volumen_efectos, 0.0001)) - 12.0 * _atenuacion)
+	AudioServer.set_bus_volume_db(efectos, linear_to_db(maxf(volumen_efectos, 0.0001)) - 24.0 * _atenuacion)
 	AudioServer.set_bus_mute(efectos, volumen_efectos <= 0.0)
 
 func _poner_musica() -> void:
