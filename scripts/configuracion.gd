@@ -134,7 +134,7 @@ func textura(clave: String) -> Texture2D:
 ## mueva o borre el archivo original. Devuelve un mensaje de error o "".
 func asignar_imagen(clave: String, ruta: String) -> String:
 	if ruta.get_extension().to_lower() not in EXTENSIONES_IMAGEN:
-		return "Formato no compatible. Usa PNG, JPG o WEBP."
+		return "Ese archivo no sirve. Elige una foto PNG, JPG o WEBP."
 	var imagen := Image.load_from_file(ruta)
 	if imagen == null or imagen.is_empty():
 		return "No se pudo abrir la imagen."
@@ -150,7 +150,7 @@ func asignar_imagen(clave: String, ruta: String) -> String:
 	_texturas.erase(clave)
 	guardar()
 	cuadro_cambiado.emit(clave)
-	return "" if error_guardado == OK else "La imagen se ve ahora, pero no se pudo guardar. Revisa el espacio disponible."
+	return "" if error_guardado == OK else "La imagen se ve ahora, pero no se pudo guardar. Revisa si queda espacio."
 
 func quitar_imagen(clave: String) -> void:
 	if not imagenes.has(clave):
@@ -219,7 +219,7 @@ func establecer_silencio(valor: bool) -> void:
 func asignar_musica(ruta: String) -> String:
 	var extension := ruta.get_extension().to_lower()
 	if extension not in EXTENSIONES_MUSICA:
-		return "Formato no compatible. Usa MP3, OGG o WAV."
+		return "Ese archivo no sirve. Elige una canción MP3, OGG o WAV."
 	if _cargar_audio(ruta) == null:
 		return "No se pudo abrir la canción."
 	var destino := "user://musica_personal." + extension
@@ -236,7 +236,7 @@ func asignar_musica(ruta: String) -> String:
 	guardar()
 	_poner_musica()
 	if error_guardado != OK:
-		return "La canción suena ahora, pero no se pudo guardar. Revisa el espacio disponible."
+		return "La canción suena ahora, pero no se pudo guardar. Revisa si queda espacio."
 	if anterior != destino and FileAccess.file_exists(anterior):
 		DirAccess.remove_absolute(anterior)
 	return ""
@@ -251,8 +251,12 @@ func quitar_musica() -> void:
 
 func nombre_musica() -> String:
 	if _musica_ilegible:
-		return "Predeterminada (no se pudo abrir tu canción)"
-	return "Predeterminada" if musica_personal.is_empty() else "Canción personal (%s)" % musica_personal.get_extension().to_upper()
+		return "La original (no se pudo abrir tu canción)"
+	return "La original" if musica_personal.is_empty() else "Tu canción (%s)" % musica_personal.get_extension().to_upper()
+
+## Indica si una narración sonaría sin oírse, para explicarlo en pantalla.
+func voz_apagada() -> bool:
+	return silencio or volumen_general <= 0.0 or volumen_voz <= 0.0
 
 func _aplicar_volumen() -> void:
 	var maestro := AudioServer.get_bus_index(&"Master")

@@ -10,6 +10,9 @@ const CREMA := Color(0.98, 0.93, 0.84)
 const TINTA := Color(0.25, 0.18, 0.14)
 const VERDE := Color(0.22, 0.38, 0.25)
 const NARANJA := Color(0.54, 0.29, 0.12)
+const ROJO := Color(0.65, 0.25, 0.18)
+## Borde de campos y deslizadores: supera 3:1 sobre los papeles claros.
+const BORDE := Color("#8f7a58")
 const PESTANA_SONIDO := 0
 const PESTANA_CUADROS := 1
 
@@ -31,6 +34,8 @@ var _predeterminadas: Dictionary = {}
 var _clave_pendiente := ""
 var boton_restablecer: Button
 var _confirmar_restablecer := false
+var _pregunta_en := 0
+var _novedad_voz := ""
 var _foco_anterior: Control
 var rejilla: GridContainer
 const FOCO_AUDIO := preload("res://audio/interfaz/foco.wav")
@@ -49,6 +54,19 @@ func sonar(clip: AudioStream) -> void:
 	efecto.stream = clip
 	efecto.play()
 
+## Solo suena al moverse con el teclado. Los cambios por ratón o por código ya
+## tienen el tono de su acción, y mantener la tecla pulsada no lo repite.
+func _al_cambiar_foco(_control: Control) -> void:
+	for accion in [&"ui_focus_next", &"ui_focus_prev", &"ui_left", &"ui_right", &"ui_up", &"ui_down"]:
+		if Input.is_action_just_pressed(accion):
+			sonar(FOCO_AUDIO)
+			return
+
+func _avisar(texto: String, error := true) -> void:
+	aviso.text = texto
+	aviso.visible = not texto.is_empty()
+	aviso.add_theme_color_override("font_color", ROJO if error else VERDE)
+
 func _exit_tree() -> void:
 	efecto.stop()
 	efecto.stream = null
@@ -58,7 +76,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	efecto.bus = Configuracion.BUS_EFECTOS
 	add_child(efecto)
-	get_viewport().gui_focus_changed.connect(func(_control: Control): sonar(FOCO_AUDIO))
+	get_viewport().gui_focus_changed.connect(_al_cambiar_foco)
 	_crear_engranaje()
 	_crear_ventana()
 	_crear_dialogo()
@@ -98,8 +116,7 @@ func abrir(pestana := PESTANA_SONIDO) -> void:
 	for clave in fichas:
 		_actualizar_ficha(clave)
 		_actualizar_descripcion(clave)
-	aviso.text = ""
-	aviso.hide()
+	_avisar("")
 	fondo.show()
 	ventana.show()
 	boton_engranaje.hide()
@@ -133,6 +150,7 @@ func _dimensionar() -> void:
 	ventana.offset_top = -limite.y / 2
 	ventana.offset_bottom = limite.y / 2
 	ventana.pivot_offset = limite / 2
+	boton_engranaje.add_theme_font_size_override("font_size", 23 if get_window().size.x < 1000 else 19)
 
 # --- Construcción ------------------------------------------------------------
 
@@ -239,8 +257,9 @@ func _crear_ventana() -> void:
 	columna.add_child(editor_voz)
 	editor_voz.construir(self)
 	editor_voz.terminado.connect(_volver_de_voz)
+	editor_voz.voz_cambiada.connect(func(clave: String):
+		_novedad_voz = "Voz guardada ✓" if Voz.existe(clave) else "Voz borrada")
 	aviso = Label.new()
-	aviso.add_theme_color_override("font_color", Color(0.65, 0.25, 0.18))
 	aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	columna.add_child(aviso)
 
@@ -277,7 +296,7 @@ func _crear_pestana_sonido() -> Control:
 	var elegir := _boton("Elegir canción…", VERDE)
 	elegir.pressed.connect(_elegir_musica)
 	fila.add_child(elegir)
-	var predeterminada := _boton("Usar la predeterminada", NARANJA)
+	var predeterminada := _boton("Usar la original", NARANJA)
 	predeterminada.pressed.connect(Configuracion.quitar_musica)
 	predeterminada.pressed.connect(sonar.bind(CONFIRMAR_AUDIO))
 	fila.add_child(predeterminada)
@@ -311,7 +330,7 @@ func _crear_pestana_cuadros() -> Control:
 		rejilla.add_child(_crear_ficha(datos))
 
 	boton_restablecer = _boton("Restablecer fotos y textos", NARANJA)
-	boton_restablecer.tooltip_text = "Restaurar las imágenes y borrar las descripciones. Las voces se conservan."
+	boton_restablecer.tooltip_text = "Vuelve a las imágenes originales y borra los textos. Las voces se conservan."
 	boton_restablecer.size_flags_horizontal = Control.SIZE_SHRINK_END
 	boton_restablecer.pressed.connect(_restablecer_cuadros)
 	boton_restablecer.focus_exited.connect(_pedir_confirmacion.bind(false))
@@ -356,9 +375,9 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	elegir.accessibility_name = "Elegir imagen para " + str(datos["nombre"])
 	elegir.pressed.connect(_elegir_imagen.bind(clave))
 	columna.add_child(elegir)
-	var quitar := _boton("Predeterminada", NARANJA, 14)
+	var quitar := _boton("Usar la original", NARANJA, 14)
 	quitar.accessibility_name = "Restaurar imagen de " + str(datos["nombre"])
-	quitar.tooltip_text = "Restaurar solo la imagen; la descripción se conserva."
+	quitar.tooltip_text = "Vuelve a la imagen original. El texto y la voz se conservan."
 	quitar.pressed.connect(Configuracion.quitar_imagen.bind(clave))
 	quitar.pressed.connect(sonar.bind(CONFIRMAR_AUDIO))
 	columna.add_child(quitar)
@@ -389,6 +408,8 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	descripcion.add_theme_color_override("font_placeholder_color", Color("#685545"))
 	var papel := _estilo(Color(1, 0.99, 0.95), 6)
 	papel.set_content_margin_all(8)
+	papel.set_border_width_all(1)
+	papel.border_color = BORDE
 	descripcion.add_theme_stylebox_override("normal", papel)
 	descripcion.add_theme_stylebox_override("focus", FOCO)
 	contenido.add_child(descripcion)
@@ -404,14 +425,21 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	return ficha
 
 func _abrir_voz(clave: String, nombre: String) -> void:
+	sonar(CONFIRMAR_AUDIO)
+	_novedad_voz = ""
 	pestanas.hide()
 	aviso.hide()
 	editor_voz.abrir(clave, nombre, fichas[clave]["descripcion"].text)
 
 func _volver_de_voz(clave: String, guardada: bool) -> void:
 	pestanas.show()
+	sonar(GUARDAR_AUDIO if guardada else CONFIRMAR_AUDIO)
+	var texto_guardado := true
 	if guardada and fichas[clave]["pendiente"]:
 		_guardar_descripcion(clave)
+		texto_guardado = Configuracion.error_guardado == OK
+	if texto_guardado and not _novedad_voz.is_empty():
+		_avisar(_novedad_voz, false)
 	_actualizar_ficha(clave)
 	fichas[clave]["voz"].grab_focus()
 
@@ -424,9 +452,12 @@ func _descripcion_editada(clave: String) -> void:
 ## El primer clic pregunta en el propio botón; salir de él cancela.
 func _pedir_confirmacion(valor: bool) -> void:
 	_confirmar_restablecer = valor
+	_pregunta_en = Time.get_ticks_msec()
 	boton_restablecer.text = "¿Borrar las 8 fotos y textos? Confirmar" if valor else "Restablecer fotos y textos"
 
 func _restablecer_cuadros() -> void:
+	if _confirmar_restablecer and Time.get_ticks_msec() - _pregunta_en < Voz.PAUSA_CONFIRMAR:
+		return
 	sonar(CONFIRMAR_AUDIO)
 	if not _confirmar_restablecer:
 		_pedir_confirmacion(true)
@@ -438,6 +469,10 @@ func _restablecer_cuadros() -> void:
 	Configuracion.restablecer_cuadros()
 	for clave in fichas:
 		_actualizar_descripcion(clave)
+	if Configuracion.error_guardado == OK:
+		_avisar("Fotos y textos originales recuperados ✓", false)
+	else:
+		_avisar("No se pudo guardar el cambio. Revisa si queda espacio.")
 
 func _guardar_descripcion(clave: String) -> void:
 	var ficha: Dictionary = fichas[clave]
@@ -448,8 +483,7 @@ func _guardar_descripcion(clave: String) -> void:
 		ficha["pendiente"] = true
 		ficha["guardar"].disabled = false
 	ficha["guardar"].text = "Guardada ✓" if guardada else "Reintentar"
-	aviso.text = "" if guardada else "No se pudo guardar la descripción. Revisa el espacio disponible e intenta de nuevo."
-	aviso.visible = not guardada
+	_avisar("" if guardada else "No se pudo guardar el texto. Revisa si queda espacio y prueba otra vez.")
 	sonar(GUARDAR_AUDIO if guardada else ERROR_AUDIO)
 
 func _actualizar_descripcion(clave: String) -> void:
@@ -494,8 +528,10 @@ func _elegir_musica() -> void:
 
 func _archivo_elegido(ruta: String) -> void:
 	var error := Configuracion.asignar_musica(ruta) if _clave_pendiente.is_empty() else Configuracion.asignar_imagen(_clave_pendiente, ruta)
-	aviso.text = error
-	aviso.visible = not error.is_empty()
+	if error.is_empty():
+		_avisar("Canción guardada ✓" if _clave_pendiente.is_empty() else "Imagen guardada ✓", false)
+	else:
+		_avisar(error)
 	sonar(GUARDAR_AUDIO if error.is_empty() else ERROR_AUDIO)
 
 func _actualizar_sonido() -> void:
@@ -517,7 +553,7 @@ func _actualizar_ficha(clave: String) -> void:
 	fichas[clave]["voz"].text = "Escuchar o editar voz" if Voz.existe(clave) else "Grabar voz"
 	var personal := Configuracion.textura(clave)
 	ficha["miniatura"].texture = personal if personal else _predeterminada(clave)
-	ficha["estado"].text = "Imagen personalizada" if personal else "Imagen predeterminada"
+	ficha["estado"].text = "Tu imagen" if personal else "Imagen original"
 	ficha["estado"].add_theme_color_override("font_color", VERDE if personal else Color("#685545"))
 	ficha["quitar"].disabled = personal == null
 
@@ -655,7 +691,7 @@ func _tema() -> Theme:
 	marca.gradient.colors = PackedColorArray([CREMA, CREMA, TINTA, TINTA, Color(TINTA, 0)])
 	tema.set_icon("grabber", "HSlider", marca)
 	tema.set_icon("grabber_highlight", "HSlider", marca)
-	var pista := _estilo(Color("#c8b391"), 4)
+	var pista := _estilo(BORDE, 4)
 	pista.content_margin_top = 4
 	pista.content_margin_bottom = 4
 	tema.set_stylebox("slider", "HSlider", pista)
