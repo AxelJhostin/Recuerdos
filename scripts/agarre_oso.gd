@@ -68,7 +68,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 					_actualizar_indicacion()
 					get_viewport().set_input_as_handled()
 			KEY_Q:
-				if is_instance_valid(objeto_en_manos): _colocar_objeto.call_deferred()
+				if is_instance_valid(objeto_en_manos): _interactuar.call_deferred(null)
 			KEY_F: _alternar_asiento.call_deferred()
 
 func _process(delta: float) -> void:

@@ -1,0 +1,123 @@
+extends SceneTree
+## Prueba aislada con datos de demostración y la escena importada.
+## godot --headless --max-fps 60 --script res://pruebas/codex/seleccion.gd
+
+var nivel
+var jugador
+var fallos := 0
+
+func _initialize() -> void:
+	_probar.call_deferred()
+
+func _verificar(ok: bool, detalle: String) -> void:
+	if not ok:
+		fallos += 1
+		push_error(detalle)
+
+func _esperar(pasos: int) -> void:
+	for i in pasos:
+		await physics_frame
+
+func _tecla(codigo: Key) -> void:
+	var evento := InputEventKey.new()
+	evento.keycode = codigo
+	evento.physical_keycode = codigo
+	evento.pressed = true
+	root.push_input(evento, true)
+	evento.pressed = false
+	root.push_input(evento, true)
+	await _esperar(3)
+
+func _situar(punto: Vector3, giro: float) -> void:
+	jugador.global_position = punto
+	jugador.personaje.rotation.y = giro
+	await _esperar(16)
+
+func _mesa(punto: Vector3, giro: float, esperados: Array) -> void:
+	await _situar(punto, giro)
+	var opciones: Array = nivel._objetivos_cercanos()
+	var vistos := []
+	for i in opciones.size():
+		await _tecla(KEY_TAB)
+		# Dar tiempo al refresco automático de la guía.
+		await _esperar(14)
+		if not nivel.objetivo_visible:
+			_verificar(false, "Se perdió el objetivo")
+			return
+		var objeto: Node3D = nivel.objetivo_visible.get_parent()
+		_verificar(objeto not in vistos, "Tab repite " + objeto.name)
+		var aviso: String = objeto.texto_uso() if objeto.has_method("texto_uso") else str(objeto.name)
+		_verificar(nivel.indicacion.text.contains(aviso), "Aviso incorrecto " + objeto.name)
+		_verificar(not nivel.superposiciones.is_empty(), "Falta el brillo " + objeto.name)
+		for malla in nivel.superposiciones:
+			_verificar(objeto.is_ancestor_of(malla) and malla.material_overlay == nivel.contorno,
+					"Brillo incorrecto " + objeto.name)
+		vistos.append(objeto)
+	print("Objetivos ", vistos.map(func(o): return o.name))
+	for nombre in esperados:
+		var objeto := nivel.find_child(nombre, true, false) as Node3D
+		if objeto not in vistos:
+			_verificar(false, "No se pudo elegir " + nombre)
+			continue
+		for i in opciones.size():
+			if nivel.objetivo_visible == nivel._area_de(objeto):
+				break
+			await _tecla(KEY_TAB)
+		var original := objeto.global_transform
+		await _tecla(KEY_E)
+		_verificar(nivel.objeto_en_manos == objeto and nivel.superposiciones.is_empty(),
+				"E no recogió el objeto señalado " + nombre)
+		await _colocar(objeto, original)
+		await _situar(punto, giro)
+
+func _colocar(objeto: Node3D, original: Transform3D) -> void:
+	await _situar(Vector3(0, 0.05, -8), PI)
+	await _tecla(KEY_Q)
+	_verificar(not nivel.objeto_en_manos and not nivel.indicacion.text.contains("Llevas"),
+			"El objeto o el aviso siguen activos " + objeto.name)
+	_verificar(objeto.global_basis.is_equal_approx(original.basis), "Orientación alterada " + objeto.name)
+	objeto.global_transform = original
+
+func _transporte() -> void:
+	var total := 0
+	for objeto: Node3D in get_nodes_in_group("objetos_transportables"):
+		var original := objeto.global_transform
+		objeto.global_position = Vector3(0, 0.55, -8.85)
+		await _situar(Vector3(0, 0.05, -8), PI)
+		nivel._recoger_objeto(nivel._area_de(objeto))
+		var acciones := ["ui_up", "correr", "ui_left"]
+		for accion in acciones:
+			Input.action_press(accion)
+		await _esperar(8)
+		for accion in acciones:
+			Input.action_release(accion)
+		_verificar(nivel.objeto_en_manos == objeto and jugador.pose_transporte.active,
+				"Agarre fallido " + objeto.name)
+		var contacto := objeto.get_node_or_null("ContactoMano") as Marker3D
+		if contacto:
+			_verificar(contacto.global_position.distance_to(jugador.punto_agarre.global_position) < 0.01,
+					"Contacto perdido " + objeto.name)
+		await _colocar(objeto, original)
+		total += 1
+	print("Transportables probados ", total)
+	_verificar(total >= 31, "Faltan transportables")
+
+func _probar() -> void:
+	for nombre in ["Abuelita", "Abuelito"]:
+		print(nombre)
+		root.get_node("Partida").personaje = nombre
+		change_scene_to_file("res://node_3d.tscn")
+		await scene_changed
+		nivel = current_scene
+		jugador = nivel.jugadora
+		await _mesa(Vector3(2.55, 0.04, 3.62), 0, ["Carta abierta", "Gafas de lectura", "Boligrafo conservado"])
+		await _mesa(Vector3(-4.56, 0.04, -4.56), 0, ["Suculenta mesa cultivo 1",
+				"Suculenta mesa cultivo 2", "Suculenta mesa cultivo 3", "Regadera", "Maceta terraza izquierda"])
+		await _mesa(Vector3(3.1, 0.04, -4.48), PI / 2, ["Taza del patio 1", "Taza del patio 2", "Bandeja de sobremesa"])
+		await _transporte()
+	print("Fallos de selección y transporte ", fallos)
+	for tipo in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for audio in root.find_children("*", tipo, true, false):
+			audio.stop()
+	await create_timer(0.2, true, false, true).timeout
+	quit(1 if fallos else 0)

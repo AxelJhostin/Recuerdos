@@ -7,7 +7,7 @@ Los ocho cuadros admiten una voz local opcional. Consulta la [guía para reparti
 Ya pasaron 38 casos por personaje en Godot. Se probaron 31 objetos transportables y ocho cuadros. El portarretrato pertenece a ambos conjuntos. Las pruebas partieron de posiciones cercanas a cada objeto.
 
 1. [x] **Recorrido continuo.** Ambos personajes pasaron del menú al pórtico, recogieron una carta, observaron y devolvieron un cuadro, llevaron el oso al patio, tomaron una taza, se sentaron y se levantaron del banco. Después cerraron y abrieron la puerta desde dentro, salieron, volvieron a entrar y regresaron al menú. Se comprobó la vista en 800 × 450. Repetir tras integrar cambios de interfaz.
-2. [ ] **Agarre visual.** Los dedos se ajustan según los nudillos del personaje y el tipo de pieza. Se verificó el contacto con las cuatro tazas y la regadera. Falta revisar de cerca el agarre de todas las macetas y objetos finos en movimiento.
+2. [x] **Agarre visual.** Se revisaron en movimiento las siete macetas, tres suculentas, la bandeja, el álbum, el bolígrafo, la carta, las cartas guardadas y las gafas con ambos personajes. Los cinco recuerdos pequeños tienen puntos de contacto individuales. Las macetas grandes siguen en una sola mano.
 3. [ ] **Audio.** Escuchar voces reales con música y radio, repetir con R, denegar el micrófono y revisar el cierre de la prueba de narraciones. La prueba de agarre a velocidad normal terminó sin avisos.
 4. [ ] **Accesibilidad.** Validar con jugadores la lectura, el foco, los iconos y los avisos en silencio en ventana pequeña y maximizada. Probar el selector de archivos en Windows.
 5. [ ] **Copia limpia.** Extraer el ZIP con recursos de Git LFS en otra carpeta, arrancar sin caché y comprobar que los ajustes y recuerdos locales se conservan al reiniciar.
@@ -20,9 +20,12 @@ En una copia importada con perfil de prueba independiente, ejecutar desde la ra�
 
 ```sh
 godot --headless --max-fps 60 --script res://pruebas/codex/recorrido.gd
+godot --headless --max-fps 60 --script res://pruebas/codex/seleccion.gd
 ```
 
-La prueba usa las entradas de movimiento a 60 pasos físicos por segundo. Comprueba las posiciones alcanzadas, las acciones y el encuadre del torso. El límite de 30 cm por paso permite detectar saltos bruscos. La prueba visual sigue siendo necesaria para comprobar oclusiones y postura de los dedos. Al cerrar la prueba gráfica quedaron dos instancias de ObjectDB pendientes. En la prueba sin ventana a velocidad normal con audio Dummy, Godot indicó ocho instancias y tres recursos (foco y ambiente de patio) incluso tras detener los reproductores. Contrastar con la salida normal del menú antes de atribuirlo al juego.
+La prueba de selección recorre con Tab los objetos de las mesas de cartas, jardinería y café. Verifica el contorno y el aviso, recoge con E y coloca con Q. En una segunda fase sitúa los transportables en una zona libre para comprobar el agarre al correr y girar, así como la orientación al soltar.
+
+La prueba de recorrido usa las entradas de movimiento a 60 pasos físicos por segundo. Comprueba las posiciones alcanzadas, las acciones y el encuadre del torso. El límite de 30 cm por paso permite detectar saltos bruscos. La prueba visual sigue siendo necesaria para comprobar oclusiones y postura de los dedos. Al cerrar la prueba gráfica quedaron dos instancias de ObjectDB pendientes. En la prueba sin ventana a velocidad normal con audio Dummy, Godot indicó ocho instancias y tres recursos (foco y ambiente de patio) incluso tras detener los reproductores. Contrastar con la salida normal del menú antes de atribuirlo al juego.
 
 ## Validación de TA1-U2
 
@@ -62,7 +65,7 @@ El menú de pausa permite continuar, configurar, volver a elegir personaje y sal
 
 | Trabajo | Cómo reproducirlo y dónde mirar | Cuándo darlo por resuelto |
 | --- | --- | --- |
-| **Verificar la selección entre objetos próximos** | Con ambos personajes se comprobó que el aviso de sentarse o levantarse tiene prioridad sobre el de cercanía a la enredadera. Repetir mirando dos macetas cercanas. La selección con Tab ya está integrada. Repetir el recorrido jugado tras ajustar las colisiones de las mesas. Revisar `_actualizar_indicacion` y `_resaltar` en `scripts/agarre_oso.gd`. | Cuando F ya permite sentarse, su aviso se distingue del texto de la enredadera. Al pulsar E se recoge el mismo objeto que anuncia la guía. Comprobar con ambos personajes. |
+| **Verificar la selección entre objetos próximos** | Con ambos personajes se comprobó que el aviso de sentarse o levantarse tiene prioridad sobre el de cercanía a la enredadera. Se comprobó la selección con Tab entre las tres suculentas, la maceta y la regadera. Repetir después de modificar las mesas o la guía. Revisar `_actualizar_indicacion` y `_resaltar` en `scripts/agarre_oso.gd`. | Cuando F ya permite sentarse, su aviso se distingue del texto de la enredadera. Al pulsar E se recoge el mismo objeto que anuncia la guía. Comprobar con ambos personajes. |
 
 Para repartir el trabajo, cada persona puede anotar su tarea en la rama o PR que abra. En la revisión conviene indicar personaje, tamaño de ventana, pasos y resultado observado. Una captura ayuda para el panel y un vídeo corto para movimientos de cámara.
 

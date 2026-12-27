@@ -108,14 +108,24 @@ func preparar_transporte(asa: bool, fino: bool) -> void:
 	animaciones.play(pose, 0.0)
 	animaciones.seek(animaciones.current_animation_length, true)
 	animaciones.pause()
-	_ubicar_agarre(asa)
+	_ubicar_agarre(asa, fino)
 	pose_transporte.tomar_pose(asa, fino)
 
-func _ubicar_agarre(asa: bool) -> void:
+func _ubicar_agarre(asa: bool, fino := false) -> void:
 	var esqueleto := agarre_mano.get_parent() as Skeleton3D
 	var nudillo := esqueleto.find_bone("mixamorig_RightHandMiddle1")
-	if nudillo >= 0:
-		punto_agarre.position = esqueleto.get_bone_rest(nudillo).origin * (1.0 if asa else 0.65)
+	if nudillo < 0:
+		return
+	var medio := esqueleto.get_bone_rest(nudillo).origin
+	punto_agarre.position = medio * (1.0 if asa else 0.65)
+	if not fino:
+		return
+	# Acercar la pieza al hueco que queda entre los dedos y el pulgar.
+	var indice := esqueleto.find_bone("mixamorig_RightHandIndex1")
+	var menique := esqueleto.find_bone("mixamorig_RightHandPinky1")
+	if indice >= 0 and menique >= 0:
+		var eje := esqueleto.get_bone_rest(indice).origin - esqueleto.get_bone_rest(menique).origin
+		punto_agarre.position = medio * 1.08 + eje.cross(medio).normalized() * medio.length() * 0.17
 
 func reproducir(clave: String, mezcla := -1.0) -> void:
 	var animacion := Partida.animacion(animaciones, clave)

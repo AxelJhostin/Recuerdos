@@ -7,6 +7,10 @@ size = Vector3(0.380000, 0.055800, 0.300000)
 
 [node name="Album familiar" type="Node3D" groups=["objetos_transportables"]]
 
+[node name="ContactoMano" type="Marker3D" parent="."]
+position = Vector3(0.177, -0.003, 0)
+rotation = Vector3(0, 0, -0.977384)
+
 [node name="Modelo" parent="." instance=ExtResource("modelo")]
 
 [node name="ZonaInteraccion" type="Area3D" parent="." groups=["objetos_detectables"]]
