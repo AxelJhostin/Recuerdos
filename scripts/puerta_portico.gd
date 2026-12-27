@@ -10,6 +10,7 @@ const Sonidos := preload("res://scripts/sonidos.gd")
 
 const APERTURA := deg_to_rad(96.0)
 const DURACION := 0.85
+var sentido := 1.0
 var abierta := false
 var progreso := 0.0
 
@@ -18,6 +19,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	for cuerpo in umbral.get_overlapping_bodies():
 		if cuerpo is Jugadora and cuerpo.is_physics_processing() and not cuerpo.sentada:
+			# Abrir alejando la hoja del personaje. Mantener el mismo arco
+			# si se invierte la marcha antes de cerrar del todo.
+			if progreso == 0.0:
+				sentido = -1.0 if to_local(cuerpo.global_position).z > bisagra.z else 1.0
 			abierta = not abierta
 			get_viewport().set_input_as_handled()
 			return
@@ -26,7 +31,7 @@ func _physics_process(delta: float) -> void:
 	var siguiente := move_toward(progreso, 1.0 if abierta else 0.0, delta / DURACION)
 	if siguiente == progreso:
 		return
-	var angulo := APERTURA * smoothstep(0.0, 1.0, siguiente)
+	var angulo := sentido * APERTURA * smoothstep(0.0, 1.0, siguiente)
 	var giro := Transform3D(Basis(Vector3.UP, angulo), bisagra)
 	var consulta := PhysicsShapeQueryParameters3D.new()
 	consulta.shape = hoja.shape

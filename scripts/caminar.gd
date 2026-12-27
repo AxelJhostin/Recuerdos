@@ -44,9 +44,7 @@ func _ready() -> void:
 	var esqueleto := agarre_mano.get_parent() as Skeleton3D
 	pose_transporte.active = false
 	esqueleto.add_child(pose_transporte)
-	var nudillo := esqueleto.find_bone("mixamorig_RightHandMiddle1")
-	if nudillo >= 0:
-		punto_agarre.position = esqueleto.get_bone_rest(nudillo).origin * 0.65
+	_ubicar_agarre(false)
 	personaje.add_child(soporte_objeto)
 	soporte_objeto.global_position = punto_agarre.global_position
 	var seguimiento := RemoteTransform3D.new()
@@ -102,7 +100,7 @@ func _actualizar_pasos(corriendo: bool, avance: float) -> void:
 		paso.volume_db = -1.0 if corriendo else -5.0
 		paso.play()
 
-func preparar_transporte() -> void:
+func preparar_transporte(asa: bool, fino: bool) -> void:
 	# Los dos modelos comparten este clip con los brazos relajados.
 	var pose := Partida.animacion(animaciones, "pose_transporte")
 	if pose.is_empty():
@@ -110,7 +108,14 @@ func preparar_transporte() -> void:
 	animaciones.play(pose, 0.0)
 	animaciones.seek(animaciones.current_animation_length, true)
 	animaciones.pause()
-	pose_transporte.tomar_pose()
+	_ubicar_agarre(asa)
+	pose_transporte.tomar_pose(asa, fino)
+
+func _ubicar_agarre(asa: bool) -> void:
+	var esqueleto := agarre_mano.get_parent() as Skeleton3D
+	var nudillo := esqueleto.find_bone("mixamorig_RightHandMiddle1")
+	if nudillo >= 0:
+		punto_agarre.position = esqueleto.get_bone_rest(nudillo).origin * (1.0 if asa else 0.65)
 
 func reproducir(clave: String, mezcla := -1.0) -> void:
 	var animacion := Partida.animacion(animaciones, clave)

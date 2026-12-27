@@ -23,10 +23,12 @@ func _physics_process(delta: float) -> void:
 	estaba_sentada = jugadora.sentada
 	var altura_objetivo := 1.05 if jugadora.sentada else altura
 	var suavizado := 1.0 - exp(-suavidad_seguimiento * delta)
-	global_position = global_position.lerp(jugadora.global_position + Vector3.UP * altura_objetivo, suavizado)
+	var pivote := global_position.lerp(jugadora.global_position + Vector3.UP * altura_objetivo, suavizado)
+	global_position = global_position.move_toward(pivote, 4.0 * delta)
 	var giro := 1.0 - exp(-(3.0 if jugadora.sentada else suavidad_giro) * delta)
 	var angulo := diagonal_asiento if jugadora.sentada else PI
-	rotation.y = lerp_angle(rotation.y, jugadora.personaje.global_rotation.y + angulo, giro)
+	var destino_giro := jugadora.personaje.global_rotation.y + angulo
+	rotation.y += clampf(angle_difference(rotation.y, destino_giro) * giro, -3.6 * delta, 3.6 * delta)
 	rotation.x = lerp_angle(rotation.x, -0.16 if jugadora.sentada else -0.12, giro)
 	# Recoge el brazo antes de que la órbita alcance la hoja o la jamba.
 	var objetivo := 2.4 if jugadora.sentada else distancia_normal
@@ -34,8 +36,21 @@ func _physics_process(delta: float) -> void:
 		var separacion := global_position - umbral.global_position
 		var mezcla := smoothstep(1.5, 4.0, Vector2(separacion.x, separacion.z).length())
 		objetivo = minf(objetivo, lerpf(1.0, distancia_normal, mezcla))
-	# Al librar una esquina, recuperar el encuadre a velocidad limitada.
-	spring_length = minf(objetivo, get_hit_length() + 3.0 * delta)
+	# Anticipar la esquina durante el giro antes de que SpringArm recorte
+	# toda la distancia de golpe. El brazo conserva la colisión definitiva.
+	var pendiente := angle_difference(rotation.y, destino_giro)
+	if absf(pendiente) > 0.01:
+		var espacio := get_world_3d().direct_space_state
+		var arco := clampf(pendiente, -0.42, 0.42)
+		for fraccion in [0.25, 0.5, 0.75, 1.0]:
+			var direccion := global_basis.z.rotated(Vector3.UP, arco * fraccion)
+			var rayo := PhysicsRayQueryParameters3D.create(global_position,
+					global_position + direccion * objetivo, collision_mask, [jugadora.get_rid()])
+			var golpe := espacio.intersect_ray(rayo)
+			if not golpe.is_empty():
+				objetivo = minf(objetivo, maxf(0.0, global_position.distance_to(golpe.position) - margin))
+	var actual := get_hit_length()
+	spring_length = move_toward(actual, objetivo, (5.0 if objetivo < actual else 3.0) * delta)
 
 
 func _elegir_diagonal() -> float:

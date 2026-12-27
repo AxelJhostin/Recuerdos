@@ -178,7 +178,7 @@ func _recoger_objeto(area: Area3D) -> void:
 	padre_original = objeto.get_parent_node_3d()
 	base_original = objeto.global_basis
 	var contacto := objeto.get_node_or_null("ContactoMano") as Marker3D
-	jugadora.preparar_transporte()
+	jugadora.preparar_transporte(objeto.is_in_group("con_asa"), limites_objeto.size.y < 0.06)
 	objeto.reparent(jugadora.soporte_objeto, true)
 	# Mantener la vertical al caminar. El marcador orienta el asa hacia la palma.
 	var orientacion := contacto.basis.inverse() if contacto else Basis.IDENTITY

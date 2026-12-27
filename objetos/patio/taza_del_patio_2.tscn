@@ -5,7 +5,7 @@
 [sub_resource type="BoxShape3D" id="Deteccion"]
 size = Vector3(0.159790, 0.114000, 0.121581)
 
-[node name="Taza del patio 2" type="Node3D" groups=["objetos_transportables"]]
+[node name="Taza del patio 2" type="Node3D" groups=["con_asa", "objetos_transportables"]]
 
 [node name="ContactoMano" type="Marker3D" parent="."]
 position = Vector3(0.075, 0.003, 0)
