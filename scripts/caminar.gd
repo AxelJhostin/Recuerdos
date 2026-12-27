@@ -22,6 +22,9 @@ const Sonidos := preload("res://scripts/sonidos.gd")
 
 ## Sigue la palma, pero conserva la vertical del personaje al caminar o correr.
 var soporte_objeto := Node3D.new()
+var volumen_carga: PhysicsShapeQueryParameters3D
+var centro_carga: Vector3
+var centro_reposo: Vector3
 var pose_transporte := preload("res://scripts/pose_transporte.gd").new()
 
 var anim_caminar: StringName
@@ -65,10 +68,16 @@ func _physics_process(delta: float) -> void:
 		if giro != 0.0 or avance != 0.0:
 			levantarse()
 		return
-	personaje.rotate_y(deg_to_rad(grados_giro_por_segundo) * giro * delta)
+	if volumen_carga and not animaciones.is_playing():
+		_guardar_reposo_carga()
+	var angulo := deg_to_rad(grados_giro_por_segundo) * giro * delta
+	if not volumen_carga or not _giro_bloqueado(angulo):
+		personaje.rotate_y(angulo)
 	var movimiento := personaje.global_basis.z.normalized() * avance
 	var corriendo := Input.is_action_pressed("correr")
 	var velocidad_actual := velocidad_carrera if corriendo else velocidad
+	if volumen_carga and avance != 0:
+		velocidad_actual *= _fraccion_libre(movimiento * velocidad_actual * delta)
 	velocity.x = movimiento.x * velocidad_actual
 	velocity.z = movimiento.z * velocidad_actual
 	if is_on_floor():
@@ -76,6 +85,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity += get_gravity() * delta
 	move_and_slide()
+	if is_zero_approx(velocidad_actual):
+		avance = 0.0
 	_actualizar_pasos(corriendo, avance)
 	if avance != 0.0:
 		var animacion := anim_correr if corriendo and not anim_correr.is_empty() else anim_caminar
@@ -99,6 +110,56 @@ func _actualizar_pasos(corriendo: bool, avance: float) -> void:
 		paso.pitch_scale = randf_range(0.94, 1.06)
 		paso.volume_db = -1.0 if corriendo else -5.0
 		paso.play()
+
+# La caja sigue la palma y gira con el personaje. No altera la posición del asa.
+func medir_carga(limites: AABB) -> void:
+	var caja := BoxShape3D.new()
+	caja.size = limites.size.max(Vector3.ONE * 0.01)
+	centro_carga = limites.get_center()
+	volumen_carga = PhysicsShapeQueryParameters3D.new()
+	volumen_carga.shape = caja
+	volumen_carga.collision_mask = collision_mask
+	volumen_carga.exclude = [get_rid()]
+	_guardar_reposo_carga()
+
+func _guardar_reposo_carga() -> void:
+	var mano := soporte_objeto.global_position - global_position
+	centro_reposo = personaje.global_basis.orthonormalized().inverse() * mano + centro_carga
+
+func _posicion_carga() -> Transform3D:
+	var base := personaje.global_basis.orthonormalized()
+	return Transform3D(base, soporte_objeto.global_position + base * centro_carga)
+
+func _giro_bloqueado(angulo: float) -> bool:
+	if is_zero_approx(angulo):
+		return false
+	var espacio := get_world_3d().direct_space_state
+	var actual := _posicion_carga()
+	var giro := Basis(Vector3.UP, angulo)
+	var centro := global_position + giro * (actual.origin - global_position)
+	volumen_carga.motion = Vector3.ZERO
+	volumen_carga.transform = Transform3D(giro * actual.basis, centro)
+	if espacio.intersect_shape(volumen_carga, 1).is_empty():
+		return false
+	# Si ya había contacto al recoger, permitir que el personaje se aparte.
+	volumen_carga.transform = actual
+	return espacio.intersect_shape(volumen_carga, 1).is_empty()
+
+func _fraccion_libre(paso: Vector3) -> float:
+	volumen_carga.transform = _posicion_carga()
+	# Reservar espacio para el movimiento de la mano entre pasos.
+	var distancia := paso.length()
+	if is_zero_approx(distancia):
+		return 0.0
+	const MARGEN_MANO := 0.05
+	volumen_carga.motion = paso.normalized() * (distancia + MARGEN_MANO)
+	var espacio := get_world_3d().direct_space_state
+	var libre := espacio.cast_motion(volumen_carga)[0]
+	# Al frenar, la mano vuelve a la pose de reposo. Reservar también ese espacio.
+	var base := volumen_carga.transform.basis
+	volumen_carga.transform = Transform3D(base, global_position + base * centro_reposo)
+	libre = minf(libre, espacio.cast_motion(volumen_carga)[0])
+	return clampf((libre * (distancia + MARGEN_MANO) - MARGEN_MANO) / distancia, 0.0, 1.0)
 
 func preparar_transporte(asa: bool, fino: bool) -> void:
 	# Los dos modelos comparten este clip con los brazos relajados.

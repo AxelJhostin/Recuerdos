@@ -190,6 +190,8 @@ func _recoger_objeto(area: Area3D) -> void:
 		var borde := objeto.global_basis.x.normalized() * maxf(0.0, limites_objeto.size.x * 0.5 - 0.015)
 		var apoyo := limites.get_center() + borde + Vector3.UP * limites.size.y * 0.25
 		objeto.global_position += jugadora.soporte_objeto.global_position - apoyo
+	var marco := Transform3D(personaje.global_basis.orthonormalized(), jugadora.soporte_objeto.global_position)
+	jugadora.medir_carga(_limites_visibles(objeto, marco.inverse()))
 	Sonidos.accion(self, Sonidos.RECOGER)
 	_actualizar_indicacion()
 
@@ -198,11 +200,11 @@ func _direccion_frente() -> Vector3:
 	frente.y = 0.0
 	return frente.normalized() if frente.length_squared() > 0.001 else Vector3.FORWARD
 
-func _limites_visibles(objeto: Node3D) -> AABB:
+func _limites_visibles(objeto: Node3D, espacio := Transform3D.IDENTITY) -> AABB:
 	var limites := AABB()
 	for malla: MeshInstance3D in objeto.find_children("*", "MeshInstance3D", true, false):
 		if malla.mesh and malla.is_visible_in_tree():
-			var caja := malla.global_transform * malla.get_aabb()
+			var caja := espacio * malla.global_transform * malla.get_aabb()
 			limites = limites.merge(caja) if limites.has_surface() else caja
 	return limites
 
@@ -218,12 +220,19 @@ func _colocar_objeto() -> void:
 	if not is_instance_valid(objeto_en_manos):
 		return
 	var espacio := get_world_3d().direct_space_state
-	var distancia := 0.55 + maxf(limites_objeto.size.x, limites_objeto.size.z) * 0.5
+	var ancho := maxf(limites_objeto.size.x, limites_objeto.size.z)
 	var frente := _direccion_frente()
-	var centro_destino := _buscar_apoyo(espacio, jugadora.global_position + frente * distancia)
-	# Junto a un desnivel, probar un apoyo algo más próximo sin cruzar obstáculos.
-	if not centro_destino.is_finite() and maxf(limites_objeto.size.x, limites_objeto.size.z) > 0.7:
-		centro_destino = _buscar_apoyo(espacio, jugadora.global_position + frente * (distancia - 0.22))
+	var destino := jugadora.global_position + frente * (0.55 + ancho * 0.5)
+	var centro_destino := _buscar_apoyo(espacio, destino)
+	# Una taza puede coincidir con la junta entre dos baldosas.
+	if not centro_destino.is_finite() and ancho < 0.3:
+		var lateral := frente.cross(Vector3.UP) * 0.12
+		for ajuste in [-lateral, lateral]:
+			centro_destino = _buscar_apoyo(espacio, destino + ajuste)
+			if centro_destino.is_finite():
+				break
+	elif not centro_destino.is_finite() and ancho > 0.7:
+		centro_destino = _buscar_apoyo(espacio, destino - frente * 0.22)
 	if not centro_destino.is_finite():
 		_actualizar_indicacion()
 		return
@@ -232,6 +241,7 @@ func _colocar_objeto() -> void:
 	objeto_en_manos.global_transform = Transform3D(base_original, centro_destino - centro_relativo)
 	padre_original = null
 	jugadora.pose_transporte.active = false
+	jugadora.volumen_carga = null
 	if cuerpo_en_manos:
 		cuerpo_en_manos.collision_layer = capa_original
 		cuerpo_en_manos.collision_mask = mascara_original
@@ -253,18 +263,26 @@ func _buscar_apoyo(espacio: PhysicsDirectSpaceState3D, centro: Vector3) -> Vecto
 	if not espacio.intersect_ray(paso).is_empty():
 		mensaje_colocacion = "Busca un lugar libre para colocarlo"
 		return Vector3.INF
-	var desde := Vector3(centro.x, jugadora.global_position.y + 2.5, centro.z)
 	var hasta := Vector3(centro.x, jugadora.global_position.y - 1.5, centro.z)
-	var suelo := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(desde, hasta, 1, excluir))
-	if suelo.is_empty() or suelo.normal.y < 0.7:
+	var suelo := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(fin, hasta, 1, excluir))
+	if suelo.is_empty() or suelo.normal.y < 0.95:
 		mensaje_colocacion = "Busca una superficie para colocarlo"
 		return Vector3.INF
 	if suelo.collider.get_parent().is_in_group(GRUPO_TRANSPORTABLE):
 		mensaje_colocacion = "Ya hay un objeto en ese lugar"
 		return Vector3.INF
+	# Verificar el apoyo alrededor del centro antes de soltar el objeto.
+	var radio := limites_objeto.size * 0.38
+	for esquina in [Vector3(1, 0, 1), Vector3(-1, 0, 1), Vector3(1, 0, -1), Vector3(-1, 0, -1)]:
+		var punto: Vector3 = suelo.position + esquina * radio
+		var margen := Vector3.UP * 0.025
+		var apoyo := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(punto + margen, punto - margen, 1, excluir))
+		if apoyo.is_empty() or apoyo.normal.y < 0.95 or apoyo.collider.get_parent().is_in_group(GRUPO_TRANSPORTABLE):
+			mensaje_colocacion = "Busca una superficie plana con más espacio"
+			return Vector3.INF
 	var centro_destino := Vector3(centro.x, suelo.position.y + limites_objeto.size.y * 0.5, centro.z)
 	var caja := BoxShape3D.new()
-	caja.size = Vector3(maxf(0.02, limites_objeto.size.x - 0.04), maxf(0.02, limites_objeto.size.y - 0.04), maxf(0.02, limites_objeto.size.z - 0.04))
+	caja.size = (limites_objeto.size - Vector3.ONE * 0.004).max(Vector3.ONE * 0.01)
 	var consulta := PhysicsShapeQueryParameters3D.new()
 	consulta.shape = caja
 	# La caja mínima de un recuerdo fino puede ser más alta que la malla.
@@ -273,7 +291,7 @@ func _buscar_apoyo(espacio: PhysicsDirectSpaceState3D, centro: Vector3) -> Vecto
 	centro_consulta.y = maxf(centro_consulta.y, suelo.position.y + caja.size.y * 0.5 + 0.002)
 	consulta.transform = Transform3D(Basis.IDENTITY, centro_consulta)
 	consulta.collision_mask = 1 | 8 | 16
-	consulta.exclude = excluir
+	consulta.exclude = [cuerpo_en_manos.get_rid()] if cuerpo_en_manos else []
 	if not espacio.intersect_shape(consulta, 1).is_empty():
 		mensaje_colocacion = "Busca un lugar libre para colocarlo"
 		return Vector3.INF
