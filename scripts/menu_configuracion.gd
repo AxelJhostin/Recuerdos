@@ -29,6 +29,8 @@ var etiqueta_musica: Label
 var fichas: Dictionary = {}  # clave -> {miniatura, estado, quitar}
 var _predeterminadas: Dictionary = {}
 var _clave_pendiente := ""
+var boton_restablecer: Button
+var _confirmar_restablecer := false
 var _foco_anterior: Control
 var rejilla: GridContainer
 const FOCO_AUDIO := preload("res://audio/interfaz/foco.wav")
@@ -309,11 +311,12 @@ func _crear_pestana_cuadros() -> Control:
 	for datos in Configuracion.CUADROS:
 		rejilla.add_child(_crear_ficha(datos))
 
-	var restablecer := _boton("Restablecer fotos y textos", NARANJA)
-	restablecer.tooltip_text = "Restaurar las imágenes y borrar las descripciones. Las voces se conservan."
-	restablecer.size_flags_horizontal = Control.SIZE_SHRINK_END
-	restablecer.pressed.connect(_restablecer_cuadros)
-	caja.add_child(restablecer)
+	boton_restablecer = _boton("Restablecer fotos y textos", NARANJA)
+	boton_restablecer.tooltip_text = "Restaurar las imágenes y borrar las descripciones. Las voces se conservan."
+	boton_restablecer.size_flags_horizontal = Control.SIZE_SHRINK_END
+	boton_restablecer.pressed.connect(_restablecer_cuadros)
+	boton_restablecer.focus_exited.connect(_pedir_confirmacion.bind(false))
+	caja.add_child(boton_restablecer)
 	return margen
 
 func _crear_ficha(datos: Dictionary) -> Control:
@@ -419,8 +422,17 @@ func _descripcion_editada(clave: String) -> void:
 	ficha["guardar"].disabled = false
 	ficha["guardar"].text = "Guardar"
 
+## El primer clic pregunta en el propio botón; salir de él cancela.
+func _pedir_confirmacion(valor: bool) -> void:
+	_confirmar_restablecer = valor
+	boton_restablecer.text = "¿Borrar las 8 fotos y textos? Confirmar" if valor else "Restablecer fotos y textos"
+
 func _restablecer_cuadros() -> void:
 	sonar(CONFIRMAR_AUDIO)
+	if not _confirmar_restablecer:
+		_pedir_confirmacion(true)
+		return
+	_pedir_confirmacion(false)
 	for clave in fichas:
 		fichas[clave]["pendiente"] = false
 		fichas[clave]["guardar"].text = "Guardar"
@@ -432,8 +444,14 @@ func _guardar_descripcion(clave: String) -> void:
 	var ficha: Dictionary = fichas[clave]
 	ficha["pendiente"] = false
 	Configuracion.establecer_descripcion(clave, ficha["descripcion"].text)
-	ficha["guardar"].text = "Guardada ✓"
-	sonar(GUARDAR_AUDIO)
+	var guardada := Configuracion.error_guardado == OK
+	if not guardada:
+		ficha["pendiente"] = true
+		ficha["guardar"].disabled = false
+	ficha["guardar"].text = "Guardada ✓" if guardada else "Reintentar"
+	aviso.text = "" if guardada else "No se pudo guardar la descripción. Revisa el espacio disponible e intenta de nuevo."
+	aviso.visible = not guardada
+	sonar(GUARDAR_AUDIO if guardada else ERROR_AUDIO)
 
 func _actualizar_descripcion(clave: String) -> void:
 	if not fichas.has(clave):

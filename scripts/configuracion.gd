@@ -55,6 +55,9 @@ var _atenuacion := 0.0
 var _fundido: Tween
 var _archivo := ConfigFile.new()
 var _cerrando := false
+## Resultado del último guardar(). El menú lo consulta para avisar.
+var error_guardado := OK
+var _musica_ilegible := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -120,7 +123,8 @@ func textura(clave: String) -> Texture2D:
 		var imagen := Image.load_from_file(imagenes[clave])
 		if imagen == null or imagen.is_empty():
 			push_warning("No se pudo leer la imagen de %s; se usa la predeterminada." % clave)
-			imagenes.erase(clave)
+			# Se conserva la referencia: guardar otro ajuste no debe perder la foto.
+			_texturas[clave] = null
 			return null
 		imagen.generate_mipmaps()
 		_texturas[clave] = ImageTexture.create_from_image(imagen)
@@ -146,7 +150,7 @@ func asignar_imagen(clave: String, ruta: String) -> String:
 	_texturas.erase(clave)
 	guardar()
 	cuadro_cambiado.emit(clave)
-	return ""
+	return "" if error_guardado == OK else "La imagen se ve ahora, pero no se pudo guardar. Revisa el espacio disponible."
 
 func quitar_imagen(clave: String) -> void:
 	if not imagenes.has(clave):
@@ -219,13 +223,22 @@ func asignar_musica(ruta: String) -> String:
 	if _cargar_audio(ruta) == null:
 		return "No se pudo abrir la canción."
 	var destino := "user://musica_personal." + extension
-	if FileAccess.file_exists(musica_personal) and musica_personal != destino:
-		DirAccess.remove_absolute(musica_personal)
-	if DirAccess.copy_absolute(ruta, destino) != OK:
+	# La canción anterior se retira solo cuando la nueva ya está en su sitio.
+	var temporal := "user://musica_nueva." + extension
+	var error := DirAccess.copy_absolute(ruta, temporal)
+	if error == OK:
+		error = DirAccess.rename_absolute(temporal, destino)
+	if error != OK:
+		DirAccess.remove_absolute(temporal)
 		return "No se pudo guardar la canción."
+	var anterior := musica_personal
 	musica_personal = destino
 	guardar()
 	_poner_musica()
+	if error_guardado != OK:
+		return "La canción suena ahora, pero no se pudo guardar. Revisa el espacio disponible."
+	if anterior != destino and FileAccess.file_exists(anterior):
+		DirAccess.remove_absolute(anterior)
 	return ""
 
 func quitar_musica() -> void:
@@ -237,6 +250,8 @@ func quitar_musica() -> void:
 	_poner_musica()
 
 func nombre_musica() -> String:
+	if _musica_ilegible:
+		return "Predeterminada (no se pudo abrir tu canción)"
 	return "Predeterminada" if musica_personal.is_empty() else "Canción personal (%s)" % musica_personal.get_extension().to_upper()
 
 func _aplicar_volumen() -> void:
@@ -271,11 +286,12 @@ func _mezclar_fondo() -> void:
 
 func _poner_musica() -> void:
 	var stream: AudioStream = null
+	_musica_ilegible = false
 	if not musica_personal.is_empty():
 		stream = _cargar_audio(musica_personal)
 		if stream == null:
 			push_warning("No se pudo cargar la canción personal; se usa la predeterminada.")
-			musica_personal = ""
+			_musica_ilegible = true
 	if stream == null:
 		stream = (load(MUSICA_PREDETERMINADA) as AudioStream).duplicate()
 	_repetir(stream)
@@ -334,24 +350,38 @@ func guardar() -> void:
 	var error := _archivo.save(temporal)
 	if error == OK:
 		error = DirAccess.rename_absolute(temporal, ARCHIVO)
+	error_guardado = error
 	if error != OK:
 		push_error("No se pudieron guardar las preferencias: " + error_string(error))
 
 func _cargar() -> void:
-	if _archivo.load(ARCHIVO) != OK:
+	var error := _archivo.load(ARCHIVO)
+	if error != OK:
+		if error != ERR_FILE_NOT_FOUND:
+			# El próximo guardado lo reemplazaría; se aparta para poder recuperarlo.
+			DirAccess.copy_absolute(ARCHIVO, ARCHIVO + ".respaldo")
 		return
 	volumen_general = _leer_volumen("volumen_general")
 	volumen_musica = _leer_volumen("volumen_musica")
 	volumen_voz = _leer_volumen("volumen_voz")
 	volumen_efectos = _leer_volumen("volumen_efectos")
-	controles_grandes = _archivo.get_value("interfaz", "controles_grandes", false) == true
-	silencio = _archivo.get_value("sonido", "silencio", silencio)
-	musica_personal = _archivo.get_value("sonido", "musica_personal", "")
-	var guardadas: Dictionary = _archivo.get_value("cuadros", "imagenes", {})
-	descripciones = _archivo.get_value("cuadros", "descripciones", {})
-	for clave in guardadas:
-		if FileAccess.file_exists(guardadas[clave]):
-			imagenes[clave] = guardadas[clave]
+	controles_grandes = _leer("interfaz", "controles_grandes", false)
+	silencio = _leer("sonido", "silencio", false)
+	musica_personal = _leer("sonido", "musica_personal", "")
+	imagenes = _solo_textos(_leer("cuadros", "imagenes", {}))
+	descripciones = _solo_textos(_leer("cuadros", "descripciones", {}))
+
+## Un valor ausente o de otro tipo se sustituye sin afectar a los demás.
+func _leer(seccion: String, clave: String, defecto: Variant) -> Variant:
+	var valor: Variant = _archivo.get_value(seccion, clave, defecto)
+	return valor if typeof(valor) == typeof(defecto) else defecto
+
+func _solo_textos(datos: Dictionary) -> Dictionary:
+	var validos := {}
+	for clave in datos:
+		if clave is String and datos[clave] is String:
+			validos[clave] = datos[clave]
+	return validos
 
 func _leer_volumen(clave: String) -> float:
 	var valor: Variant = _archivo.get_value("sonido", clave, 1.0)
