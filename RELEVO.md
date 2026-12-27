@@ -6,7 +6,7 @@
 
 Trabajar desde `~/Recuerdos-Integracion-01` en `integracion/recuerdos-01`. Ya se integró `ef11541` en `2f03175`, se conservó la revisión de Sol en `a2b0456` y se ajustaron la guía, los nombres y el cierre en `f1b9b22`. El árbol local de main conserva cambios sin confirmar. No duplicar los cambios de Sol al actualizar main.
 
-La tercera ronda de Opus está en `opus/robustez-experiencia`. Esperar su SHA antes de incorporarla. Revisar el diff desde `ef11541` y repetir la fase conjunta en esta misma rama. La publicación y el ZIP final siguen pendientes. Este estado sustituye las instrucciones de arranque inicial que siguen.
+La tercera ronda de Opus (`8719887`) ya se integró en `988a25e`. El siguiente bloque de Opus se desarrolla en `opus/estabilizacion-final`. Revisar su entrega desde `8719887` cuando se confirme el SHA. No generar ZIP. La publicación sigue pendiente de indicación de Axel. Las instrucciones iniciales de creación de ramas ya se completaron.
 
 ## Mensaje para Sol
 
@@ -149,3 +149,11 @@ Usar el ZIP preparado por Sol desde el commit integrado. Extraerlo en otra carpe
 5. **Accesibilidad en ventana.** Recorrer inicio, pausa, ajustes y cuadros con Tab, Mayús + Tab, flechas, Intro, K, Esc y ratón. Revisar el foco visible, el contraste, los pictogramas, el texto grande y los avisos con el sonido silenciado en 800 × 450, 1440 × 810 y maximizada. Volver a activar el sonido y comprobar un solo tono por acción. En maximizada, repetir la apertura y cancelación del selector de archivos.
 
 Para cada pasada, anotar el ZIP y el SHA, la versión y compilación de Windows, la versión de Godot, el renderizador y la resolución. Por cada caso, registrar personaje cuando corresponda, pasos, resultado esperado y observado, y estado (pasa, falla o pendiente). Adjuntar el primer mensaje de error o evidencia de los fallos reproducibles. La validación de Windows para la entrega corresponde al SHA integrado.
+
+### Comprobaciones adicionales de Windows tras la tercera ronda
+
+En una copia y un perfil desechables, con imágenes ficticias, repetir los casos 11 a 13 de [las pruebas de Opus](pruebas/opus/LEEME.md).
+
+- Con el selector de imagen abierto, intentar elegir otra foto desde otra ficha. Debe quedar un solo selector.
+- Escribir un texto sin pulsar **Guardar texto**, cerrar el juego con la X y volver a abrirlo. Debe conservarse.
+- Reemplazar una foto de prueba y terminar únicamente el proceso de esa copia de prueba desde el Administrador de tareas justo después de confirmar. Al reiniciar debe estar la foto anterior o la nueva. Un marco vacío indica fallo.

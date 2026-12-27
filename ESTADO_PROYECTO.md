@@ -4,11 +4,19 @@
 
 Los ocho cuadros admiten una voz local opcional. Consulta la [guía para repartir las pruebas o abrir un chat nuevo](GUIA_EQUIPO.md).
 
+## Tercera ronda y física de objetos
+
+La rama `integracion/recuerdos-01` incorpora la entrega de Opus `8719887`. En macOS con Godot 4.7.2 pasaron 324 comprobaciones en 22 ejecuciones de protección de datos, acciones simultáneas, audio, preferencias y cierre. Se usaron perfiles aislados y datos sintéticos. Falta la validación real de Windows y micrófono. La prueba de disco lleno y los cortes forzados de Opus no se repitieron en esta integración.
+
+En la prueba con ambos personajes, la bandeja atravesaba un muro lateral al correr y podía soltarse con media base fuera de la mesa. Ahora se comprueba el espacio que ocupa al desplazarse, frenar y girar. Para colocarla se solicita apoyo en cinco puntos y se rechaza una superficie ocupada. Los objetos pequeños pueden desplazarse hasta 12 cm hacia un lado para evitar una junta. Una caja aproxima el volumen visible, así que en macetas con hojas puede limitar el paso antes de que toque la parte sólida.
+
+Para repetir en una copia importada con perfil de prueba, ejecutar `godot --headless --max-fps 60 --script res://pruebas/codex/fisica_objetos.gd`. También se verifican los 31 transportables por personaje en `seleccion.gd` y el recorrido continuo en `recorrido.gd`. La prueba específica de colisión contra el muro usa la bandeja.
+
 ## Integración de la segunda ronda
 
 En la rama `integracion/recuerdos-01`, el recorrido y la selección terminaron con cero fallos con ambos personajes. Se verificaron los nombres de los ocho cuadros al observarlos. La guía en 800 × 450 usa pictogramas de unos 20 px y título de 13 px con el tamaño normal. Las pruebas de contraste y capturas pasaron con letra normal y grande en esa resolución.
 
-El cierre normal de ambos guiones usa la notificación de cierre de ventana. Los registros detallados terminaron sin los avisos de recursos de las pruebas anteriores. Si una comprobación falla, el guion devuelve 1. Se probaron la mezcla y las tomas con datos sintéticos. La tercera ronda de Opus queda fuera de esta revisión.
+El cierre normal de ambos guiones usa la notificación de cierre de ventana. Los registros detallados terminaron sin los avisos de recursos de las pruebas anteriores. Si una comprobación falla, el guion devuelve 1. Se probaron la mezcla y las tomas con datos sintéticos. Estas mediciones iniciales preceden a la tercera ronda.
 
 ## Próximas prioridades del juego
 
@@ -61,7 +69,7 @@ Se probó en Godot 4.7.2 con audio de prueba y salida simulada. Se verificaron l
 
 1. Axel confirmó la grabación con micrófono y la recuperación al reiniciar. Revisar la nueva mezcla con voces reales, el permiso denegado y la claridad frente a la radio. Probar **R** durante la inspección y el control **Voz de los cuadros** al escuchar una toma.
 2. Repetir el recorrido completo con ambos personajes, revisar cámara, colisiones, animaciones e interfaz en dos tamaños de ventana y registrar errores reproducibles.
-3. Regenerar el ZIP después de integrar los cambios de audio y accesibilidad. Para el video continuo con sonido y enlace público, usar material de demostración autorizado. Las voces locales se configuran en el equipo donde se graba.
+3. Para el video continuo con sonido y enlace público, usar material de demostración autorizado. Las voces locales se configuran en el equipo donde se graba.
 
 El juego ya marca el objetivo de E con un contorno dorado. La guía identifica la acción disponible y Tab permite cambiar de objeto. El menú incorpora cuatro tonos y conserva los avisos visuales.
 
@@ -84,7 +92,7 @@ El enunciado pide una interfaz completa en el lobby y durante la partida, contro
 
 1. Probar una partida continua con cada personaje desde el lobby. Revisar el selector de imágenes y canciones, la radio, los cuadros y los asientos con teclado y ratón.
 2. Se revisaron la interfaz en 800×450 y la lectura de cuadros también en 1440×810. Se comprobaron el foco en los volúmenes, el ajuste de texto grande y el desplazamiento con W y S. Queda validar con jugadores la comprensión de pictogramas y la comodidad de lectura, también en silencio.
-3. Repetir en Windows la importación del ZIP del equipo desde una carpeta nueva, sin caché ni preferencias previas.
+3. Repetir en Windows la importación de la revisión integrada desde una carpeta nueva, sin caché ni preferencias previas.
 4. Grabar el recorrido continuo con audio y comprobar el acceso público al enlace. Preparar el PDF institucional con capturas del lobby, HUD y autoloads, fragmentos comentados, explicación técnica, enlace, conclusiones y bibliografía. Entregar el PDF fuera del ZIP.
 
 El menú de pausa permite continuar, configurar, volver a elegir personaje y salir. Se probó con teclado y ambos personajes en Godot sin ventana, incluida la pausa durante una inspección. Se revisó el menú en 800×450 y la confirmación en 1280×720. El cierre desde Salir del juego detiene el audio antes de terminar.
