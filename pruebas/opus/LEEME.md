@@ -25,9 +25,35 @@ Godot --headless --verbose --path <copia> --script res://pruebas/opus/ejecutar.g
 | `sonidos_menu` | | Un solo tono por acción y confirmaciones por escrito |
 | `contraste` | `800x450`, `1440x810` o `max` y `normal` o `grande`. Sin `--headless` | Contraste sobre píxeles, foco y pictogramas |
 | `teclado` | `800x450` y personaje | Recorrido con teclado y ratón |
+| `proteccion` | `preferencias`, `fotos`, `voces`, `cancion` o `permisos`, cada una desde un perfil vacío | Archivos cortados, vacíos, falsos, eliminados o sin permiso; versiones anteriores; independencia de los cuadros |
+| `simultaneas` | `menus`, `confirmaciones`, `archivos` o `textos`, cada una desde un perfil vacío. Después de `textos`, `textos_leer` en el mismo perfil | Teclas y clics en el mismo fotograma, Intro repetido o mantenido, dos selectores, textos y grabaciones sin guardar |
+| `uso_prolongado` | `menu`, `sonido`, `voces`, `contenido` o `partidas`, y número de tandas (5) | Memoria, objetos, nodos, huérfanos, recursos, señales, reproductores y foco por tandas |
+| `pantallas` | Tamaños separados por comas (`800x450,1024x576,max`), `normal` o `grande` y carpeta de capturas | Encaje, recortes, solapes y desplazamiento con textos extensos. Con `--headless` solo mide y no admite `max` |
 | `capturas` | `800x450`, `1440x810` o `max`, personaje, carpeta, `normal` o `grande` | Solapes y capturas. Sin `--headless` y con `--disable-vsync` |
 
 Para `antiguas`, `configuracion.cfg` debe tener `volumen_musica=0.4` y la descripción `"Texto antiguo"` del portarretrato, junto a valores de tipo equivocado (por ejemplo `silencio="no"`). Para `danado`, corta el archivo sin cerrar la llave de `descripciones`.
+
+## Disco lleno e interrupciones (macOS)
+
+Los dos guiones usan la copia temporal ya importada y nunca el perfil real.
+
+```
+pruebas/opus/volumen_pequeno.sh <Godot> <copia>
+pruebas/opus/cortes.sh <Godot> <copia> 12
+```
+
+- `volumen_pequeno.sh` crea un volumen de 24 MB, coloca ahí el perfil de pruebas, ejecuta `proteccion disco` y lo desmonta. Pide un nombre de perfil sin usar y se cancela si `user://` está en un disco mayor.
+- `cortes.sh` abre el juego guardando sin parar, mata solo ese proceso en momentos distintos y comprueba el arranque siguiente. Cada corte debe terminar en `5 correctas, 0 fallos`.
+
+## Cómo se guardan los recuerdos
+
+- Cada archivo se escribe como `.tmp`, se comprueba y después reemplaza al anterior. Godot no avisa si el disco se llena al cerrar un archivo.
+- `configuracion.cfg.copia` repite las últimas preferencias guardadas. Se usa si `configuracion.cfg` falta, está cortado o no se puede leer. El archivo dañado queda en `configuracion.cfg.respaldo`.
+- Sin copia utilizable, las fotos de `user://cuadros` y la canción guardada se vuelven a enlazar. Los textos dañados solo quedan en el respaldo.
+
+## Cómo leer las mediciones
+
+Compara tandas sucesivas. La primera carga cachés. Es una fuga si objetos, nodos, recursos o conexiones siguen subiendo a partir de la segunda. `memoria_kb` es la memoria que cuenta Godot. `residente_mb` es la que asigna el sistema, y puede subir y bajar aunque lo anterior sea estable.
 
 ## Validación manual en Windows (pendiente)
 
@@ -41,5 +67,20 @@ Anota versión de Windows, tamaño de ventana y resultado de cada paso.
 6. En Sonido → **Elegir canción…** elige `canción.mp3` y después `otra.wav`. Debe oírse cada una y verse «Tu canción (WAV)».
 7. Reinicia el juego dos veces: se conservan la foto y la canción.
 8. Mueve los originales a otra carpeta y reinicia: el juego sigue mostrando sus copias.
-9. Pulsa **Usar la original** en el cuadro y en la canción. Los archivos de `C:\Prueba niñez` siguen existiendo.
+9. Pulsa **Usar la original** en el cuadro y en la canción. El botón pregunta. Espera un segundo y púlsalo otra vez. Los archivos de `C:\Prueba niñez` siguen existiendo.
 10. Repite los pasos 2 y 3 con la ventana maximizada.
+11. Con el selector abierto, intenta pulsar otro **Elegir imagen…**. No debe abrirse un segundo selector.
+12. Escribe un texto sin pulsar **Guardar texto**, cierra el juego con la X y vuelve a abrirlo. El texto sigue ahí.
+13. Cambia una foto que ya habías elegido y cierra el juego desde el Administrador de tareas nada más confirmar. Al abrirlo debe verse la foto anterior o la nueva, nunca un cuadro vacío. En Windows, Godot retira el archivo anterior un instante antes de colocar el nuevo.
+
+## Validación con micrófono real (pendiente)
+
+Necesita a una persona que acepte grabarse. Usa un perfil de pruebas y activa `driver/enable_input` solo en esa copia.
+
+1. Graba, escucha y guarda una voz. Repite con la radio encendida junto al portarretrato: la voz debe entenderse.
+2. Graba otra y pulsa Esc. Debe preguntar antes de salir sin guardar, con el foco en **Guardar voz**.
+3. Deniega el micrófono en el sistema y graba. A los 3 segundos debe aparecer «No se oye nada. Revisa el micrófono.», y Esc debe permitir volver.
+
+## Validación con usuarios (pendiente)
+
+Las pruebas miden tamaños, contraste y comportamiento, no comprensión. Con una persona del público objetivo y su acompañante, observa sin ayudar si entiende «Usar la original», «Sí, quitar mi imagen», «No, quedarme» y «Volver (Esc)», y si encuentra cómo salir de cada pantalla.
