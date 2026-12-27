@@ -229,7 +229,6 @@ func _crear_ventana() -> void:
 	get_viewport().size_changed.connect(actualizar_ejemplo, CONNECT_DEFERRED)
 	actualizar_ejemplo.call_deferred()
 	pestanas.get_tab_bar().focus_mode = Control.FOCUS_ALL
-	pestanas.get_tab_bar().add_theme_stylebox_override("tab_focus", FOCO)
 	pestanas.set_tab_icon(PESTANA_SONIDO, Iconos.icono(Iconos.SONIDO))
 	pestanas.set_tab_icon(PESTANA_CUADROS, Iconos.icono(Iconos.CUADRO))
 	pestanas.tab_changed.connect(func(_indice: int):
@@ -634,6 +633,8 @@ func _tema() -> Theme:
 	tema.set_color("font_hovered_color", "TabContainer", CREMA)
 	tema.set_stylebox("tab_selected", "TabContainer", _estilo_pestana(VERDE))
 	tema.set_stylebox("tab_unselected", "TabContainer", _estilo_pestana(Color(0.34, 0.30, 0.26)))
+	# TabContainer impone sus estilos a la barra; el foco también va aquí.
+	tema.set_stylebox("tab_focus", "TabContainer", FOCO)
 	tema.set_stylebox("tab_hovered", "TabContainer", _estilo_pestana(Color(0.39, 0.34, 0.29)))
 	var panel := _estilo(Color(0.95, 0.89, 0.78), 10)
 	tema.set_stylebox("panel", "TabContainer", panel)

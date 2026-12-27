@@ -54,7 +54,6 @@ func _ready() -> void:
 	panel.add_child(columna)
 	titulo.text = "Partida en pausa"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titulo.add_theme_font_size_override("font_size", 26)
 	columna.add_child(titulo)
 	for lista in [opciones, confirmacion]:
 		lista.add_theme_constant_override("separation", 10)
@@ -71,6 +70,16 @@ func _ready() -> void:
 	_opcion(confirmacion, "Confirmar", Menu.NARANJA, _confirmar)
 	confirmacion.hide()
 	MenuConfiguracion.ventana.visibility_changed.connect(_actualizar)
+	get_viewport().size_changed.connect(_ajustar_texto)
+	_ajustar_texto()
+
+## Compensa la reducción del lienzo en ventanas pequeñas, como la guía.
+func _ajustar_texto() -> void:
+	var extra := 6 if get_window().size.x < 1000 else 0
+	titulo.add_theme_font_size_override("font_size", 26 + extra)
+	aviso.add_theme_font_size_override("font_size", 17 + extra)
+	for boton: Button in opciones.get_children() + confirmacion.find_children("*", "Button", false, false):
+		boton.add_theme_font_size_override("font_size", 19 + extra)
 
 func _opcion(lista: VBoxContainer, texto: String, color: Color, accion: Callable) -> Button:
 	var boton := MenuConfiguracion._boton(texto, color, 19)
