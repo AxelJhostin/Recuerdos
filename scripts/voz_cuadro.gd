@@ -21,7 +21,6 @@ var previa := AudioStreamPlayer.new()
 var registro: AudioEffectRecord
 var toma: AudioStreamWAV
 var grabando := false
-var musica_pausada := false
 var inicio := 0
 var confirmar_borrado := false
 
@@ -125,7 +124,6 @@ func _alternar_grabacion() -> void:
 	AudioServer.add_bus_effect(indice, registro)
 	micro.bus = BUS
 	micro.stream = AudioStreamMicrophone.new()
-	musica_pausada = Configuracion.reproductor.stream_paused
 	Configuracion.reproductor.stream_paused = true
 	grabando = true
 	registro.set_recording_active(true)
@@ -151,7 +149,8 @@ func _detener(revisar: bool) -> void:
 	var indice := AudioServer.get_bus_index(BUS)
 	if indice > 0:
 		AudioServer.remove_bus(indice)
-	Configuracion.reproductor.stream_paused = musica_pausada
+	# La radio pudo terminar de apagar la música mientras se grababa.
+	Configuracion.reproductor.stream_paused = Configuracion._fondo_pausado
 	if revisar:
 		var audio := registro.get_recording()
 		if _hay_senal(audio):
