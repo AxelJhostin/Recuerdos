@@ -24,6 +24,7 @@ var toma: AudioStreamWAV
 var grabando := false
 var inicio := 0
 var confirmar_borrado := false
+var confirmar_descarte := false
 var _se_oye := false
 var _pregunta_en := 0
 
@@ -105,7 +106,7 @@ func construir(menu: CanvasLayer) -> void:
 	escuchar = menu._boton("Escuchar", menu.VERDE)
 	guardar = menu._boton("Guardar voz", menu.VERDE)
 	borrar = menu._boton("Borrar voz", menu.NARANJA)
-	volver = menu._boton("Cancelar", menu.TINTA)
+	volver = menu._boton("Volver", menu.TINTA)
 	for boton in [grabar, escuchar, guardar, borrar, volver]:
 		fila.add_child(boton)
 	grabar.pressed.connect(_alternar_grabacion)
@@ -150,6 +151,8 @@ func _colorear(aviso: bool) -> void:
 
 func _actualizar() -> void:
 	confirmar_borrado = false
+	confirmar_descarte = false
+	volver.text = "Volver"
 	grabar.text = "Detener" if grabando else "Grabar"
 	escuchar.text = "Parar audio" if previa.playing else "Escuchar"
 	escuchar.disabled = grabando or (toma == null and not existe(clave))
@@ -287,8 +290,24 @@ func _borrar() -> void:
 	voz_cambiada.emit(clave)
 	cancelar()
 
+## Con una grabación sin guardar pregunta antes de descartarla.
 func cancelar() -> void:
-	_salir(false)
+	_detener(true)
+	if toma == null:
+		_salir(false)
+	elif not confirmar_descarte:
+		previa.stop()
+		_actualizar()
+		confirmar_descarte = true
+		_pregunta_en = Time.get_ticks_msec()
+		volver.text = "Sí, descartar"
+		_colorear(true)
+		estado.text = "Tu grabación no está guardada. ¿Quieres descartarla?"
+		guardar.grab_focus()
+	elif Time.get_ticks_msec() - _pregunta_en < PAUSA_CONFIRMAR:
+		_pregunta_en = Time.get_ticks_msec()
+	else:
+		_salir(false)
 
 func _salir(guardada: bool) -> void:
 	_detener(false)

@@ -32,6 +32,8 @@ var etiqueta_musica: Label
 var fichas: Dictionary = {}  # clave -> {miniatura, estado, quitar}
 var _predeterminadas: Dictionary = {}
 var _clave_pendiente := ""
+var _eligiendo := false  # El selector de archivos está abierto.
+var _aviso_al_cerrar := false
 var boton_restablecer: Button
 var boton_quitar_musica: Button
 var _preguntando: Button  # Botón que espera la segunda pulsación.
@@ -102,6 +104,24 @@ func _input(event: InputEvent) -> void:
 			cerrar()
 		get_viewport().set_input_as_handled()
 
+func _notification(que: int) -> void:
+	if que == NOTIFICATION_WM_CLOSE_REQUEST:
+		_guardar_pendientes()
+
+## Guarda los textos escritos sin pulsar Guardar. Vaciar un recuerdo solo cuenta
+## si se confirma con el botón: puede ser un descuido.
+func _guardar_pendientes() -> bool:
+	for clave in fichas:
+		if not fichas[clave]["pendiente"]:
+			continue
+		if (fichas[clave]["descripcion"].text as String).strip_edges().is_empty():
+			fichas[clave]["pendiente"] = false
+			continue
+		_guardar_descripcion(clave)
+		if Configuracion.error_guardado != OK:
+			return false
+	return true
+
 func abierto() -> bool:
 	return ventana.visible
 
@@ -129,6 +149,13 @@ func cerrar() -> void:
 		return
 	if editor_voz.visible:
 		editor_voz.cancelar()
+		if editor_voz.visible:
+			return
+	# Si no se puede guardar un texto, el primer intento de cerrar lo avisa.
+	if not _guardar_pendientes() and not _aviso_al_cerrar:
+		_aviso_al_cerrar = true
+		return
+	_aviso_al_cerrar = false
 	ventana.hide()
 	fondo.hide()
 	boton_engranaje.visible = not _pausaba
@@ -424,6 +451,8 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	return ficha
 
 func _abrir_voz(clave: String, nombre: String) -> void:
+	if _selector_abierto():
+		return
 	sonar(CONFIRMAR_AUDIO)
 	_novedad_voz = ""
 	pestanas.hide()
@@ -514,9 +543,11 @@ func _actualizar_descripcion(clave: String) -> void:
 	if ficha["pendiente"]:
 		return
 	var editor: TextEdit = ficha["descripcion"]
-	editor.set_block_signals(true)
-	editor.text = Configuracion.descripcion(clave)
-	editor.set_block_signals(false)
+	# Reescribir el mismo texto llenaría el historial de deshacer en cada apertura.
+	if editor.text != Configuracion.descripcion(clave):
+		editor.set_block_signals(true)
+		editor.text = Configuracion.descripcion(clave)
+		editor.set_block_signals(false)
 	ficha["guardar"].disabled = true
 
 func _crear_dialogo() -> void:
@@ -527,11 +558,21 @@ func _crear_dialogo() -> void:
 	dialogo.process_mode = Node.PROCESS_MODE_ALWAYS
 	dialogo.current_dir = OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
 	dialogo.file_selected.connect(_archivo_elegido)
+	dialogo.canceled.connect(func(): _eligiendo = false)
 	add_child(dialogo)
 
 # --- Acciones ----------------------------------------------------------------
 
+## Con dos selectores a la vez, la primera foto acabaría en el segundo cuadro.
+func _selector_abierto() -> bool:
+	if _eligiendo:
+		_avisar("Primero elige el archivo o cierra la otra ventana.")
+	return _eligiendo
+
 func _elegir_imagen(clave: String) -> void:
+	if _selector_abierto():
+		return
+	_eligiendo = true
 	sonar(CONFIRMAR_AUDIO)
 	_clave_pendiente = clave
 	dialogo.title = "Elegir imagen para el cuadro"
@@ -540,6 +581,9 @@ func _elegir_imagen(clave: String) -> void:
 	dialogo.popup_file_dialog()
 
 func _elegir_musica() -> void:
+	if _selector_abierto():
+		return
+	_eligiendo = true
 	sonar(CONFIRMAR_AUDIO)
 	_clave_pendiente = ""
 	dialogo.title = "Elegir canción de fondo"
@@ -548,6 +592,7 @@ func _elegir_musica() -> void:
 	dialogo.popup_file_dialog()
 
 func _archivo_elegido(ruta: String) -> void:
+	_eligiendo = false
 	var error := Configuracion.asignar_musica(ruta) if _clave_pendiente.is_empty() else Configuracion.asignar_imagen(_clave_pendiente, ruta)
 	if error.is_empty():
 		_avisar("Canción guardada ✓" if _clave_pendiente.is_empty() else "Imagen guardada ✓", false)
