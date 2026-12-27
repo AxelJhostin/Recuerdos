@@ -10,20 +10,29 @@ Para elegir una tarea y saber cómo comprobarla, consulta el [estado del proyect
 
 ## Abrir el proyecto
 
-Se trabajó con **Godot 4.7.2** y **Blender 5.2.3 LTS**. Para obtener los modelos y las texturas es necesario tener Git LFS instalado antes de clonar.
+Usa **Godot 4.7.2** con soporte para Forward+. Blender solo hace falta para editar las fuentes 3D. El proyecto ya incluye Sky3D y TerraBrush.
+
+**Para jugar con el ZIP del equipo**, extrae toda la carpeta de `Recuerdos-<versión>.zip`. El botón **Download ZIP** de GitHub entrega referencias de Git LFS en lugar de los modelos y las bibliotecas. Si descargaste esa copia, usa el ZIP preparado por el equipo o clona el repositorio.
+
+**Para trabajar con Git**, instala Git y Git LFS. En una terminal, ejecuta estos comandos desde la carpeta donde quieras guardar el proyecto.
 
 ```bash
 git lfs install
 git clone https://github.com/AxelJhostin/Recuerdos.git
 cd Recuerdos
 git lfs pull
+git lfs fsck
 ```
 
-En el gestor de proyectos de Godot, selecciona **Importar**, elige `project.godot` y espera a que termine la importación. Pulsa **F5** para ejecutar la escena principal.
+Si el proyecto ya está clonado y faltan modelos, cierra Godot y ejecuta `git lfs install --local` y `git lfs pull` dentro del repositorio. Comprueba con `git lfs ls-files` que los recursos aparezcan con un asterisco. Un guion indica que queda una referencia pendiente.
+
+**Primer inicio.** En el gestor de Godot, selecciona **Importar**, elige `Recuerdos/project.godot` y espera a que termine la importación. Puede aparecer con el nombre **TrabajoClase**. Pulsa **F5**. Debe aparecer la selección de personajes.
+
+**Para generar el ZIP del equipo**, ejecuta `python3 herramientas/empaquetar_juego.py` desde la raíz del repositorio con Python 3, Git y Git LFS. En Windows puedes usar `py` en lugar de `python3`. Se empaqueta el último commit local y se verifica cada recurso LFS incluido. El ZIP contiene el proyecto jugable, sin fuentes de Blender, ejemplos del complemento, cachés ni preferencias personales. Guarda el ZIP fuera del repositorio antes de compartirlo.
 
 En la pantalla inicial, elige a la Abuelita o al Abuelito con **← / →** o haz clic en el nombre bajo el personaje. Una marca ✓ indica la selección y debajo de **Recuerdos** aparece su descripción. Pulsa **Intro** sobre el personaje o haz clic en **Comenzar** para jugar.
 
-Al comenzar, el personaje aparece en el pórtico mirando hacia la puerta de la casa. Pulsa **G** para abrir y **↑** para entrar. La puerta se abre hacia el lado contrario al personaje. Si al cerrarla te quedas en su recorrido, da un paso atrás para dejarla pasar. Durante la partida, **↑ / ↓** permiten avanzar y retroceder, **← / →** giran al personaje y **Shift** permite correr. La cámara sigue al personaje desde atrás. Junto a la puerta del pórtico, pulsa **G** para abrirla o cerrarla desde cualquiera de los dos lados. La hoja gira hacia el pórtico. Pulsa **E** o haz clic sobre un objeto cercano para recogerlo. Usa **E** o **Q** para colocarlo sobre una superficie libre. **F** permite sentarse en un asiento cercano y **F** o las flechas sirven para levantarse. Se puede llevar un objeto a la vez. Un contorno dorado marca el objeto sobre el que actuará **E**. El juego da preferencia a lo que tienes delante. Cuando coinciden varios objetos al alcance, pulsa **Tab** para elegir el que anuncia la guía y **E** para actuar sobre él.
+Al comenzar, el personaje aparece en el pórtico mirando hacia la puerta de la casa. Pulsa **G** para abrir y **↑** para entrar. La puerta se abre hacia el lado contrario al personaje. Si al cerrarla te quedas en su recorrido, da un paso atrás para dejarla pasar. Durante la partida, **↑ / ↓** permiten avanzar y retroceder, **← / →** giran al personaje y **Shift** permite correr. La cámara sigue al personaje desde atrás. Junto a la puerta del pórtico, pulsa **G** para abrirla o cerrarla desde cualquiera de los dos lados. Pulsa **E** o haz clic sobre un objeto cercano para recogerlo. Usa **E** o **Q** para colocarlo sobre una superficie libre. **F** permite sentarse en un asiento cercano y **F** o las flechas sirven para levantarse. Se puede llevar un objeto a la vez. Un contorno dorado marca el objeto sobre el que actuará **E**. El juego da preferencia a lo que tienes delante. Cuando coinciden varios objetos al alcance, pulsa **Tab** para elegir el que anuncia la guía y **E** para actuar sobre él.
 
 Para inspeccionar un cuadro o dibujo, acércate con las manos libres y pulsa **E**. La vista pasa a primera persona y muestra el marco entre las manos del personaje. Usa las flechas para girarlo, **Z / X** para acercar o alejar la vista y pulsa **E**, **Q** o **Esc** para devolverlo a su lugar. Si estás muy cerca de la pared, la vista y las manos se apartan lo justo para que puedas ver el marco completo al girarlo. Al devolverlo, continúas desde donde lo tomaste.
 

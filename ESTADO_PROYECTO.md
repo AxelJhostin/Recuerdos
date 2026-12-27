@@ -10,7 +10,7 @@ Ya pasaron 38 casos por personaje en Godot. Se probaron 31 objetos transportable
 2. [x] **Agarre visual.** Se revisaron en movimiento las siete macetas, tres suculentas, la bandeja, el álbum, el bolígrafo, la carta, las cartas guardadas y las gafas con ambos personajes. Los cinco recuerdos pequeños tienen puntos de contacto individuales. Las macetas grandes siguen en una sola mano.
 3. [ ] **Audio.** Escuchar voces reales con música y radio, repetir con R, denegar el micrófono y revisar el cierre de la prueba de narraciones. La prueba de agarre a velocidad normal terminó sin avisos.
 4. [ ] **Accesibilidad.** Validar con jugadores la lectura, el foco, los iconos y los avisos en silencio en ventana pequeña y maximizada. Probar el selector de archivos en Windows.
-5. [ ] **Copia limpia.** Extraer el ZIP con recursos de Git LFS en otra carpeta, arrancar sin caché y comprobar que los ajustes y recuerdos locales se conservan al reiniciar.
+5. [x] **Copia limpia en macOS.** El [ZIP del equipo](README.md#abrir-el-proyecto) se importó sin caché en Godot 4.7.2. Se verificaron 162 recursos LFS. Al reiniciar se conservaron los volúmenes de voz y música, los controles grandes, la imagen, la descripción y un WAV de prueba. Queda repetir en Windows.
 
 El equipo puede preparar en paralelo las descripciones iniciales de los ocho cuadros. Las decisiones narrativas pendientes se detallan al final.
 
@@ -53,7 +53,7 @@ Se probó en Godot 4.7.2 con audio de prueba y salida simulada. Se verificaron l
 
 1. Axel confirmó la grabación con micrófono y la recuperación al reiniciar. Revisar la nueva mezcla con voces reales, el permiso denegado y la claridad frente a la radio. Probar **R** durante la inspección y el control **Voz de los cuadros** al escuchar una toma.
 2. Repetir el recorrido completo con ambos personajes, revisar cámara, colisiones, animaciones e interfaz en dos tamaños de ventana y registrar errores reproducibles.
-3. Preparar una copia limpia con Git LFS y comprobar el arranque tras extraer el ZIP. Para el video continuo con sonido y enlace público, usar material de demostración autorizado. Las voces locales se configuran en el equipo donde se graba.
+3. Regenerar el ZIP después de integrar los cambios de audio y accesibilidad. Para el video continuo con sonido y enlace público, usar material de demostración autorizado. Las voces locales se configuran en el equipo donde se graba.
 
 El juego ya marca el objetivo de E con un contorno dorado. La guía identifica la acción disponible y Tab permite cambiar de objeto. El menú incorpora cuatro tonos y conserva los avisos visuales.
 
@@ -76,7 +76,7 @@ El enunciado pide una interfaz completa en el lobby y durante la partida, contro
 
 1. Probar una partida continua con cada personaje desde el lobby. Revisar el selector de imágenes y canciones, la radio, los cuadros y los asientos con teclado y ratón.
 2. Se revisaron la interfaz en 800×450 y la lectura de cuadros también en 1440×810. Se comprobaron el foco en los volúmenes, el ajuste de texto grande y el desplazamiento con W y S. Queda validar con jugadores la comprensión de pictogramas y la comodidad de lectura, también en silencio.
-3. Preparar el ZIP del proyecto con los recursos de Git LFS descargados. Extraerlo en otra carpeta y probar el arranque sin caché ni preferencias previas.
+3. Repetir en Windows la importación del ZIP del equipo desde una carpeta nueva, sin caché ni preferencias previas.
 4. Grabar el recorrido continuo con audio y comprobar el acceso público al enlace. Preparar el PDF institucional con capturas del lobby, HUD y autoloads, fragmentos comentados, explicación técnica, enlace, conclusiones y bibliografía. Entregar el PDF fuera del ZIP.
 
 El menú de pausa permite continuar, configurar, volver a elegir personaje y salir. Se probó con teclado y ambos personajes en Godot sin ventana, incluida la pausa durante una inspección. Se revisó el menú en 800×450 y la confirmación en 1280×720. El cierre desde Salir del juego detiene el audio antes de terminar.

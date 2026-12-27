@@ -44,12 +44,12 @@ _subresources={
 "Hogar | cristal transparente": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://modelos/arquitectura/cristal_ventanas.tres",
-"use_external/path": "res://modelos/arquitectura/cristal_ventanas.tres"
+"use_external/path": "uid://47v7m53snvu6"
 },
 "PatioCasa | cesped": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://modelos/arquitectura/cesped_patio.tres",
-"use_external/path": "res://modelos/arquitectura/cesped_patio.tres"
+"use_external/path": "uid://vqupxkxjhmm6"
 }
 }
 }

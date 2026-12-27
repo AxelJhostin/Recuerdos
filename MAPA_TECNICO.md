@@ -57,6 +57,7 @@ Las descripciones de los cuadros se editan y guardan desde `menu_configuracion.g
 
 - `modelos/`: modelos y texturas utilizados por Godot. `objetos/`: escenas de cuadros, juguetes, muebles, patio, plantas y recuerdos.
 - `Fuentes_Blender/`: fuentes editables y recursos asociados. Su `.gdignore` evita importarlos en Godot. Los escenarios de referencia incluyen `Recursos/DisenioCasa/Casa_y_patio_base.blend` y `sala_recuerdos_patio_ampliada_v2.blend`.
+- `herramientas/empaquetar_juego.py` genera el ZIP jugable desde HEAD y comprueba los recursos contra sus identificadores SHA-256 de Git LFS. `demo/.gdignore` evita importar los ejemplos de Sky3D con materiales ausentes. El complemento se carga desde `addons/`.
 - `creditos/`: fuentes y licencias de recursos externos. `.gitattributes`: reglas de Git LFS para binarios grandes.
 - `README.md`: apertura, controles y colaboración. `Recuerdos_documentacion_completa.md`: inventario histórico; algunas rutas corresponden a una copia anterior.
 
