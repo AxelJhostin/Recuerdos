@@ -9,8 +9,10 @@ signal guia_cambiada
 signal musica_cambiada
 
 const ARCHIVO := "user://configuracion.cfg"
+const COPIA := ARCHIVO + ".copia"
 const CARPETA_IMAGENES := "user://cuadros"
 const MUSICA_PREDETERMINADA := "res://audio/musica_fondo.mp3"
+const MUSICA_COPIADA := "user://musica_personal."
 const BUS_MUSICA := &"Musica"
 const BUS_VOZ := &"Voz"
 const BUS_EFECTOS := &"Efectos"
@@ -120,6 +122,7 @@ func textura(clave: String) -> Texture2D:
 	if not imagenes.has(clave):
 		return null
 	if not _texturas.has(clave):
+		_completar_reemplazo(imagenes[clave])
 		var imagen := Image.load_from_file(imagenes[clave])
 		if imagen == null or imagen.is_empty():
 			push_warning("No se pudo leer la imagen de %s; se usa la predeterminada." % clave)
@@ -141,25 +144,33 @@ func asignar_imagen(clave: String, ruta: String) -> String:
 	var lado := maxi(imagen.get_width(), imagen.get_height())
 	if lado > LADO_MAXIMO:
 		var factor := float(LADO_MAXIMO) / lado
-		imagen.resize(roundi(imagen.get_width() * factor), roundi(imagen.get_height() * factor), Image.INTERPOLATE_LANCZOS)
+		imagen.resize(maxi(1, roundi(imagen.get_width() * factor)), maxi(1, roundi(imagen.get_height() * factor)), Image.INTERPOLATE_LANCZOS)
 	DirAccess.make_dir_recursive_absolute(CARPETA_IMAGENES)
-	var destino := "%s/%s.png" % [CARPETA_IMAGENES, clave.get_file().get_basename()]
-	if imagen.save_png(destino) != OK:
+	var destino := _ruta_imagen(clave)
+	if _escribir_seguro(destino, imagen.save_png_to_buffer()) != OK:
 		return "No se pudo guardar la imagen."
 	imagenes[clave] = destino
 	_texturas.erase(clave)
 	guardar()
 	cuadro_cambiado.emit(clave)
-	return "" if error_guardado == OK else "La imagen se ve ahora, pero no se pudo guardar. Revisa si queda espacio."
+	return "" if error_guardado == OK else "La imagen se ve ahora, pero no se pudo guardar. Revisa si queda espacio en el equipo."
 
 func quitar_imagen(clave: String) -> void:
 	if not imagenes.has(clave):
 		return
-	DirAccess.remove_absolute(imagenes[clave])
+	var ruta: String = imagenes[clave]
 	imagenes.erase(clave)
 	_texturas.erase(clave)
 	guardar()
+	if error_guardado != OK:
+		# Al reiniciar volvería a buscarse, así que la foto se queda en su sitio.
+		imagenes[clave] = ruta
+	elif ruta == _ruta_imagen(clave):
+		_retirar(ruta)
 	cuadro_cambiado.emit(clave)
+
+func _ruta_imagen(clave: String) -> String:
+	return "%s/%s.png" % [CARPETA_IMAGENES, clave.get_file().get_basename()]
 
 func restablecer_cuadros() -> void:
 	for clave in imagenes.keys():
@@ -222,10 +233,12 @@ func asignar_musica(ruta: String) -> String:
 		return "Ese archivo no sirve. Elige una canción MP3, OGG o WAV."
 	if _cargar_audio(ruta) == null:
 		return "No se pudo abrir la canción."
-	var destino := "user://musica_personal." + extension
+	var destino := MUSICA_COPIADA + extension
 	# La canción anterior se retira solo cuando la nueva ya está en su sitio.
-	var temporal := "user://musica_nueva." + extension
+	var temporal := destino + ".tmp"
 	var error := DirAccess.copy_absolute(ruta, temporal)
+	if error == OK and FileAccess.get_md5(temporal) != FileAccess.get_md5(ruta):
+		error = ERR_FILE_CANT_WRITE
 	if error == OK:
 		error = DirAccess.rename_absolute(temporal, destino)
 	if error != OK:
@@ -236,17 +249,21 @@ func asignar_musica(ruta: String) -> String:
 	guardar()
 	_poner_musica()
 	if error_guardado != OK:
-		return "La canción suena ahora, pero no se pudo guardar. Revisa si queda espacio."
-	if anterior != destino and FileAccess.file_exists(anterior):
-		DirAccess.remove_absolute(anterior)
+		return "La canción suena ahora, pero no se pudo guardar. Revisa si queda espacio en el equipo."
+	if anterior != destino and anterior.begins_with(MUSICA_COPIADA):
+		_retirar(anterior)
 	return ""
 
 func quitar_musica() -> void:
 	if musica_personal.is_empty():
 		return
-	DirAccess.remove_absolute(musica_personal)
+	var anterior := musica_personal
 	musica_personal = ""
 	guardar()
+	if error_guardado != OK:
+		musica_personal = anterior
+	elif anterior.begins_with(MUSICA_COPIADA):
+		_retirar(anterior)
 	_poner_musica()
 
 func nombre_musica() -> String:
@@ -293,6 +310,7 @@ func _poner_musica() -> void:
 	var stream: AudioStream = null
 	_musica_ilegible = false
 	if not musica_personal.is_empty():
+		_completar_reemplazo(musica_personal)
 		stream = _cargar_audio(musica_personal)
 		if stream == null:
 			push_warning("No se pudo cargar la canción personal; se usa la predeterminada.")
@@ -324,11 +342,13 @@ func pausar_fondo(pausar: bool) -> void:
 func _cargar_audio(ruta: String) -> AudioStream:
 	if not FileAccess.file_exists(ruta):
 		return null
+	var stream: AudioStream = null
 	match ruta.get_extension().to_lower():
-		"mp3": return AudioStreamMP3.load_from_file(ruta)
-		"ogg": return AudioStreamOggVorbis.load_from_file(ruta)
-		"wav": return AudioStreamWAV.load_from_file(ruta)
-	return null
+		"mp3": stream = AudioStreamMP3.load_from_file(ruta)
+		"ogg": stream = AudioStreamOggVorbis.load_from_file(ruta)
+		"wav": stream = AudioStreamWAV.load_from_file(ruta)
+	# Un archivo cortado puede abrirse y no contener ningún sonido.
+	return stream if stream != null and stream.get_length() > 0.0 else null
 
 func _repetir(stream: AudioStream) -> void:
 	if stream is AudioStreamMP3 or stream is AudioStreamOggVorbis:
@@ -351,21 +371,57 @@ func guardar() -> void:
 	_archivo.set_value("sonido", "musica_personal", musica_personal)
 	_archivo.set_value("cuadros", "imagenes", imagenes)
 	_archivo.set_value("cuadros", "descripciones", descripciones)
-	var temporal := ARCHIVO + ".tmp"
-	var error := _archivo.save(temporal)
-	if error == OK:
-		error = DirAccess.rename_absolute(temporal, ARCHIVO)
+	var datos := _archivo.encode_to_text().to_utf8_buffer()
+	var error := _escribir_seguro(ARCHIVO, datos)
 	error_guardado = error
-	if error != OK:
+	if error == OK:
+		_escribir_seguro(COPIA, datos)
+	else:
 		push_error("No se pudieron guardar las preferencias: " + error_string(error))
+
+## Escribe en un archivo aparte, lo relee y solo entonces reemplaza el destino.
+## Godot no avisa si el disco se llena al cerrar un archivo.
+static func _escribir_seguro(destino: String, datos: PackedByteArray) -> Error:
+	var temporal := destino + ".tmp"
+	var archivo := FileAccess.open(temporal, FileAccess.WRITE)
+	if archivo == null:
+		return FileAccess.get_open_error()
+	archivo.store_buffer(datos)
+	archivo.close()
+	var error := OK
+	if datos.is_empty() or FileAccess.get_file_as_bytes(temporal) != datos:
+		error = ERR_FILE_CANT_WRITE
+	if error == OK:
+		error = DirAccess.rename_absolute(temporal, destino)
+	if error != OK:
+		DirAccess.remove_absolute(temporal)
+	return error
+
+## En Windows, Godot borra el destino antes de renombrar. Si el juego se cerró
+## justo ahí, el archivo nuevo quedó completo con el nombre temporal.
+static func _completar_reemplazo(destino: String) -> void:
+	if not FileAccess.file_exists(destino) and FileAccess.file_exists(destino + ".tmp"):
+		DirAccess.rename_absolute(destino + ".tmp", destino)
+
+static func _retirar(ruta: String) -> void:
+	for sobrante in [ruta, ruta + ".tmp"]:
+		if FileAccess.file_exists(sobrante):
+			DirAccess.remove_absolute(sobrante)
 
 func _cargar() -> void:
 	var error := _archivo.load(ARCHIVO)
-	if error != OK:
-		if error != ERR_FILE_NOT_FOUND:
+	var copia := ConfigFile.new()
+	var hay_copia := FileAccess.file_exists(COPIA) and copia.load(COPIA) == OK and not copia.get_sections().is_empty()
+	if error == ERR_FILE_NOT_FOUND and not hay_copia:
+		return
+	# Un archivo cortado puede leerse sin error, pero le faltan opciones.
+	var completo := error == OK and not _archivo.get_sections().is_empty() and _contiene(_archivo, copia)
+	if not completo:
+		if not FileAccess.get_file_as_bytes(ARCHIVO).is_empty():
 			# El próximo guardado lo reemplazaría; se aparta para poder recuperarlo.
 			DirAccess.copy_absolute(ARCHIVO, ARCHIVO + ".respaldo")
-		return
+		if hay_copia:
+			_archivo = copia
 	volumen_general = _leer_volumen("volumen_general")
 	volumen_musica = _leer_volumen("volumen_musica")
 	volumen_voz = _leer_volumen("volumen_voz")
@@ -375,6 +431,27 @@ func _cargar() -> void:
 	musica_personal = _leer("sonido", "musica_personal", "")
 	imagenes = _solo_textos(_leer("cuadros", "imagenes", {}))
 	descripciones = _solo_textos(_leer("cuadros", "descripciones", {}))
+	if not completo and not hay_copia:
+		_enlazar_copias()
+	if not completo or not hay_copia:
+		guardar()
+
+func _contiene(archivo: ConfigFile, otro: ConfigFile) -> bool:
+	for seccion in otro.get_sections():
+		for clave in otro.get_section_keys(seccion):
+			if not archivo.has_section_key(seccion, clave):
+				return false
+	return true
+
+## Sin preferencias legibles, las fotos y la canción guardadas siguen en disco.
+func _enlazar_copias() -> void:
+	for datos in CUADROS:
+		var ruta := _ruta_imagen(datos["clave"])
+		if not imagenes.has(datos["clave"]) and FileAccess.file_exists(ruta):
+			imagenes[datos["clave"]] = ruta
+	for extension in EXTENSIONES_MUSICA:
+		if musica_personal.is_empty() and FileAccess.file_exists(MUSICA_COPIADA + extension):
+			musica_personal = MUSICA_COPIADA + extension
 
 ## Un valor ausente o de otro tipo se sustituye sin afectar a los demás.
 func _leer(seccion: String, clave: String, defecto: Variant) -> Variant:
@@ -390,6 +467,6 @@ func _solo_textos(datos: Dictionary) -> Dictionary:
 
 func _leer_volumen(clave: String) -> float:
 	var valor: Variant = _archivo.get_value("sonido", clave, 1.0)
-	if valor is float or valor is int:
+	if (valor is float or valor is int) and is_finite(valor):
 		return clampf(valor, 0.0, 1.0)
 	return 1.0

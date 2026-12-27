@@ -24,26 +24,46 @@ var toma: AudioStreamWAV
 var grabando := false
 var inicio := 0
 var confirmar_borrado := false
+var confirmar_descarte := false
 var _se_oye := false
 var _pregunta_en := 0
 
 ## Segundos sin señal antes de avisar durante la grabación.
 const ESPERA_SENAL := 3
-## Un doble clic no debe preguntar y confirmar un borrado a la vez.
+## Pulsar deprisa no debe preguntar y confirmar un borrado a la vez. Cada
+## pulsación adelantada reinicia la espera.
 const PAUSA_CONFIRMAR := 600
 
 static func ruta(id: String) -> String:
 	return CARPETA.path_join(id.get_file().get_basename() + ".wav")
 
 static func existe(id: String) -> bool:
-	return FileAccess.file_exists(ruta(id))
+	if FileAccess.file_exists(ruta(id)):
+		return true
+	# En Windows, un cierre a mitad del reemplazo deja solo el archivo temporal.
+	var temporal := ruta(id) + ".tmp.wav"
+	return _completa(temporal) and DirAccess.rename_absolute(temporal, ruta(id)) == OK
 
+## Null si no hay voz o si el archivo no contiene sonido.
 static func cargar(id: String) -> AudioStreamWAV:
-	return AudioStreamWAV.load_from_file(ruta(id)) if existe(id) else null
+	var audio := AudioStreamWAV.load_from_file(ruta(id)) if existe(id) else null
+	return audio if audio != null and audio.get_length() > 0.0 else null
+
+## El tamaño anunciado al principio del WAV debe coincidir con el real. Godot no
+## avisa si el disco se llena mientras escribe.
+static func _completa(archivo_wav: String) -> bool:
+	if not FileAccess.file_exists(archivo_wav):
+		return false
+	var archivo := FileAccess.open(archivo_wav, FileAccess.READ)
+	if archivo == null or archivo.get_length() <= 44:
+		return false
+	archivo.seek(4)
+	return archivo.get_32() + 8 == archivo.get_length()
 
 static func eliminar(id: String) -> Error:
 	if not existe(id):
 		return OK
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta(id) + ".tmp.wav"))
 	return DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta(id)))
 
 static func guardar_toma(id: String, audio: AudioStreamWAV) -> Error:
@@ -53,6 +73,8 @@ static func guardar_toma(id: String, audio: AudioStreamWAV) -> Error:
 	var destino := ProjectSettings.globalize_path(ruta(id))
 	var temporal := destino + ".tmp.wav"
 	error = audio.save_to_wav(temporal)
+	if error == OK and not _completa(temporal):
+		error = ERR_FILE_CANT_WRITE
 	if error == OK:
 		error = DirAccess.rename_absolute(temporal, destino)
 	if error != OK:
@@ -84,7 +106,7 @@ func construir(menu: CanvasLayer) -> void:
 	escuchar = menu._boton("Escuchar", menu.VERDE)
 	guardar = menu._boton("Guardar voz", menu.VERDE)
 	borrar = menu._boton("Borrar voz", menu.NARANJA)
-	volver = menu._boton("Cancelar", menu.TINTA)
+	volver = menu._boton("Volver (Esc)", menu.TINTA)
 	for boton in [grabar, escuchar, guardar, borrar, volver]:
 		fila.add_child(boton)
 	grabar.pressed.connect(_alternar_grabacion)
@@ -119,7 +141,7 @@ func _mostrar_situacion() -> void:
 	elif existe(clave):
 		estado.text = "Este cuadro ya tiene una voz guardada."
 	else:
-		estado.text = "Puedes grabar hasta 2 minutos. Al guardar la voz también se guarda el texto."
+		estado.text = "Puedes grabar hasta 2 minutos."
 
 func _colorear(aviso: bool) -> void:
 	if aviso:
@@ -129,8 +151,10 @@ func _colorear(aviso: bool) -> void:
 
 func _actualizar() -> void:
 	confirmar_borrado = false
+	confirmar_descarte = false
+	volver.text = "Volver (Esc)"
 	grabar.text = "Detener" if grabando else "Grabar"
-	escuchar.text = "Parar audio" if previa.playing else "Escuchar"
+	escuchar.text = "Detener" if previa.playing else "Escuchar"
 	escuchar.disabled = grabando or (toma == null and not existe(clave))
 	guardar.disabled = grabando or toma == null
 	borrar.text = "Borrar voz"
@@ -241,7 +265,7 @@ func _escuchar() -> void:
 func _guardar() -> void:
 	if guardar_toma(clave, toma) != OK:
 		_colorear(true)
-		estado.text = "No se pudo guardar la voz. Revisa si queda espacio y prueba otra vez."
+		estado.text = "No se pudo guardar la voz. Revisa si queda espacio en el equipo."
 		return
 	voz_cambiada.emit(clave)
 	_salir(true)
@@ -257,6 +281,7 @@ func _borrar() -> void:
 		estado.text = "¿Borrar la voz de este cuadro? No se podrá recuperar."
 		return
 	if Time.get_ticks_msec() - _pregunta_en < PAUSA_CONFIRMAR:
+		_pregunta_en = Time.get_ticks_msec()
 		return
 	if eliminar(clave) != OK:
 		_colorear(true)
@@ -265,8 +290,24 @@ func _borrar() -> void:
 	voz_cambiada.emit(clave)
 	cancelar()
 
+## Con una grabación sin guardar pregunta antes de descartarla.
 func cancelar() -> void:
-	_salir(false)
+	_detener(true)
+	if toma == null:
+		_salir(false)
+	elif not confirmar_descarte:
+		previa.stop()
+		_actualizar()
+		confirmar_descarte = true
+		_pregunta_en = Time.get_ticks_msec()
+		volver.text = "Sí, salir sin guardar"
+		_colorear(true)
+		estado.text = "Tu grabación no está guardada. ¿Salir sin guardarla?"
+		guardar.grab_focus()
+	elif Time.get_ticks_msec() - _pregunta_en < PAUSA_CONFIRMAR:
+		_pregunta_en = Time.get_ticks_msec()
+	else:
+		_salir(false)
 
 func _salir(guardada: bool) -> void:
 	_detener(false)

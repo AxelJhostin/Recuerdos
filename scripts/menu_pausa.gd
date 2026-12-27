@@ -14,6 +14,7 @@ var cancelar: Button
 var volver: Button
 var salir: Button
 var destino: Button
+var confirmar: Button
 var en_pausa := false
 
 func _ready() -> void:
@@ -65,8 +66,8 @@ func _ready() -> void:
 	aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	confirmacion.add_child(aviso)
-	cancelar = _opcion(confirmacion, "Cancelar", Menu.VERDE, _cancelar)
-	_opcion(confirmacion, "Confirmar", Menu.NARANJA, _confirmar)
+	cancelar = _opcion(confirmacion, "No, quedarme", Menu.VERDE, _cancelar)
+	confirmar = _opcion(confirmacion, "Sí, salir", Menu.NARANJA, _confirmar)
 	confirmacion.hide()
 	MenuConfiguracion.ventana.visibility_changed.connect(_actualizar)
 	get_viewport().size_changed.connect(_ajustar_texto)
@@ -127,6 +128,7 @@ func _reanudar() -> void:
 func _preguntar(cerrar: bool) -> void:
 	destino = salir if cerrar else volver
 	titulo.text = "¿Salir del juego?" if cerrar else "¿Volver al inicio?"
+	confirmar.text = "Sí, salir" if cerrar else "Sí, volver"
 	opciones.hide()
 	confirmacion.show()
 	cancelar.grab_focus()
@@ -159,4 +161,4 @@ func _confirmar() -> void:
 		arbol.paused = false
 		MenuConfiguracion.boton_engranaje.show()
 	else:
-		aviso.text = "No se pudo abrir el inicio. Pulsa Cancelar para seguir jugando."
+		aviso.text = "No se pudo abrir el inicio. Pulsa «No, quedarme» para seguir jugando."

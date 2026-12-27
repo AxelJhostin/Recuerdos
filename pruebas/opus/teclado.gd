@@ -202,9 +202,9 @@ func probar() -> void:
 	menu.pestanas.current_tab = 1
 	await get_tree().process_frame
 	await clic(menu.boton_restablecer)
-	comprobar("primer clic en Restablecer solo pregunta", menu._confirmar_restablecer and Configuracion.descripcion(clave) != "", menu.boton_restablecer.text)
+	comprobar("primer clic en Restablecer solo pregunta", menu._preguntando == menu.boton_restablecer and Configuracion.descripcion(clave) != "", menu.boton_restablecer.text)
 	menu.pestanas.get_tab_bar().grab_focus()
-	comprobar("cambiar de control anula la pregunta", not menu._confirmar_restablecer)
+	comprobar("cambiar de control anula la pregunta", menu._preguntando == null)
 	await clic(menu.boton_restablecer)
 	await clic(menu.boton_restablecer)
 	comprobar("un doble clic no restablece", Configuracion.descripcion(clave) != "")
