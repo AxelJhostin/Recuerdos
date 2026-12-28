@@ -4,6 +4,10 @@
 
 Los ocho cuadros y 30 objetos admiten texto y voz local opcionales. Los 11 eventos de objetivos se probaron con un receptor de prueba. Falta verificar el recorrido con el sistema de Opus y escuchar una grabación real al recoger un objeto. Consulta la [guía para repartir las pruebas o abrir un chat nuevo](GUIA_EQUIPO.md).
 
+## Continuar una partida
+
+El guardado del nivel depende del autoload y del botón Continuar de la quinta ronda. Se comprueba en una copia temporal conjunta antes de integrar las ramas. Al integrar, repetir [la prueba con ambos personajes](pruebas/codex/guardado_nivel.gd) y comprobar la partida nueva con recuerdos familiares personalizados.
+
 ## Tercera ronda y física de objetos
 
 La rama `integracion/recuerdos-01` incorpora la entrega de Opus `8719887`. En macOS con Godot 4.7.2 pasaron 324 comprobaciones en 22 ejecuciones de protección de datos, acciones simultáneas, audio, preferencias y cierre. Se usaron perfiles aislados y datos sintéticos. Falta la validación real de Windows y micrófono. La prueba de disco lleno y los cortes forzados de Opus no se repitieron en esta integración.

@@ -12,7 +12,15 @@ El orden de arranque es `Partida → Configuracion → MenuConfiguracion`. Parti
 
 `node_3d.tscn` reúne a la jugadora, la cámara, el oso, la interfaz, `escenas/casa_y_patio.tscn` y las escenas de `objetos/`. Su raíz usa `scripts/agarre_oso.gd`. El nodo `Jugadora` usa `scripts/caminar.gd` y su `SoporteCamara`, `scripts/camara_seguimiento.gd`.
 
-## Voz familiar por cuadro
+## Guardado del nivel
+
+[Guardado del nivel](scripts/guardado_nivel.gd) se crea desde `agarre_oso.gd` si el autoload `Objetivos` tiene un recorrido activo. El gestor de la quinta ronda controla personaje, actividades, copia y recuperación. La escena usa `datos_nivel()` y `guardar_datos_nivel()` para la sección `[nivel]` de `user://progreso.cfg`. Ejecutar la escena directamente no modifica el recorrido.
+
+La versión 1 guarda la posición de pie, giro, cámara, estado de la puerta y los identificadores del asiento y del objeto en mano. La señal `objeto_colocado` conserva las ubicaciones confirmadas. No se serializan nodos ni las poses de inspección. La cámara vuelve a calcular la distancia con las colisiones presentes. Un formato de nivel desconocido queda protegido contra sobrescritura.
+
+[Prueba de guardado](pruebas/codex/guardado_nivel.gd) requiere el menú de Opus y una copia temporal con nombre de perfil que comience por `RecuerdosPruebasOpus`. Reinicia el recorrido y escribe un texto de prueba. Usar `--headless --max-fps 60 --script res://pruebas/codex/guardado_nivel.gd -- preparar Abuelita` y después `-- continuar Abuelita` en otra ejecución. Repetir con Abuelito.
+
+## Voz familiar por cuadro y objeto
 
 La [guía de equipo](GUIA_EQUIPO.md) incluye búsquedas para Graphify y pruebas por función.
 

@@ -32,7 +32,7 @@ Si el proyecto ya está clonado y faltan modelos, cierra Godot y ejecuta `git lf
 
 En la pantalla inicial, elige a la Abuelita o al Abuelito con **← / →** o haz clic en el nombre bajo el personaje. Una marca ✓ indica la selección y debajo de **Recuerdos** aparece su descripción. Pulsa **Intro** sobre el personaje o haz clic en **Comenzar** para jugar.
 
-Al comenzar, el personaje aparece en el pórtico mirando hacia la puerta de la casa. Pulsa **G** para abrir y **↑** para entrar. La puerta se abre hacia el lado contrario al personaje. Si al cerrarla te quedas en su recorrido, da un paso atrás para dejarla pasar. Durante la partida, **↑ / ↓** permiten avanzar y retroceder, **← / →** giran al personaje y **Shift** permite correr. La cámara sigue al personaje desde atrás. Junto a la puerta del pórtico, pulsa **G** para abrirla o cerrarla desde cualquiera de los dos lados. Pulsa **E** o haz clic sobre un objeto cercano para recogerlo. Usa **E** o **Q** para colocarlo sobre una superficie libre. **F** permite sentarse en un asiento cercano y **F** o las flechas sirven para levantarse. Se puede llevar un objeto a la vez. Si choca con un mueble, retrocede y gira hacia un espacio libre. Para soltarlo, busca una superficie plana con espacio suficiente para la base. Un contorno dorado marca el objeto sobre el que actuará **E**. El juego da preferencia a lo que tienes delante. Cuando coinciden varios objetos al alcance, pulsa **Tab** para elegir el que anuncia la guía y **E** para actuar sobre él.
+Al empezar una partida nueva, el personaje aparece en el pórtico mirando hacia la puerta de la casa. Pulsa **G** para abrir y **↑** para entrar. La puerta se abre hacia el lado contrario al personaje. Si al cerrarla te quedas en su recorrido, da un paso atrás para dejarla pasar. Durante la partida, **↑ / ↓** permiten avanzar y retroceder, **← / →** giran al personaje y **Shift** permite correr. La cámara sigue al personaje desde atrás. Junto a la puerta del pórtico, pulsa **G** para abrirla o cerrarla desde cualquiera de los dos lados. Pulsa **E** o haz clic sobre un objeto cercano para recogerlo. Usa **E** o **Q** para colocarlo sobre una superficie libre. **F** permite sentarse en un asiento cercano y **F** o las flechas sirven para levantarse. Se puede llevar un objeto a la vez. Si choca con un mueble, retrocede y gira hacia un espacio libre. Para soltarlo, busca una superficie plana con espacio suficiente para la base. Un contorno dorado marca el objeto sobre el que actuará **E**. El juego da preferencia a lo que tienes delante. Cuando coinciden varios objetos al alcance, pulsa **Tab** para elegir el que anuncia la guía y **E** para actuar sobre él.
 
 Para inspeccionar un cuadro o dibujo, acércate con las manos libres y pulsa **E**. La vista pasa a primera persona y muestra el marco entre las manos del personaje. Usa las flechas para girarlo, **Z / X** para acercar o alejar la vista y pulsa **E**, **Q** o **Esc** para devolverlo a su lugar. Si estás muy cerca de la pared, la vista y las manos se apartan lo justo para que puedas ver el marco completo al girarlo. Al devolverlo, continúas desde donde lo tomaste.
 
@@ -41,11 +41,13 @@ Para inspeccionar un cuadro o dibujo, acércate con las manos libres y pulsa **E
 Durante la partida, pulsa **P**, **Esc** o el botón **Pausa**. Al observar un cuadro, **Esc** lo devuelve y **P** permite pausar sin soltarlo. Usa las flechas o Tab para elegir y pulsa Intro para confirmar.
 
 - **Continuar** reanuda el recorrido en el mismo lugar.
-- **Configuración** permite ajustar sonido, cuadros e interfaz. Al cerrar los ajustes vuelves a la pausa.
-- **Volver al inicio** abre la selección de personaje. Al comenzar de nuevo, la casa recupera su estado inicial.
+- **Configuración** permite ajustar sonido, cuadros, objetos y lectura. Al cerrar los ajustes vuelves a la pausa.
+- **Volver al inicio** abre la selección de personaje. Con el menú de objetivos integrado, **Continuar** recupera la última partida y **Nueva partida** reinicia el escenario.
 - **Salir del juego** cierra la aplicación.
 
 Las dos últimas opciones piden confirmación. **Esc** cancela la decisión. Las preferencias y los recuerdos guardados en el dispositivo se conservan.
+
+**Guardado local del recorrido.** Al jugar desde el menú de objetivos, el nivel guarda los cambios cada cinco segundos, al colocar objetos, al pausar y al salir. Continúa con el último personaje seleccionado, la posición y orientación, la puerta y los objetos donde los dejaste. Si estabas en un asiento o llevabas algo, retomas esa postura. Una foto que estabas observando vuelve a su lugar. Las voces no se reproducen de nuevo al cargar. Empezar de nuevo conserva las fotos, textos, voces, música y preferencias. Esta función requiere el gestor de objetivos de la quinta ronda.
 
 ### Configuración
 

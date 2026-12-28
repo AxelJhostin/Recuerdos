@@ -27,7 +27,11 @@ func _probar() -> void:
 	var args := OS.get_cmdline_user_args()
 	gestor = root.get_node_or_null("Objetivos")
 	partida = root.get_node("Partida")
-	if not gestor or not OS.get_user_data_dir().get_file().begins_with("RecuerdosPruebasOpus") or args.size() != 2 or args[0] not in ["preparar", "continuar"] or not args[1] in partida.PERSONAJES:
+	if not gestor or not OS.get_user_data_dir().get_file().begins_with("RecuerdosPruebasOpus"):
+		printerr("Se requiere la integración con Objetivos y un perfil de pruebas")
+		quit(2)
+		return
+	if args.size() != 2 or args[0] not in ["preparar", "continuar"] or args[1] not in partida.PERSONAJES:
 		quit(2)
 		return
 	gestor.evento_registrado.connect(func(evento, _datos): avisos.append(evento))
@@ -95,6 +99,13 @@ func _probar() -> void:
 		await _abrir()
 		_verificar(jugador.global_position.z > 8 and not fachada.abierta and nivel.oso.global_position.z > 2, "Partida nueva")
 		_verificar(config.descripcion(clave) == "Mi primer osito", "Se perdió el recuerdo")
+		change_scene_to_file("res://escenas/seleccion_personaje.tscn")
+		await scene_changed
+		gestor.continuar_recorrido()
+		gestor.guardar_datos_nivel({"version": 1, "posicion": Vector3(500, 0, 0), "mano": "desconocido",
+			"objetos": {"osito": Vector3(0, -900, 0)}, "puerta": {"progreso": "inválido"}})
+		await _abrir()
+		_verificar(jugador.global_position.z > 8 and not fachada.abierta and nivel.oso.global_position.z > 2, "Datos fuera del mapa")
 	print(args, " · Fallos del guardado ", fallos)
 	if fallos:
 		quit(1)
