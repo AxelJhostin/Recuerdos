@@ -227,7 +227,7 @@ text = "Abuelito"
 
 [node name="Acciones" type="VBoxContainer" parent="Interfaz/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="Comenzar" type="Button" parent="Interfaz/Panel/Acciones"]
@@ -244,6 +244,19 @@ theme_override_colors/font_focus_color = Color(0.16, 0.15, 0.1, 1)
 theme_override_colors/font_pressed_color = Color(0.16, 0.15, 0.1, 1)
 text = "Comenzar  ▶"
 
+[node name="NuevaPartida" type="Button" parent="Interfaz/Panel/Acciones"]
+visible = false
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_styles/focus = ExtResource("4_foco")
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("EstiloConfigurar")
+theme_override_styles/hover = SubResource("EstiloConfigurarHover")
+theme_override_styles/pressed = SubResource("EstiloConfigurarHover")
+text = "Nueva partida"
+
 [node name="Configurar" type="Button" parent="Interfaz/Panel/Acciones"]
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
@@ -255,6 +268,36 @@ theme_override_styles/normal = SubResource("EstiloConfigurar")
 theme_override_styles/hover = SubResource("EstiloConfigurarHover")
 theme_override_styles/pressed = SubResource("EstiloConfigurarHover")
 text = "Personalizar cuadros"
+
+[node name="Otras" type="HBoxContainer" parent="Interfaz/Panel/Acciones"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Configuracion" type="Button" parent="Interfaz/Panel/Acciones/Otras"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/focus = ExtResource("4_foco")
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("EstiloConfigurar")
+theme_override_styles/hover = SubResource("EstiloConfigurarHover")
+theme_override_styles/pressed = SubResource("EstiloConfigurarHover")
+text = "Configuración"
+
+[node name="Salir" type="Button" parent="Interfaz/Panel/Acciones/Otras"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/focus = ExtResource("4_foco")
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("EstiloConfigurar")
+theme_override_styles/hover = SubResource("EstiloConfigurarHover")
+theme_override_styles/pressed = SubResource("EstiloConfigurarHover")
+text = "Salir"
 
 [node name="AyudaTeclado" type="Label" parent="Interfaz/Panel"]
 theme_override_colors/font_color = Color(0.96, 0.91, 0.79, 1)
