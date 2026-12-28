@@ -84,6 +84,17 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
+[sub_resource type="StyleBoxFlat" id="EstiloAyuda"]
+bg_color = Color(0.06, 0.09, 0.075, 0.6)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+expand_margin_left = 8.0
+expand_margin_top = 3.0
+expand_margin_right = 8.0
+expand_margin_bottom = 3.0
+
 [sub_resource type="StyleBoxFlat" id="EstiloConfigurar"]
 content_margin_left = 22.0
 content_margin_top = 12.0
@@ -302,5 +313,6 @@ text = "Salir"
 [node name="AyudaTeclado" type="Label" parent="Interfaz/Panel"]
 theme_override_colors/font_color = Color(0.96, 0.91, 0.79, 1)
 theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("EstiloAyuda")
 text = "← →  Elegir     Intro  Jugar     Tab  Navegar"
 autowrap_mode = 3
