@@ -2,6 +2,8 @@ extends CanvasLayer
 ## Pertenece al nivel. Configuración se abre encima y conserva la pausa.
 const INICIO := "res://escenas/seleccion_personaje.tscn"
 const Menu := preload("res://scripts/menu_configuracion.gd")
+const PanelObjetivo := preload("res://scripts/progreso/panel_objetivo.gd")
+const PanelActividades := preload("res://scripts/progreso/panel_actividades.gd")
 
 var acceso := Button.new()
 var fondo := ColorRect.new()
@@ -16,6 +18,10 @@ var salir: Button
 var destino: Button
 var confirmar: Button
 var en_pausa := false
+var objetivo := PanelObjetivo.new()
+var actividades := PanelActividades.new()
+var ver_actividades: Button
+var _directo := false  # Se abrió la lista sin pasar por la pausa.
 
 func _ready() -> void:
 	layer = 90
@@ -60,6 +66,8 @@ func _ready() -> void:
 		columna.add_child(lista)
 	continuar = _opcion(opciones, "Continuar", Menu.VERDE, _reanudar)
 	_opcion(opciones, "Configuración", Menu.TINTA, MenuConfiguracion.abrir)
+	ver_actividades = _opcion(opciones, "Actividades", Menu.TINTA, abrir_actividades)
+	ver_actividades.visible = Objetivos.activo
 	volver = _opcion(opciones, "Volver al inicio", Menu.TINTA, _preguntar.bind(false))
 	salir = _opcion(opciones, "Salir del juego", Menu.NARANJA, _preguntar.bind(true))
 	aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -68,6 +76,12 @@ func _ready() -> void:
 	cancelar = _opcion(confirmacion, "No, quedarme", Menu.VERDE, _cancelar)
 	confirmar = _opcion(confirmacion, "Sí, salir", Menu.NARANJA, _confirmar)
 	confirmacion.hide()
+	columna.add_child(actividades)
+	actividades.hide()
+	actividades.volver.pressed.connect(_cerrar_actividades)
+	actividades.terminar_pedido.connect(_terminar_recorrido)
+	objetivo.pausa = self
+	add_child(objetivo)
 	MenuConfiguracion.ventana.visibility_changed.connect(_actualizar)
 	get_viewport().size_changed.connect(_ajustar_texto)
 	_ajustar_texto()
@@ -97,6 +111,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if not en_pausa:
 		_pausar()
+	elif actividades.visible:
+		_cerrar_actividades()
 	elif confirmacion.visible:
 		_cancelar()
 	else:
@@ -124,11 +140,44 @@ func _reanudar() -> void:
 	_actualizar()
 	MenuConfiguracion.sonar(Menu.CONFIRMAR_AUDIO)
 
+func abrir_actividades(directo := false) -> void:
+	if directo:
+		_pausar()
+		if not en_pausa:
+			return
+	else:
+		MenuConfiguracion.sonar(Menu.CONFIRMAR_AUDIO)
+	_directo = directo
+	titulo.text = "Actividades"
+	opciones.hide()
+	actividades.abrir()
+
+func _cerrar_actividades() -> void:
+	actividades.hide()
+	titulo.text = "Partida en pausa"
+	opciones.show()
+	if _directo:
+		_reanudar()
+	else:
+		ver_actividades.grab_focus()
+		MenuConfiguracion.sonar(Menu.CONFIRMAR_AUDIO)
+
+func _terminar_recorrido() -> void:
+	_directo = true
+	_cerrar_actividades()
+	Objetivos.terminar_recorrido()
+	objetivo.pedir_final()
+
 func _preguntar(cerrar: bool) -> void:
 	destino = salir if cerrar else volver
 	titulo.text = "¿Salir del juego?" if cerrar else "¿Volver al inicio?"
 	confirmar.text = "Sí, salir" if cerrar else "Sí, volver"
-	aviso.text = "Tu recorrido terminará. Tus fotos, textos y voces guardados se conservan."
+	if not Objetivos.activo:
+		aviso.text = "Tus fotos, textos y voces guardados se conservan."
+	elif Objetivos.progreso.pendiente or Objetivos.progreso.bloqueado:
+		aviso.text = "Este recorrido no se pudo guardar en el equipo. Tus fotos, textos y voces se conservan."
+	else:
+		aviso.text = "Tu recorrido queda guardado. Podrás continuarlo desde la entrada de la casa."
 	opciones.hide()
 	confirmacion.show()
 	cancelar.grab_focus()
@@ -147,10 +196,13 @@ func _confirmar() -> void:
 			confirmacion.hide()
 			titulo.text = "Cerrando el juego…"
 		return
+	if ir_a(INICIO) != OK:
+		aviso.text = "No se pudo abrir el inicio. Pulsa «No, quedarme» para seguir jugando."
+
+func ir_a(escena: String) -> Error:
 	var arbol := get_tree()
-	var error := arbol.change_scene_to_file(INICIO)
+	var error := arbol.change_scene_to_file(escena)
 	if error == OK:
 		arbol.paused = false
 		MenuConfiguracion.boton_engranaje.show()
-	else:
-		aviso.text = "No se pudo abrir el inicio. Pulsa «No, quedarme» para seguir jugando."
+	return error
