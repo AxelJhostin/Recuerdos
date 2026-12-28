@@ -1,5 +1,7 @@
 extends Node3D
 
+signal objeto_colocado(objeto: Node3D)
+
 const Sonidos := preload("res://scripts/sonidos.gd")
 
 # Las escenas que pertenezcan a este grupo se pueden transportar.
@@ -58,6 +60,11 @@ func _ready() -> void:
 	jugadora.reproducir("saludo")
 	# Aplica la pose incluso si se pausa antes del primer paso de física.
 	jugadora.animaciones.advance(0.0)
+	var objetivos := get_node_or_null("/root/Objetivos")
+	if objetivos and objetivos.activo:
+		var guardado := preload("res://scripts/guardado_nivel.gd").new()
+		add_child(guardado)
+		guardado.iniciar(self, objetivos)
 	_actualizar_indicacion()
 
 func _entrar_zona(cuerpo: Node3D, evento: StringName) -> void:
@@ -173,6 +180,11 @@ func _recoger_objeto(area: Area3D) -> void:
 	var objeto := area.get_parent() as Node3D
 	if not objeto or not objeto.is_in_group(GRUPO_TRANSPORTABLE):
 		return
+	_sujetar(objeto, area)
+
+## Al continuar ya se validó el objeto en el catálogo del nivel. No repetir
+## sonido, narración ni actividades por reconstruir el agarre.
+func _sujetar(objeto: Node3D, area: Area3D, restaurando := false) -> void:
 	var forma := area.get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if not forma or not forma.shape:
 		return
@@ -208,9 +220,10 @@ func _recoger_objeto(area: Area3D) -> void:
 		objeto.global_position += jugadora.soporte_objeto.global_position - apoyo
 	var marco := Transform3D(personaje.global_basis.orthonormalized(), jugadora.soporte_objeto.global_position)
 	jugadora.medir_carga(_limites_visibles(objeto, marco.inverse()))
-	Sonidos.accion(self, Sonidos.RECOGER)
-	inspeccion.lectura.mostrar(objeto)
-	get_tree().call_group(&"objetivos", &"registrar_evento", &"objeto_recogido", {"nodo": objeto})
+	if not restaurando:
+		Sonidos.accion(self, Sonidos.RECOGER)
+		get_tree().call_group(&"objetivos", &"registrar_evento", &"objeto_recogido", {"nodo": objeto})
+	inspeccion.lectura.mostrar(objeto, not restaurando)
 	_actualizar_indicacion()
 
 func _direccion_frente() -> Vector3:
@@ -266,6 +279,7 @@ func _colocar_objeto() -> void:
 		cuerpo_en_manos.collision_mask = mascara_original
 	area_en_manos.monitorable = true
 	area_en_manos.input_ray_pickable = true
+	objeto_colocado.emit(objeto_en_manos)
 	get_tree().call_group(&"objetivos", &"registrar_evento", &"objeto_colocado", {"nodo": objeto_en_manos})
 	objeto_en_manos = null
 	area_en_manos = null

@@ -206,14 +206,18 @@ func quedarse_quieta() -> void:
 ## Si el mueble tiene un hijo Marker3D llamado «PuntoAsiento», se usa su posición
 ## y su eje +Z como dirección hacia donde mira el personaje sentado. Si no, se
 ## calcula a partir de la caja de colisión del mueble y del lado por donde llega.
-func sentarse(asiento: Node3D) -> void:
+func posicion_de_pie() -> Vector3:
+	return _posicion_antes_de_sentarse if sentada else global_position
+
+func sentarse(asiento: Node3D, restaurando := false) -> void:
 	if sentada or asiento == null:
 		return
 	var destino := _calcular_asiento(asiento)
 	_posicion_antes_de_sentarse = global_position
 	sentada = true
 	distancia_paso = 0.0
-	Sonidos.accion(self, Sonidos.SENTARSE)
+	if not restaurando:
+		Sonidos.accion(self, Sonidos.SENTARSE)
 	asiento_actual = asiento
 	velocity = Vector3.ZERO
 	colision.set_deferred("disabled", true)
@@ -222,7 +226,10 @@ func sentarse(asiento: Node3D) -> void:
 	personaje.rotation.y = atan2(frente.x, frente.z)
 	if not anim_sentarse.is_empty():
 		animaciones.play(anim_sentarse, 0.25)
-	get_tree().call_group(&"objetivos", &"registrar_evento", &"personaje_sentado", {"nodo": asiento})
+		if restaurando:
+			animaciones.seek(animaciones.current_animation_length, true)
+	if not restaurando:
+		get_tree().call_group(&"objetivos", &"registrar_evento", &"personaje_sentado", {"nodo": asiento})
 
 func levantarse() -> void:
 	if not sentada:

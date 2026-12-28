@@ -27,12 +27,27 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
+func _giro(apertura: float) -> Transform3D:
+	var angulo := sentido * APERTURA * smoothstep(0.0, 1.0, apertura)
+	return Transform3D(Basis(Vector3.UP, angulo), bisagra)
+
+func restaurar(datos: Dictionary) -> void:
+	var avance: Variant = datos.get("progreso")
+	if not (avance is float or avance is int) or not is_finite(avance) or avance < 0 or avance > 1:
+		return
+	if not datos.get("abierta") is bool or datos.get("sentido") not in [-1.0, 1.0]:
+		return
+	abierta = datos.abierta
+	sentido = datos.sentido
+	progreso = avance
+	# Aplicar la pose sin barrer al personaje desde la posición cerrada.
+	puerta.transform = _giro(progreso)
+
 func _physics_process(delta: float) -> void:
 	var siguiente := move_toward(progreso, 1.0 if abierta else 0.0, delta / DURACION)
 	if siguiente == progreso:
 		return
-	var angulo := sentido * APERTURA * smoothstep(0.0, 1.0, siguiente)
-	var giro := Transform3D(Basis(Vector3.UP, angulo), bisagra)
+	var giro := _giro(siguiente)
 	var consulta := PhysicsShapeQueryParameters3D.new()
 	consulta.shape = hoja.shape
 	consulta.transform = global_transform * giro * hoja.transform

@@ -76,12 +76,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		barra.value += sentido * barra.page * 0.8
 		get_viewport().set_input_as_handled()
 
-func mostrar(objeto: Node3D) -> void:
+func mostrar(objeto: Node3D, reproducir := true) -> void:
 	cuadro = objeto
 	titulo.text = Configuracion.OBJETOS.get(objeto.scene_file_path, "Sobre esta imagen")
 	titulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	narracion.stream = Voz.cargar(cuadro.scene_file_path)
-	if narracion.stream != null:
+	if reproducir and narracion.stream != null:
 		narracion.play()
 	_actualizar()
 
