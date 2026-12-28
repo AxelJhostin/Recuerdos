@@ -85,6 +85,10 @@ func probar() -> void:
 	tree_exiting.connect(func(): print("CERRADO en %d ms" % (Time.get_ticks_msec() - inicio)))
 	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
 	get_tree().root.close_requested.emit()
+	if "grabando" in salida:
+		# Con una grabación en curso el juego pregunta antes de cerrar.
+		await esperar(0.7)
+		MenuConfiguracion.editor_voz.descartar.pressed.emit()
 	if salida == "ventana_doble":
 		await get_tree().process_frame
 		get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)

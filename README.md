@@ -2,7 +2,7 @@
 
 Prototipo de videojuego 3D que representa la sala y el patio de una pareja de adultos mayores. El escenario contiene fotografías, dibujos y objetos que evocan la vida familiar. La demostración actual permite elegir a la Abuelita o al Abuelito, explorar el entorno y transportar una selección de objetos.
 
-El concepto se relaciona con una persona que vive con Alzheimer de grado intermedio. La historia, los objetivos, los diálogos, la integración de esta temática en la mecánica y la evaluación con usuarios siguen en desarrollo.
+La familia puede preparar fotografías, textos, voces y música antes de jugar. Cada persona explora su propia historia. El prototipo está pensado para personas con Alzheimer en etapa intermedia. Queda evaluar su uso con participantes y acompañantes.
 
 **[Guía del equipo y mensaje para un chat nuevo](GUIA_EQUIPO.md)** · [Mapa técnico](MAPA_TECNICO.md) · [Índice de Graphify](graphify-out/GRAPH_REPORT.md)
 
@@ -32,6 +32,10 @@ Si el proyecto ya está clonado y faltan modelos, cierra Godot y ejecuta `git lf
 
 En la pantalla inicial, elige a la Abuelita o al Abuelito con **← / →** o haz clic en el nombre bajo el personaje. Una marca ✓ indica la selección y debajo de **Recuerdos** aparece su descripción. Pulsa **Intro** sobre el personaje o haz clic en **Comenzar** para jugar.
 
+**Comenzar el recorrido** ofrece ocho actividades opcionales. Puedes entrar en casa, mirar una foto, escuchar o leer un recuerdo, encontrar el osito, escuchar música, visitar el jardín, acercarte a las plantas y descansar en el banco. El orden es flexible. Si todavía no hay voces ni textos, puedes terminar sin esa actividad.
+
+Pulsa **H** o el botón de ayuda para pedir pistas. Desde **Pausa → Actividades** puedes revisar las sugerencias, omitirlas, retomarlas o cambiar de modalidad. **Explorar libremente** permite recorrer la casa sin sugerencias. Al terminar puedes seguir jugando.
+
 Al empezar una partida nueva, el personaje aparece en el pórtico mirando hacia la puerta de la casa. Pulsa **G** para abrir y **↑** para entrar. La puerta se abre hacia el lado contrario al personaje. Si al cerrarla te quedas en su recorrido, da un paso atrás para dejarla pasar. Durante la partida, **↑ / ↓** permiten avanzar y retroceder, **← / →** giran al personaje y **Shift** permite correr. La cámara sigue al personaje desde atrás. Junto a la puerta del pórtico, pulsa **G** para abrirla o cerrarla desde cualquiera de los dos lados. Pulsa **E** o haz clic sobre un objeto cercano para recogerlo. Usa **E** o **Q** para colocarlo sobre una superficie libre. **F** permite sentarse en un asiento cercano y **F** o las flechas sirven para levantarse. Se puede llevar un objeto a la vez. Si choca con un mueble, retrocede y gira hacia un espacio libre. Para soltarlo, busca una superficie plana con espacio suficiente para la base. Un contorno dorado marca el objeto sobre el que actuará **E**. El juego da preferencia a lo que tienes delante. Cuando coinciden varios objetos al alcance, pulsa **Tab** para elegir el que anuncia la guía y **E** para actuar sobre él.
 
 Para inspeccionar un cuadro o dibujo, acércate con las manos libres y pulsa **E**. La vista pasa a primera persona y muestra el marco entre las manos del personaje. Usa las flechas para girarlo, **Z / X** para acercar o alejar la vista y pulsa **E**, **Q** o **Esc** para devolverlo a su lugar. Si estás muy cerca de la pared, la vista y las manos se apartan lo justo para que puedas ver el marco completo al girarlo. Al devolverlo, continúas desde donde lo tomaste.
@@ -42,12 +46,12 @@ Durante la partida, pulsa **P**, **Esc** o el botón **Pausa**. Al observar un c
 
 - **Continuar** reanuda el recorrido en el mismo lugar.
 - **Configuración** permite ajustar sonido, cuadros, objetos y lectura. Al cerrar los ajustes vuelves a la pausa.
-- **Volver al inicio** abre la selección de personaje. Con el menú de objetivos integrado, **Continuar** recupera la última partida y **Nueva partida** reinicia el escenario.
+- **Volver al inicio** abre la selección de personaje. **Continuar** recupera la última partida y **Nueva partida** reinicia el escenario.
 - **Salir del juego** cierra la aplicación.
 
 Las dos últimas opciones piden confirmación. **Esc** cancela la decisión. Las preferencias y los recuerdos guardados en el dispositivo se conservan.
 
-**Guardado local del recorrido.** Al jugar desde el menú de objetivos, el nivel guarda los cambios cada cinco segundos, al colocar objetos, al pausar y al salir. Continúa con el último personaje seleccionado, la posición y orientación, la puerta y los objetos donde los dejaste. Si estabas en un asiento o llevabas algo, retomas esa postura. Una foto que estabas observando vuelve a su lugar. Las voces no se reproducen de nuevo al cargar. Empezar de nuevo conserva las fotos, textos, voces, música y preferencias. Esta función requiere el gestor de objetivos de la quinta ronda.
+**Guardado local del recorrido.** Al jugar desde la pantalla inicial, el nivel guarda los cambios cada cinco segundos, al colocar objetos, al pausar y al salir. Continúa con el último personaje seleccionado, la posición y orientación, la puerta y los objetos donde los dejaste. Si estabas en un asiento o llevabas algo, retomas esa postura. Una foto que estabas observando vuelve a su lugar. Las voces no se reproducen de nuevo al cargar. Empezar de nuevo conserva las fotos, textos, voces, música y preferencias. Hay un único recorrido local. Si eliges al otro personaje antes de continuar, compartirán el progreso.
 
 ### Configuración
 
@@ -61,7 +65,7 @@ Cada ficha de **Cuadros** incluye un campo **Texto del recuerdo** y un botón **
 
 **Recuerdos de los objetos.** Abre **K → Objetos**, elige uno de los 30 objetos y escribe su historia, graba un mensaje o haz ambas cosas. Pulsa **Guardar texto** para conservar solo la descripción. Al recoger el objeto con **E** o un clic aparece el texto y se reproduce la voz una vez. **R** la repite. Al colocar el objeto, la lectura se cierra. Sin texto ni voz, el juego sigue sin mostrar un panel vacío. El portarretrato se configura en **Cuadros**. Restablecer los cuadros conserva los recuerdos de los objetos.
 
-**Voz familiar.** En **Configuración → Cuadros** o **Configuración → Objetos**, pulsa **Grabar voz** en la ficha y luego **Grabar**. Permite el acceso al micrófono si el sistema lo pide. Puedes leer la descripción durante un máximo de dos minutos. Pulsa **Detener** y **Escuchar** para revisar la toma. **Guardar voz** guarda también el texto pendiente. **Volver (Esc)** pide confirmación antes de descartar la toma. Guarda la voz antes de cerrar el juego con la X, porque esa acción puede descartar la toma pendiente.
+**Voz familiar.** En **Configuración → Cuadros** o **Configuración → Objetos**, pulsa **Grabar voz** en la ficha y luego **Grabar**. Permite el acceso al micrófono si el sistema lo pide. Puedes leer la descripción durante un máximo de dos minutos. Pulsa **Detener** y **Escuchar** para revisar la toma. **Guardar voz** guarda también el texto pendiente. **Volver (Esc)** pide confirmación antes de descartar la toma. Si intentas cerrar con la X durante una grabación o con una toma pendiente, el juego te permite revisarla antes de salir.
 
 Al observar el cuadro con **E** suena la narración una vez. Se detiene al devolverlo. Pulsa **R** para repetirla. **Sonido → Voz de los recuerdos** ajusta la lectura y la vista previa por separado de la música y los efectos. Durante la narración, la música baja 18 dB y la radio y los efectos bajan 24 dB. Al terminar recuperan su nivel. Si el sonido está apagado, el cuadro indica cómo abrir los ajustes con K. Cada voz se guarda en un WAV local en `user://voces/`, fuera del repositorio. Al cambiar o restablecer fotos y textos, las voces se conservan. Para eliminar una, entra en **Escuchar o cambiar voz → Borrar voz** y confirma.
 

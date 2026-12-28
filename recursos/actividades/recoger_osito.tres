@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progreso/actividad.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"recoger_osito"
+orden = 40
+nombre = "Encontrar el osito"
+descripcion = "Acercarse al osito y tomarlo."
+pictograma = 3
+invitacion = "Podemos acercarnos al osito."
+lugar = "El osito está en el suelo de la sala."
+accion = "Acércate al osito y pulsa E para tomarlo."
+al_acercarse = "El osito está muy cerca."
+reconocimiento = "El osito va contigo."
+eventos = Array[StringName]([&"objeto_recogido"])
+objetivos = Array[StringName]([&"osito"])
+cercanos = Array[StringName]([&"osito"])

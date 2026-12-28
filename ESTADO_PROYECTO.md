@@ -2,11 +2,13 @@
 
 [Plan de Sol y Opus, mensajes de relevo y pruebas de integración](RELEVO.md)
 
-Los ocho cuadros y 30 objetos admiten texto y voz local opcionales. Los 11 eventos de objetivos se probaron con un receptor de prueba. Falta verificar el recorrido con el sistema de Opus y escuchar una grabación real al recoger un objeto. Consulta la [guía para repartir las pruebas o abrir un chat nuevo](GUIA_EQUIPO.md).
+## Recorrido integrado
 
-## Continuar una partida
+La rama de integración incluye las rondas 4 y 5, el guardado del nivel y los recuerdos de los ocho cuadros y 30 objetos. El recorrido acompañado propone ocho actividades opcionales. También se puede explorar libremente. La familia aporta la historia con sus propios recuerdos.
 
-El guardado del nivel depende del autoload y del botón Continuar de la quinta ronda. Se comprueba en una copia temporal conjunta antes de integrar las ramas. Al integrar, repetir [la prueba con ambos personajes](pruebas/codex/guardado_nivel.gd) y comprobar la partida nueva con recuerdos familiares personalizados.
+En Godot 4.7.2 para macOS, [recorrido real](pruebas/opus/recorrido_real.gd) pasó 16 comprobaciones por personaje con las teclas del juego. [Guardado del nivel](pruebas/codex/guardado_nivel.gd) pasó al cerrar y reabrir el juego con ambos personajes. Pasaron también 55 comprobaciones de objetivos simulados y 25 de archivos. La prueba de tonos pasó 17 comprobaciones en esta ejecución. Sigue pendiente aislar la intermitencia al cambiar de pestaña que observó Opus.
+
+Queda validar el micrófono real, el selector y el cierre en Windows, la recuperación tras interrupciones del sistema y la comprensión de mensajes y pistas con jugadores y acompañantes.
 
 ## Tercera ronda y física de objetos
 
@@ -36,7 +38,7 @@ El equipo puede preparar en paralelo las descripciones iniciales de los ocho cua
 
 ### Repetir el recorrido
 
-En una copia importada con perfil de prueba independiente, ejecutar desde la raíz del proyecto:
+Usar una copia importada con nombre de proyecto único que empiece por `RecuerdosPruebasOpus`. La prueba reinicia el recorrido antes de cada personaje. Ejecutar desde la raíz de esa copia.
 
 ```sh
 godot --headless --max-fps 60 --script res://pruebas/codex/recorrido.gd
@@ -137,6 +139,6 @@ Las pruebas de movimiento usaron 3 de las 21 acciones disponibles por personaje.
 
 ## Decisiones pendientes del equipo
 
-La premisa relaciona los recuerdos familiares con el Alzheimer en etapa intermedia. Siguen por definir la historia, los objetivos, los diálogos, el papel de Estudiante PUCE y la relación de esa temática con las mecánicas. También queda pendiente la evaluación con usuarios. Estas decisiones corresponden a una etapa posterior al pulido actual.
+La premisa relaciona los recuerdos familiares con el Alzheimer en etapa intermedia. Las familias preparan los recuerdos personales. Queda revisar el lenguaje de las actividades con usuarios y acompañantes y decidir el papel de Estudiante PUCE.
 
 Para abrir el juego, consultar el [README](README.md). Para localizar escenas, scripts y fuentes editables, consultar el [mapa técnico](MAPA_TECNICO.md). Los cuidados de Godot, Blender y Git LFS están en la [guía de trabajo](AGENTS.md).

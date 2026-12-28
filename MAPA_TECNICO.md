@@ -8,17 +8,24 @@ Revisado el 20 de diciembre de 2026 a partir de los archivos del repositorio. Es
 
 La pantalla inicial combina los personajes 3D animados con una captura de la sala (`interfaz/sala_inicio.jpg`). El shader `interfaz/sala_inicio.gdshader` oscurece el lado izquierdo para facilitar la lectura. Al cambiar el tamaño de la ventana, `_encuadrar()` alinea cada modelo con su botón. Al elegir un personaje, `seleccionar()` actualiza la marca de selección, la descripción y el saludo.
 
-El orden de arranque es `Partida → Configuracion → MenuConfiguracion`. Partida mantiene el personaje de la sesión y resuelve sus animaciones. Configuracion lee `user://configuracion.cfg`, conserva las claves ya presentes y aplica los volúmenes a Master, Musica y Efectos antes de que el menú construya sus controles. El guardado verifica un temporal antes de reemplazar el original. Si las preferencias faltan o están dañadas, se intenta recuperar `user://configuracion.cfg.copia`. El archivo dañado se conserva en `user://configuracion.cfg.respaldo`. MenuConfiguracion presenta esos valores y envía los cambios a Configuracion. La guía escucha la señal `guia_cambiada` y la radio 3D usa Efectos. El AudioStreamPlayer de MenuConfiguracion reproduce los tonos de foco, confirmación, guardado y error de `audio/interfaz/` en ese mismo bus, incluso al pausar la partida.
+El orden de arranque es `Partida → Configuracion → MenuConfiguracion → Objetivos`. Partida mantiene el personaje de la sesión y resuelve sus animaciones. Configuracion lee `user://configuracion.cfg`, conserva las claves ya presentes y aplica los volúmenes a Master, Musica y Efectos antes de que el menú construya sus controles. El guardado verifica un temporal antes de reemplazar el original. Si las preferencias faltan o están dañadas, se intenta recuperar `user://configuracion.cfg.copia`. El archivo dañado se conserva en `user://configuracion.cfg.respaldo`. MenuConfiguracion presenta esos valores y envía los cambios a Configuracion. La guía escucha la señal `guia_cambiada` y la radio 3D usa Efectos. El AudioStreamPlayer de MenuConfiguracion reproduce los tonos de foco, confirmación, guardado y error de `audio/interfaz/` en ese mismo bus, incluso al pausar la partida.
 
 `node_3d.tscn` reúne a la jugadora, la cámara, el oso, la interfaz, `escenas/casa_y_patio.tscn` y las escenas de `objetos/`. Su raíz usa `scripts/agarre_oso.gd`. El nodo `Jugadora` usa `scripts/caminar.gd` y su `SoporteCamara`, `scripts/camara_seguimiento.gd`.
 
+## Actividades y ayuda
+
+- [Gestor de objetivos](scripts/progreso/gestor_objetivos.gd) recibe eventos de la escena y conserva el recorrido mediante [Gestor de progreso](scripts/progreso/gestor_progreso.gd). El archivo de progreso es independiente de las preferencias familiares.
+- [Actividades](recursos/actividades/) define los ocho objetivos, sus pistas y sus eventos. Mantener los identificadores publicados para que funcionen los guardados anteriores.
+- [Panel de objetivo](scripts/progreso/panel_objetivo.gd) gestiona H, sugerencias y cierre. [Panel de actividades](scripts/progreso/panel_actividades.gd) controla la lista en pausa. [Mensajes](scripts/progreso/mensajes.gd) contiene los textos compartidos.
+- [Contrato](pruebas/opus/CONTRATO_OBJETIVOS.md) y [recorrido real](pruebas/opus/recorrido_real.gd). El recorrido real usa teclas para activar los eventos del nivel y verifica la recuperación de la partida al final.
+
 ## Guardado del nivel
 
-[Guardado del nivel](scripts/guardado_nivel.gd) se crea desde `agarre_oso.gd` si el autoload `Objetivos` tiene un recorrido activo. El gestor de la quinta ronda controla personaje, actividades, copia y recuperación. La escena usa `datos_nivel()` y `guardar_datos_nivel()` para la sección `[nivel]` de `user://progreso.cfg`. Ejecutar la escena directamente no modifica el recorrido.
+[Guardado del nivel](scripts/guardado_nivel.gd) se crea desde `agarre_oso.gd` si el autoload `Objetivos` tiene un recorrido activo. [El gestor de objetivos](scripts/progreso/gestor_objetivos.gd) controla personaje, actividades, copia y recuperación. La escena usa `datos_nivel()` y `guardar_datos_nivel()` para la sección `[nivel]` de `user://progreso.cfg`. Ejecutar la escena directamente no modifica el recorrido.
 
 La versión 1 guarda la posición de pie, giro, cámara, estado de la puerta y los identificadores del asiento y del objeto en mano. La señal `objeto_colocado` conserva las ubicaciones confirmadas. No se serializan nodos ni las poses de inspección. La cámara vuelve a calcular la distancia con las colisiones presentes. Un formato de nivel desconocido queda protegido contra sobrescritura.
 
-[Prueba de guardado](pruebas/codex/guardado_nivel.gd) requiere el menú de Opus y una copia temporal con nombre de perfil que comience por `RecuerdosPruebasOpus`. Reinicia el recorrido y escribe un texto de prueba. Usar `--headless --max-fps 60 --script res://pruebas/codex/guardado_nivel.gd -- preparar Abuelita` y después `-- continuar Abuelita` en otra ejecución. Repetir con Abuelito.
+[Prueba de guardado](pruebas/codex/guardado_nivel.gd) requiere una copia temporal con nombre de perfil que comience por `RecuerdosPruebasOpus`. Reinicia el recorrido y escribe un texto de prueba. Usar `--headless --max-fps 60 --script res://pruebas/codex/guardado_nivel.gd -- preparar Abuelita` y después `-- continuar Abuelita` en otra ejecución. Repetir con Abuelito.
 
 ## Voz familiar por cuadro y objeto
 

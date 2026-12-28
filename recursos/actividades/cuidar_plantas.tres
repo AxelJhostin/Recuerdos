@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progreso/actividad.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cuidar_plantas"
+orden = 70
+nombre = "Acercarse a las plantas"
+descripcion = "Tomar una maceta, una planta o la regadera."
+pictograma = 6
+invitacion = "Podemos acercarnos a las plantas."
+lugar = "Hay macetas y una regadera en el jardín."
+accion = "Acércate a una maceta o a la regadera y pulsa E."
+al_acercarse = "Aquí hay plantas que podemos ver de cerca."
+reconocimiento = "Las plantas alegran el jardín."
+eventos = Array[StringName]([&"objeto_recogido"])
+objetivos = Array[StringName]([&"maceta_sala", &"maceta_terraza_izquierda", &"maceta_terraza_derecha", &"maceta_jardin_izquierda", &"maceta_jardin_derecha", &"maceta_fondo_izquierdo", &"maceta_fondo_derecho", &"suculenta_mesa_cultivo_1", &"suculenta_mesa_cultivo_2", &"suculenta_mesa_cultivo_3", &"regadera"])
+cercanos = Array[StringName]([&"maceta_sala", &"maceta_terraza_izquierda", &"maceta_terraza_derecha", &"maceta_jardin_izquierda", &"maceta_jardin_derecha", &"maceta_fondo_izquierdo", &"maceta_fondo_derecho", &"suculenta_mesa_cultivo_1", &"suculenta_mesa_cultivo_2", &"suculenta_mesa_cultivo_3", &"regadera"])

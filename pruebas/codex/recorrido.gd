@@ -97,9 +97,15 @@ func _puerta(progreso: float) -> void:
 			"Puerta detenida a mitad de recorrido")
 
 func _recorrer() -> void:
+	if not OS.get_user_data_dir().get_file().begins_with("RecuerdosPruebasOpus"):
+		printerr("Usa una copia con perfil de pruebas para no reiniciar tu partida")
+		quit(2)
+		return
 	change_scene_to_file("res://escenas/seleccion_personaje.tscn")
 	await scene_changed
 	for nombre in ["Abuelita", "Abuelito"]:
+		# La ruta empieza en el pórtico con la puerta cerrada para cada personaje.
+		root.get_node("Objetivos").iniciar_recorrido()
 		current_scene.seleccionar(nombre)
 		current_scene.comenzar()
 		await scene_changed

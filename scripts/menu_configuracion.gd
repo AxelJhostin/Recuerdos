@@ -33,7 +33,8 @@ var fichas: Dictionary = {}  # Texto y voz por escena. Solo los cuadros incluyen
 var _predeterminadas: Dictionary = {}
 var _clave_pendiente := ""
 var _eligiendo := false  # El selector de archivos está abierto.
-var _aviso_al_cerrar := false
+var _aviso_al_cerrar := false  # Al cerrar el menú.
+var _cierre_avisado := false  # Al cerrar el juego.
 var boton_cerrar: Button
 var boton_restablecer: Button
 var boton_quitar_musica: Button
@@ -84,6 +85,7 @@ func _ready() -> void:
 	_crear_engranaje()
 	_crear_ventana()
 	_crear_dialogo()
+	Configuracion.permiso_cierre = _preparar_cierre
 	get_viewport().size_changed.connect(_dimensionar)
 	_dimensionar()
 	Configuracion.cuadro_cambiado.connect(_actualizar_ficha)
@@ -100,14 +102,27 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		if editor_voz.visible:
-			editor_voz.cancelar()
+			editor_voz.atras()
 		else:
 			cerrar()
 		get_viewport().set_input_as_handled()
 
-func _notification(que: int) -> void:
-	if que == NOTIFICATION_WM_CLOSE_REQUEST:
-		_guardar_pendientes()
+## Configuracion lo consulta antes de cerrar el juego. Devuelve false si queda
+## una grabación o un texto sin guardar y hay que preguntar o avisar.
+func _preparar_cierre() -> bool:
+	if editor_voz.visible and editor_voz.retener_cierre():
+		return false
+	if _guardar_pendientes():
+		return true
+	var ahora := Time.get_ticks_msec()
+	if _cierre_avisado and ahora - _pregunta_en >= Voz.PAUSA_CONFIRMAR:
+		return true
+	_cierre_avisado = true
+	_pregunta_en = ahora
+	if not abierto():
+		abrir(PESTANA_CUADROS)
+	_avisar("No se pudo guardar el texto. Si cierras otra vez, se perderá.")
+	return false
 
 ## Guarda los textos escritos sin pulsar Guardar. Vaciar un recuerdo solo cuenta
 ## si se confirma con el botón: puede ser un descuido.
@@ -139,6 +154,9 @@ func abrir(pestana := PESTANA_SONIDO) -> void:
 		_actualizar_ficha(clave)
 		_actualizar_descripcion(clave)
 	_avisar("")
+	# El selector del sistema bloquea la ventana: si se pudo abrir el menú, ya no
+	# está. Evita tener que reiniciar si el sistema no avisó de su cierre.
+	_eligiendo = false
 	fondo.show()
 	ventana.show()
 	boton_engranaje.hide()
@@ -538,6 +556,7 @@ func _volver_de_voz(clave: String, guardada: bool) -> void:
 func _descripcion_editada(clave: String) -> void:
 	var ficha: Dictionary = fichas[clave]
 	ficha["pendiente"] = true
+	_cierre_avisado = false
 	ficha["guardar"].disabled = false
 	ficha["guardar"].text = "Guardar texto"
 

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progreso/actividad.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"escuchar_radio"
+orden = 50
+nombre = "Escuchar música"
+descripcion = "Encender la radio de la sala."
+pictograma = 4
+invitacion = "¿Te gustaría escuchar un poco de música?"
+lugar = "Hay una radio antigua en la sala."
+accion = "Acércate a la radio y pulsa E para encenderla."
+al_acercarse = "Aquí está la radio, por si quieres música."
+reconocimiento = "Suena la música."
+eventos = Array[StringName]([&"radio_encendida"])
+objetivos = Array[StringName]([])
+cercanos = Array[StringName]([&"radio_antigua"])

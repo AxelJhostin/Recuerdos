@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progreso/actividad.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"entrar_casa"
+orden = 10
+nombre = "Entrar en casa"
+descripcion = "Cruzar del pórtico a la sala."
+pictograma = 0
+invitacion = "Si quieres, podemos entrar en casa."
+lugar = "La puerta está justo delante del pórtico."
+accion = "Acércate a la puerta y pulsa G para abrirla."
+al_acercarse = "Aquí está la puerta. Podemos entrar cuando quieras."
+reconocimiento = "Ya estamos en casa."
+eventos = Array[StringName]([&"entrada_sala"])
+objetivos = Array[StringName]([])
+cercanos = Array[StringName]([&"fachada_portico"])

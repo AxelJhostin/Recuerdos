@@ -55,10 +55,12 @@ func menus() -> void:
 	await esperar(0.3)
 	print("— Comenzar varias veces y K a la vez")
 	get_tree().current_scene.boton_comenzar.grab_focus()
-	await rafaga([KEY_ENTER, KEY_ENTER, KEY_ENTER, KEY_K])
-	await esperar(1.0)
-	if menu.abierto():
-		await tecla(KEY_ESCAPE)
+	# Sin progreso, la primera ráfaga se detiene en la bienvenida.
+	for i in 1 if Objetivos.hay_progreso() else 2:
+		await rafaga([KEY_ENTER, KEY_ENTER, KEY_ENTER, KEY_K])
+		await esperar(1.0)
+		if menu.abierto():
+			await tecla(KEY_ESCAPE)
 	var juego := get_tree().current_scene
 	comprobar("entra una sola partida y sin pausa", juego.name != "" and "inspeccion" in juego and get_tree().root.find_children("Jugadora", "", true, false).size() == 1 and not get_tree().paused)
 
@@ -80,6 +82,7 @@ func menus() -> void:
 	await tecla(KEY_ESCAPE)
 	menu.abrir(1)
 	menu._abrir_voz(claves[1], "Recuerdo familiar 1")
+	var empezo := Time.get_ticks_msec()
 	menu.editor_voz.escuchar.pressed.emit()
 	await esperar(0.3)
 	menu.abrir(0)
@@ -91,7 +94,7 @@ func menus() -> void:
 	Configuracion.establecer_volumen_voz(1.0)
 	Configuracion.establecer_volumen_musica(1.0)
 	await esperar(0.4)
-	comprobar("tras mover volúmenes la música sigue atenuada", is_equal_approx(db(&"Musica"), -27.0) and menu.editor_voz.previa.playing, db(&"Musica"))
+	comprobar("tras mover volúmenes la música sigue atenuada", is_equal_approx(db(&"Musica"), -27.0) and menu.editor_voz.previa.playing, {"musica": db(&"Musica"), "suena": menu.editor_voz.previa.playing, "ms": Time.get_ticks_msec() - empezo})
 	await rafaga([KEY_ESCAPE, KEY_ESCAPE])
 	comprobar("dos Esc seguidos paran la voz y cierran", not menu.abierto() and reproducciones_activas() == 0 and not get_tree().paused)
 	await esperar(1.0)
@@ -320,9 +323,11 @@ func textos() -> void:
 	menu.editor_voz._actualizar()
 	await rafaga([KEY_ESCAPE, KEY_ESCAPE, KEY_ESCAPE])
 	comprobar("Esc repetido no descarta una grabación nueva", menu.editor_voz.visible and menu.editor_voz.toma != null, menu.editor_voz.estado.text)
+	if not menu.editor_voz.confirmar_descarte:
+		await tecla(KEY_ESCAPE)
 	await esperar(0.7)
-	await tecla(KEY_ESCAPE)
-	comprobar("tras una pausa Esc la descarta", not menu.editor_voz.visible and menu.abierto())
+	menu.editor_voz.descartar.pressed.emit()
+	comprobar("«Sí, salir sin guardar» la descarta", not menu.editor_voz.visible and menu.abierto())
 	# Se cierra la ventana con otro texto a medias; «textos_leer» lo comprueba.
 	editar(3, "Escrito justo antes de cerrar la ventana")
 

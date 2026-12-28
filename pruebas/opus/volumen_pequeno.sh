@@ -1,7 +1,7 @@
 #!/bin/zsh
-# macOS. Ejecuta «proteccion disco» con user:// en un volumen temporal de 24 MB,
+# macOS. Ejecuta la opción «disco» de una prueba con user:// en un volumen temporal de 24 MB,
 # para agotar el espacio sin tocar el disco del equipo.
-# Uso: volumen_pequeno.sh <Godot> <copia temporal ya importada>
+# Uso: volumen_pequeno.sh <Godot> <copia temporal ya importada> [proteccion|progreso]
 set -e
 godot=$1; copia=$2
 nombre=$(sed -n 's/^config\/name="\(.*\)"/\1/p' $copia/project.godot)
@@ -13,4 +13,4 @@ hdiutil create -quiet -size 24m -fs HFS+ -volname RecuerdosPruebas $imagen
 hdiutil attach -quiet -nobrowse -mountpoint $punto $imagen
 ln -s $punto $perfil
 trap 'rm -f $perfil; hdiutil detach -quiet $punto || hdiutil detach -quiet -force $punto; rm -f $imagen' EXIT
-$godot --headless --verbose --path $copia --script res://pruebas/opus/ejecutar.gd -- proteccion disco
+$godot --headless --verbose --path $copia --script res://pruebas/opus/ejecutar.gd -- ${3:-proteccion} disco
