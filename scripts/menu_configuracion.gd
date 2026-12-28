@@ -222,7 +222,7 @@ func _crear_engranaje() -> void:
 	boton_engranaje.offset_right = -16
 	boton_engranaje.offset_bottom = 68
 	for estado in ["normal", "hover", "pressed"]:
-		var estilo := _estilo(Color(0.17, 0.13, 0.11, 0.78) if estado == "normal" else Color(0.3, 0.46, 0.32, 0.9), 26)
+		var estilo := _estilo(Color(0.17, 0.13, 0.11, 0.55) if estado == "normal" else Color(0.2, 0.36, 0.23, 0.95), 26)
 		estilo.set_content_margin_all(9)
 		boton_engranaje.add_theme_stylebox_override(estado, estilo)
 	boton_engranaje.pressed.connect(abrir)
