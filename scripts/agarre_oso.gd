@@ -36,6 +36,8 @@ var objetivo_elegido: Area3D
 func _ready() -> void:
 	add_child(preload("res://scripts/menu_pausa.gd").new())
 	Sonidos.ambiente(self)
+	$EntradaSala.body_entered.connect(_entrar_zona.bind(&"entrada_sala"))
+	$EntradaPatio.body_entered.connect(_entrar_zona.bind(&"entrada_patio"))
 	contorno.shader = preload("res://interfaz/contorno.gdshader")
 	inspeccion = Node3D.new()
 	inspeccion.set_script(preload("res://scripts/inspeccion_cuadro.gd"))
@@ -54,6 +56,10 @@ func _ready() -> void:
 	# Aplica la pose incluso si se pausa antes del primer paso de física.
 	jugadora.animaciones.advance(0.0)
 	_actualizar_indicacion()
+
+func _entrar_zona(cuerpo: Node3D, evento: StringName) -> void:
+	if cuerpo == jugadora:
+		get_tree().call_group(&"objetivos", &"registrar_evento", evento)
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if inspeccion.activo:
@@ -122,6 +128,7 @@ func _resaltar(area: Area3D) -> void:
 	superposiciones.clear()
 	objetivo_visible = area
 	if area:
+		get_tree().call_group(&"objetivos", &"registrar_evento", &"objeto_cercano", {"nodo": area.get_parent()})
 		for malla: MeshInstance3D in area.get_parent().find_children("*", "MeshInstance3D", true, false):
 			superposiciones[malla] = malla.material_overlay
 			malla.material_overlay = contorno
@@ -193,6 +200,7 @@ func _recoger_objeto(area: Area3D) -> void:
 	var marco := Transform3D(personaje.global_basis.orthonormalized(), jugadora.soporte_objeto.global_position)
 	jugadora.medir_carga(_limites_visibles(objeto, marco.inverse()))
 	Sonidos.accion(self, Sonidos.RECOGER)
+	get_tree().call_group(&"objetivos", &"registrar_evento", &"objeto_recogido", {"nodo": objeto})
 	_actualizar_indicacion()
 
 func _direccion_frente() -> Vector3:
@@ -247,6 +255,7 @@ func _colocar_objeto() -> void:
 		cuerpo_en_manos.collision_mask = mascara_original
 	area_en_manos.monitorable = true
 	area_en_manos.input_ray_pickable = true
+	get_tree().call_group(&"objetivos", &"registrar_evento", &"objeto_colocado", {"nodo": objeto_en_manos})
 	objeto_en_manos = null
 	area_en_manos = null
 	cuerpo_en_manos = null

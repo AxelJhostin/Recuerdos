@@ -44,12 +44,17 @@ func usar() -> void:
 		apagar()
 	else:
 		_tocar(actual + 1)
+		if actual == 0:
+			get_tree().call_group(&"objetivos", &"registrar_evento", &"radio_encendida", {"nodo": self})
 
 func apagar() -> void:
+	if actual < 0:
+		return
 	actual = -1
 	altavoz.stop()
 	Configuracion.pausar_fondo(false)
 	_actualizar_aspecto()
+	get_tree().call_group(&"objetivos", &"registrar_evento", &"radio_apagada", {"nodo": self})
 
 ## Texto que muestra la guía cuando la radio es el objetivo.
 func texto_uso() -> String:

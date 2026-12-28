@@ -108,8 +108,32 @@ corner_radius_bottom_left = 8
 shadow_color = Color(0, 0, 0, 0.2)
 shadow_size = 2
 
+[sub_resource type="BoxShape3D" id="ZonaSala"]
+size = Vector3(8.6, 2.4, 7.8)
+
+[sub_resource type="BoxShape3D" id="ZonaPatio"]
+size = Vector3(11.8, 2.4, 11.4)
+
 [node name="Recuerdos" type="Node3D" unique_id=1968877173]
 script = ExtResource("1_r3fl7")
+
+[node name="EntradaSala" type="Area3D" parent="."]
+position = Vector3(0, 1.2, 1.8)
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EntradaSala"]
+shape = SubResource("ZonaSala")
+
+[node name="EntradaPatio" type="Area3D" parent="."]
+position = Vector3(0, 1.2, -8.6)
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EntradaPatio"]
+shape = SubResource("ZonaPatio")
 
 [node name="Jugadora" type="CharacterBody3D" parent="." unique_id=454457286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0109694, 0.02, 8.2)

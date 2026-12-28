@@ -222,12 +222,14 @@ func sentarse(asiento: Node3D) -> void:
 	personaje.rotation.y = atan2(frente.x, frente.z)
 	if not anim_sentarse.is_empty():
 		animaciones.play(anim_sentarse, 0.25)
+	get_tree().call_group(&"objetivos", &"registrar_evento", &"personaje_sentado", {"nodo": asiento})
 
 func levantarse() -> void:
 	if not sentada:
 		return
 	sentada = false
 	Sonidos.accion(self, Sonidos.LEVANTARSE)
+	get_tree().call_group(&"objetivos", &"registrar_evento", &"personaje_levantado", {"nodo": asiento_actual})
 	asiento_actual = null
 	global_position = _posicion_antes_de_sentarse
 	colision.set_deferred("disabled", false)

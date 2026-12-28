@@ -121,6 +121,7 @@ func comenzar(objeto: Node3D) -> void:
 	activo = true
 	_posar_brazos()
 	Sonidos.accion(self, Sonidos.TOMAR_MARCO)
+	get_tree().call_group(&"objetivos", &"registrar_evento", &"cuadro_observado", {"nodo": cuadro})
 	lectura.mostrar(cuadro)
 
 ## Reserva espacio para todas las inclinaciones del marco y las puntas de los dedos.
@@ -212,6 +213,7 @@ func terminar() -> void:
 	if animaba:
 		jugador.animaciones.play()
 	activo = false
+	get_tree().call_group(&"objetivos", &"registrar_evento", &"cuadro_devuelto", {"nodo": cuadro})
 	cuadro = null
 	lectura.ocultar()
 	Sonidos.accion(self, Sonidos.DEVOLVER_MARCO)
