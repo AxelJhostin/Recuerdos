@@ -5,7 +5,7 @@ extends "res://pruebas/opus/prueba.gd"
 
 func medir(nombre: String, segundos: float, salida: String) -> void:
 	var grabadoras := {}
-	for bus: StringName in [&"Voz", &"Musica", &"Efectos"]:
+	for bus: StringName in [&"Voz", &"Musica", &"Efectos", &"Radio"]:
 		var g := AudioEffectRecord.new()
 		AudioServer.add_bus_effect(AudioServer.get_bus_index(bus), g)
 		g.set_recording_active(true)
