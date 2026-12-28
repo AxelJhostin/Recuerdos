@@ -4,6 +4,8 @@ Versión 1. Lo mantiene Opus 5.3. La parte que Codex necesita es la sección 1; 
 
 ## 1. Lo que conecta Codex
 
+**Estado:** `integracion/recuerdos-01` (`b5f98f0`) ya emite los once eventos y restaura el nivel. En una copia temporal con las dos ramas, `recorrido_real.gd` completa las ocho actividades con ambos personajes. Falta repetirlo cuando la integración sea definitiva.
+
 Una sola llamada, en el momento en que la acción **ya ha ocurrido**:
 
 ```gdscript
@@ -30,7 +32,7 @@ get_tree().call_group(&"objetivos", &"registrar_evento", &"objeto_recogido", {"n
 | `entrada_sala` | ninguno | zona nueva | Al entrar el personaje en la sala |
 | `entrada_patio` | ninguno | zona nueva | Al entrar el personaje en el patio |
 
-`entrada_sala` y `entrada_patio` necesitan dos `Area3D` que hoy no existen. Medidas tomadas en `node_3d.tscn`, en coordenadas globales: el suelo de la sala va de z = −2,2 a 6,3 y la pared del patio termina en z = −2,37. Propuesta, dejando margen con los umbrales:
+`entrada_sala` y `entrada_patio` necesitan dos `Area3D`, que Codex ya añadió como `EntradaSala` y `EntradaPatio`. Medidas de referencia tomadas en `node_3d.tscn`, en coordenadas globales: el suelo de la sala va de z = −2,2 a 6,3 y la pared del patio termina en z = −2,37. Propuesta, dejando margen con los umbrales:
 
 | Zona | Centro | Tamaño |
 |---|---|---|
@@ -49,7 +51,7 @@ zona.body_entered.connect(func(cuerpo: Node3D):
 
 **Tecla reservada:** `H` (acción `pedir_ayuda`). Está libre en `main` y en `integracion/recuerdos-01` (6144cc1). Codex no debería asignarla a otra cosa.
 
-**Llamadas que se conservan:** `seleccionar(nombre)` y `comenzar()` de la pantalla inicial siguen entrando directamente al nivel, sin preguntas. Las pruebas de `pruebas/codex/` no necesitan cambios. Si el nivel se abre directamente, sin pasar por el inicio, no hay recorrido activo: no aparece el panel ni se guarda nada.
+**Llamadas que se conservan:** `seleccionar(nombre)` y `comenzar()` de la pantalla inicial siguen entrando directamente al nivel, sin preguntas. `comenzar()` continúa el recorrido guardado, con la posición y las puertas que restaura Codex. Una prueba que necesite un nivel intacto debe llamar antes a `Objetivos.iniciar_recorrido()`: es el caso de `pruebas/codex/recorrido.gd`, línea 103, al cambiar de personaje. Si el nivel se abre directamente, sin pasar por el inicio, no hay recorrido activo: no aparece el panel ni se guarda nada.
 
 ## 2. Identificadores
 
@@ -78,9 +80,9 @@ Otros asientos, por si Codex los emite: `sofa_mostaza`, `butaca_de_lectura`, `si
 
 | Evento | Dato | Origen |
 |---|---|---|
-| `voz_iniciada` | `cuadro_id` | `descripcion_cuadro.gd`, al sonar la narración o repetirla |
-| `voz_finalizada` | `cuadro_id` | `descripcion_cuadro.gd`, al terminar por sí sola |
-| `descripcion_mostrada` | `cuadro_id` | `descripcion_cuadro.gd`, al aparecer un texto |
+| `voz_iniciada` | `nodo` del cuadro u objeto | `descripcion_cuadro.gd`, al sonar la narración o repetirla |
+| `voz_finalizada` | `nodo` | `descripcion_cuadro.gd`, al terminar por sí sola |
+| `descripcion_mostrada` | `nodo` | `descripcion_cuadro.gd`, al aparecer un texto |
 | `partida_iniciada` | ninguno | `Objetivos.iniciar_recorrido()` |
 | `partida_continuada` | ninguno | `Objetivos.continuar_recorrido()` |
 
@@ -101,7 +103,7 @@ El orden es una sugerencia. Una acción hecha antes se reconoce y no se vuelve a
 
 **Estados:** `pendiente`, `activa`, `completada`, `omitida`. Aparte, `disponible` indica si hoy se puede hacer. Una omitida se retoma al elegirla y también se completa si la acción ocurre.
 
-**`escuchar_recuerdo` sin contenido:** si ningún cuadro tiene voz ni texto, no está disponible: no se sugiere, no se cuenta y no impide terminar. No se marca como omitida. Si después se añade una voz o un texto, vuelve a estar pendiente en su orden, sin interrumpir la actividad actual. Si el recorrido ya había terminado, queda en la lista para quien quiera hacerla y no se repite el final.
+**`escuchar_recuerdo` sin contenido:** si ningún cuadro ni objeto tiene voz ni texto, no está disponible: no se sugiere, no se cuenta y no impide terminar. No se marca como omitida. Si después se añade una voz o un texto, vuelve a estar pendiente en su orden, sin interrumpir la actividad actual. Si el recorrido ya había terminado, queda en la lista para quien quiera hacerla y no se repite el final.
 
 ## 5. Arquitectura
 
@@ -113,7 +115,7 @@ El orden es una sugerencia. Una acción hecha antes se reconoce y no se vuelve a
 | `scripts/progreso/mensajes.gd` | Textos generales: bienvenida, final, confirmaciones. |
 | `scripts/progreso/panel_objetivo.gd` | Sugerencia durante el juego. La crea `menu_pausa.gd` y vive con el nivel. |
 | `scripts/progreso/panel_actividades.gd` | Lista de actividades en la pausa. |
-| `scripts/progreso/panel_bienvenida.gd`, `panel_final.gd` | Bienvenida en la pantalla inicial y vista final. |
+| `scripts/progreso/ventana_mensaje.gd` | Ventana común de la bienvenida, la confirmación de nueva partida y la vista final. |
 | `recursos/actividades/*.tres` | Una actividad por archivo. |
 
 Autoload nuevo: `Objetivos`, después de `MenuConfiguracion`. Acción de entrada nueva: `pedir_ayuda` (H). No hay sondeo del escenario: todo llega por eventos.
@@ -134,6 +136,7 @@ signal modalidad_cambiada(modalidad: StringName)
 signal mensaje_cercano(id: StringName, texto: String)
 signal recorrido_finalizado
 signal progreso_guardado
+signal evento_registrado(evento: StringName, datos: Dictionary)
 ```
 
 Métodos:
@@ -152,6 +155,7 @@ obtener_actividad_actual() -> Dictionary                              # {} si no
 obtener_actividades() -> Array[Dictionary]
 hay_progreso() -> bool
 personaje_guardado() -> String
+disponible(id: StringName) -> bool
 id_de(nodo: Node) -> StringName
 datos_nivel() -> Dictionary                                           # reservado para Codex
 guardar_datos_nivel(datos: Dictionary) -> void
@@ -201,10 +205,9 @@ En una copia temporal con perfil aislado, como explica `LEEME.md`:
 godot --headless --path <copia> --script res://pruebas/opus/ejecutar.gd -- objetivos
 ```
 
-Las pruebas simulan los eventos de Codex. **Una prueba simulada no valida la integración real**: después de conectar los eventos hay que repetir el recorrido con el nivel.
+`objetivos`, `progreso` y `recorrido_interfaz` simulan los eventos de Codex. `recorrido_real.gd` usa los del nivel y necesita las dos ramas. **Una prueba simulada no valida la integración real**: después de conectar los eventos hay que repetir el recorrido con el nivel.
 
 ## 10. Decisiones pendientes
 
 - Textos definitivos de actividades y mensajes: los sustituye Codex.
-- Restaurar posición, objetos, puertas y cámara: Codex, con `[nivel]`.
 - Probar los textos con personas usuarias y acompañantes.

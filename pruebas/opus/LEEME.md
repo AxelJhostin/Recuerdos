@@ -32,7 +32,18 @@ Godot --headless --verbose --path <copia> --script res://pruebas/opus/ejecutar.g
 | `navegacion` | | Volver desde cada pantalla, foco tras desactivar un botón, selector sin respuesta y trabajo por fotograma |
 | `uso_prolongado` | `menu`, `sonido`, `voces`, `contenido` o `partidas`, y número de tandas (5) | Memoria, objetos, nodos, huérfanos, recursos, señales, reproductores y foco por tandas |
 | `pantallas` | Tamaños separados por comas (`800x450,1024x576,max`), `normal` o `grande` y carpeta de capturas | Encaje, recortes, solapes y desplazamiento con textos extensos. Con `--headless` solo mide y no admite `max` |
+| `objetivos` | | Actividades en orden y en desorden, eventos repetidos o mal formados, omitir, retomar, ayuda y modalidades. **Eventos simulados** |
+| `progreso` | `archivos` o `ciclos`; `reinicio_1`, `reinicio_2` y `reinicio_3` seguidas en el mismo perfil; `disco` con `volumen_pequeno.sh` | Guardado, respaldo, archivos dañados, nueva partida sin tocar recuerdos, final durante una narración y conexiones al entrar y salir. **Eventos simulados** |
+| `recorrido_interfaz` | `800x450`, `1440x810` o `max`, `normal` o `grande`, carpeta y personaje | Bienvenida, panel, ayuda, pausa, lista, continuar, nueva partida y final. **Eventos simulados** |
 | `capturas` | `800x450`, `1440x810` o `max`, personaje, carpeta, `normal` o `grande` | Solapes y capturas. Sin `--headless` y con `--disable-vsync` |
+
+`recorrido_real.gd` camina por el nivel con teclas y usa los eventos **reales**. Solo sirve en una copia con las ramas de Opus y Codex integradas:
+
+```
+Godot --headless --max-fps 60 --path <copia> --script res://pruebas/opus/recorrido_real.gd -- Abuelita
+```
+
+El sistema se explica en [CONTRATO_OBJETIVOS.md](CONTRATO_OBJETIVOS.md).
 
 Para `antiguas`, `configuracion.cfg` debe tener `volumen_musica=0.4` y la descripción `"Texto antiguo"` del portarretrato, junto a valores de tipo equivocado (por ejemplo `silencio="no"`). Para `danado`, corta el archivo sin cerrar la llave de `descripciones`.
 
@@ -42,6 +53,7 @@ Los dos guiones usan la copia temporal ya importada y nunca el perfil real.
 
 ```
 pruebas/opus/volumen_pequeno.sh <Godot> <copia>
+pruebas/opus/volumen_pequeno.sh <Godot> <otra copia> progreso
 pruebas/opus/cortes.sh <Godot> <copia> 12
 ```
 
