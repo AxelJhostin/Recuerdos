@@ -47,6 +47,7 @@ func _mesa(punto: Vector3, giro: float, esperados: Array) -> void:
 		var objeto: Node3D = nivel.objetivo_visible.get_parent()
 		_verificar(objeto not in vistos, "Tab repite " + objeto.name)
 		var aviso: String = objeto.texto_uso() if objeto.has_method("texto_uso") else str(objeto.name)
+		aviso = root.get_node("Configuracion").OBJETOS.get(objeto.scene_file_path, aviso)
 		for ficha in root.get_node("Configuracion").CUADROS:
 			if ficha.clave == objeto.scene_file_path:
 				aviso = "E para observar: " + ficha.nombre

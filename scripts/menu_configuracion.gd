@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Autoload «MenuConfiguracion». Muestra la ruedita de configuración en la esquina
 ## de todas las pantallas y abre la vista de configuración con las pestañas
-## «Sonido», «Cuadros» y «Lectura».
+## «Sonido», «Cuadros», «Lectura» y «Objetos».
 ## Mientras está abierta, el juego queda en pausa.
 
 const Iconos := preload("res://interfaz/pictogramas.gd")
@@ -29,7 +29,7 @@ var deslizador_voz: HSlider
 var deslizador_efectos: HSlider
 var casilla_silencio: CheckBox
 var etiqueta_musica: Label
-var fichas: Dictionary = {}  # clave -> {miniatura, estado, quitar}
+var fichas: Dictionary = {}  # Texto y voz por escena. Solo los cuadros incluyen miniatura.
 var _predeterminadas: Dictionary = {}
 var _clave_pendiente := ""
 var _eligiendo := false  # El selector de archivos está abierto.
@@ -254,8 +254,9 @@ func _crear_ventana() -> void:
 	var interfaz := _margen(lectura)
 	interfaz.name = "Lectura"
 	pestanas.add_child(interfaz)
+	pestanas.add_child(_crear_pestana_objetos())
 	var grandes := CheckBox.new()
-	grandes.text = "Texto grande en la guía y los cuadros"
+	grandes.text = "Texto grande en la guía y los recuerdos"
 	grandes.button_pressed = Configuracion.controles_grandes
 	grandes.toggled.connect(Configuracion.establecer_controles_grandes)
 	grandes.toggled.connect(func(_activo: bool): sonar(CONFIRMAR_AUDIO))
@@ -309,7 +310,7 @@ func _crear_pestana_sonido() -> Control:
 	deslizador_general = _deslizador(caja, "Volumen general", Configuracion.establecer_volumen_general)
 	deslizador_musica = _deslizador(caja, "Música de fondo", Configuracion.establecer_volumen_musica)
 
-	deslizador_voz = _deslizador(caja, "Voz de los cuadros", Configuracion.establecer_volumen_voz)
+	deslizador_voz = _deslizador(caja, "Voz de los recuerdos", Configuracion.establecer_volumen_voz)
 	deslizador_efectos = _deslizador(caja, "Radio y efectos", Configuracion.establecer_volumen_efectos)
 	casilla_silencio = CheckBox.new()
 	casilla_silencio.text = "Silenciar todo"
@@ -412,6 +413,63 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	_con_pregunta(quitar, "Sí, quitar mi imagen", _quitar_imagen.bind(clave))
 	columna.add_child(quitar)
 
+	_crear_editor_recuerdo(contenido, datos)
+	fichas[clave].merge({"miniatura": miniatura, "estado": estado, "quitar": quitar})
+	_actualizar_ficha(clave)
+	return ficha
+
+func _crear_pestana_objetos() -> Control:
+	var columna := VBoxContainer.new()
+	columna.add_theme_constant_override("separation", 10)
+	var pestana := _margen(columna)
+	pestana.name = "Objetos"
+	var ayuda := Label.new()
+	ayuda.text = "Elige un objeto. Al recogerlo se mostrará el texto y se escuchará tu voz."
+	ayuda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	columna.add_child(ayuda)
+	var selector := OptionButton.new()
+	selector.name = "ElegirObjeto"
+	selector.accessibility_name = "Objeto para personalizar"
+	selector.custom_minimum_size.y = 40
+	for estado in ["normal", "hover", "pressed", "hover_pressed"]:
+		var estilo := _estilo(TINTA.lightened(0.08) if estado != "normal" else TINTA, 8)
+		estilo.content_margin_left = 14
+		estilo.content_margin_right = 14
+		selector.add_theme_stylebox_override(estado, estilo)
+	selector.add_theme_stylebox_override("focus", FOCO)
+	selector.add_theme_font_size_override("font_size", 17)
+	selector.add_theme_color_override("font_color", CREMA)
+	selector.get_popup().add_theme_font_size_override("font_size", 17)
+	columna.add_child(selector)
+	for clave in Configuracion.OBJETOS:
+		selector.add_item(Configuracion.OBJETOS[clave])
+		selector.set_item_metadata(selector.item_count - 1, clave)
+	var lista := ScrollContainer.new()
+	lista.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lista.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	lista.follow_focus = true
+	columna.add_child(lista)
+	selector.item_selected.connect(func(indice: int):
+		var clave: String = selector.get_item_metadata(indice)
+		# Crear cada ficha al visitarla conserva los borradores al cambiar de objeto.
+		for hijo in lista.get_children():
+			hijo.hide()
+		if not fichas.has(clave):
+			var editor := VBoxContainer.new()
+			editor.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			editor.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			editor.add_theme_constant_override("separation", 8)
+			lista.add_child(editor)
+			_crear_editor_recuerdo(editor, {"clave": clave, "nombre": Configuracion.OBJETOS[clave]})
+			fichas[clave]["editor"] = editor
+		fichas[clave]["editor"].show()
+		_actualizar_ficha(clave)
+		lista.scroll_vertical = 0)
+	selector.item_selected.emit(0)
+	return pestana
+
+func _crear_editor_recuerdo(contenido: VBoxContainer, datos: Dictionary) -> void:
+	var clave: String = datos.clave
 	var cabecera_descripcion := HBoxContainer.new()
 	contenido.add_child(cabecera_descripcion)
 	var titulo_descripcion := Label.new()
@@ -431,6 +489,9 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	descripcion.tab_input_mode = false
 	descripcion.accessibility_name = "Texto de " + str(datos["nombre"])
 	descripcion.placeholder_text = "¿Quién aparece en esta imagen?"
+	if Configuracion.OBJETOS.has(clave):
+		descripcion.placeholder_text = "¿Qué historia tiene este objeto?"
+		descripcion.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	descripcion.add_theme_font_size_override("font_size", 16)
 	descripcion.add_theme_color_override("font_color", TINTA)
 	descripcion.add_theme_color_override("caret_color", TINTA)
@@ -447,11 +508,8 @@ func _crear_ficha(datos: Dictionary) -> Control:
 	voz.accessibility_name = "Voz de " + str(datos["nombre"])
 	voz.pressed.connect(_abrir_voz.bind(clave, datos["nombre"]))
 	contenido.add_child(voz)
-	fichas[clave] = {"voz": voz, "miniatura": miniatura, "estado": estado, "quitar": quitar,
-		"descripcion": descripcion, "guardar": guardar, "pendiente": false}
-	_actualizar_ficha(clave)
+	fichas[clave] = {"voz": voz, "descripcion": descripcion, "guardar": guardar, "pendiente": false}
 	_actualizar_descripcion(clave)
-	return ficha
 
 func _abrir_voz(clave: String, nombre: String) -> void:
 	if _selector_abierto():
@@ -522,12 +580,13 @@ func _avisar_cambio(hecho: String) -> void:
 		sonar(ERROR_AUDIO)
 
 func _restablecer_cuadros() -> void:
-	for clave in fichas:
+	for datos in Configuracion.CUADROS:
+		var clave: String = datos.clave
 		fichas[clave]["pendiente"] = false
 		fichas[clave]["guardar"].text = "Guardar texto"
 	Configuracion.restablecer_cuadros()
-	for clave in fichas:
-		_actualizar_descripcion(clave)
+	for datos in Configuracion.CUADROS:
+		_actualizar_descripcion(datos.clave)
 	_avisar_cambio("Fotos y textos originales recuperados ✓")
 
 func _guardar_descripcion(clave: String) -> void:
@@ -624,6 +683,8 @@ func _actualizar_ficha(clave: String) -> void:
 		return
 	var ficha: Dictionary = fichas[clave]
 	fichas[clave]["voz"].text = "Escuchar o cambiar voz" if Voz.existe(clave) else "Grabar voz"
+	if Configuracion.OBJETOS.has(clave):
+		return
 	var personal := Configuracion.textura(clave)
 	ficha["miniatura"].texture = personal if personal else _predeterminada(clave)
 	var elegida := Configuracion.imagenes.has(clave)

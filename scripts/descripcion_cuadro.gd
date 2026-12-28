@@ -78,6 +78,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func mostrar(objeto: Node3D) -> void:
 	cuadro = objeto
+	titulo.text = Configuracion.OBJETOS.get(objeto.scene_file_path, "Sobre esta imagen")
+	titulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	narracion.stream = Voz.cargar(cuadro.scene_file_path)
 	if narracion.stream != null:
 		narracion.play()
@@ -100,7 +102,10 @@ func _actualizar() -> void:
 	if not is_instance_valid(cuadro):
 		panel.hide()
 		return
-	texto.text = cuadro.descripcion_para_lectura()
+	if cuadro.has_method("descripcion_para_lectura"):
+		texto.text = cuadro.descripcion_para_lectura()
+	else:
+		texto.text = Configuracion.descripcion(cuadro.scene_file_path)
 	texto.scroll_to_line(0)
 	texto.visible = not texto.text.is_empty()
 	_mostrar_ayuda.call_deferred()

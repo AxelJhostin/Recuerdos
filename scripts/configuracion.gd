@@ -22,6 +22,41 @@ const EXTENSIONES_MUSICA := ["mp3", "ogg", "wav"]
 ## Decibelios con los que se apaga la música de fondo mientras suena la radio.
 const FONDO_SILENCIADO_DB := -40.0
 
+## Cada escena conserva su clave al pasar de la casa a la mano y viceversa.
+## El portarretrato ya se edita en Cuadros.
+const OBJETOS := {
+	"res://modelos/juguetes/osito/Osito_Innerscene.glb": "Osito",
+	"res://objetos/juguetes/carrito_juguete_conservado.tscn": "Carrito de juguete",
+	"res://objetos/juguetes/pelota.tscn": "Pelota",
+	"res://objetos/juguetes/triciclo_recuerdo_de_los_hijos.tscn": "Triciclo",
+	"res://objetos/recuerdos/album_familiar.tscn": "Álbum familiar",
+	"res://objetos/recuerdos/albumes_de_los_hijos.tscn": "Álbumes de los hijos",
+	"res://objetos/recuerdos/boligrafo_conservado.tscn": "Bolígrafo conservado",
+	"res://objetos/recuerdos/cafe_de_la_tarde_1.tscn": "Café de la tarde 1",
+	"res://objetos/recuerdos/cafe_de_la_tarde_2.tscn": "Café de la tarde 2",
+	"res://objetos/recuerdos/carta_abierta.tscn": "Carta abierta",
+	"res://objetos/recuerdos/cartas_guardadas.tscn": "Cartas guardadas",
+	"res://objetos/recuerdos/cesta_tejida.tscn": "Cesta tejida",
+	"res://objetos/recuerdos/florero_ceramica_familiar.tscn": "Florero de cerámica",
+	"res://objetos/recuerdos/gafas_de_lectura.tscn": "Gafas de lectura",
+	"res://objetos/recuerdos/libros_de_lectura.tscn": "Libros de lectura",
+	"res://objetos/recuerdos/tejido_y_agujas.tscn": "Tejido y agujas",
+	"res://objetos/patio/bandeja_de_sobremesa.tscn": "Bandeja de sobremesa",
+	"res://objetos/patio/regadera.tscn": "Regadera",
+	"res://objetos/patio/taza_del_patio_1.tscn": "Taza del patio 1",
+	"res://objetos/patio/taza_del_patio_2.tscn": "Taza del patio 2",
+	"res://objetos/plantas/maceta_fondo_derecho.tscn": "Maceta de fondo derecho",
+	"res://objetos/plantas/maceta_fondo_izquierdo.tscn": "Maceta de fondo izquierdo",
+	"res://objetos/plantas/maceta_jardin_derecha.tscn": "Maceta de jardín derecha",
+	"res://objetos/plantas/maceta_jardin_izquierda.tscn": "Maceta de jardín izquierda",
+	"res://objetos/plantas/maceta_sala.tscn": "Maceta de sala",
+	"res://objetos/plantas/maceta_terraza_derecha.tscn": "Maceta de terraza derecha",
+	"res://objetos/plantas/maceta_terraza_izquierda.tscn": "Maceta de terraza izquierda",
+	"res://objetos/plantas/suculenta_mesa_cultivo_1.tscn": "Suculenta de la mesa 1",
+	"res://objetos/plantas/suculenta_mesa_cultivo_2.tscn": "Suculenta de la mesa 2",
+	"res://objetos/plantas/suculenta_mesa_cultivo_3.tscn": "Suculenta de la mesa 3",
+}
+
 ## Cuadros configurables. La clave es la escena del cuadro, así cada instancia
 ## de esa escena muestra la misma imagen.
 const CUADROS := [
@@ -175,8 +210,9 @@ func _ruta_imagen(clave: String) -> String:
 func restablecer_cuadros() -> void:
 	for clave in imagenes.keys():
 		quitar_imagen(clave)
-	for clave in descripciones.keys():
-		establecer_descripcion(clave, "")
+	for datos in CUADROS:
+		if descripciones.has(datos.clave):
+			establecer_descripcion(datos.clave, "")
 
 func descripcion(clave: String) -> String:
 	return str(descripciones.get(clave, ""))

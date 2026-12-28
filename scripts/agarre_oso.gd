@@ -32,12 +32,15 @@ var objetivo_visible: Area3D
 var contorno := ShaderMaterial.new()
 var superposiciones: Dictionary = {}
 var objetivo_elegido: Area3D
+var zona_actual: StringName
 
 func _ready() -> void:
 	add_child(preload("res://scripts/menu_pausa.gd").new())
 	Sonidos.ambiente(self)
 	$EntradaSala.body_entered.connect(_entrar_zona.bind(&"entrada_sala"))
 	$EntradaPatio.body_entered.connect(_entrar_zona.bind(&"entrada_patio"))
+	$EntradaSala.body_exited.connect(_salir_zona.bind(&"entrada_sala"))
+	$EntradaPatio.body_exited.connect(_salir_zona.bind(&"entrada_patio"))
 	contorno.shader = preload("res://interfaz/contorno.gdshader")
 	inspeccion = Node3D.new()
 	inspeccion.set_script(preload("res://scripts/inspeccion_cuadro.gd"))
@@ -58,8 +61,14 @@ func _ready() -> void:
 	_actualizar_indicacion()
 
 func _entrar_zona(cuerpo: Node3D, evento: StringName) -> void:
-	if cuerpo == jugadora:
+	if cuerpo == jugadora and zona_actual != evento:
+		zona_actual = evento
 		get_tree().call_group(&"objetivos", &"registrar_evento", evento)
+
+func _salir_zona(cuerpo: Node3D, evento: StringName) -> void:
+	# Sentarse desactiva la cápsula. Al levantarse seguimos en la misma zona.
+	if cuerpo == jugadora and not jugadora.sentada and zona_actual == evento:
+		zona_actual = &""
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if inspeccion.activo:
@@ -200,6 +209,7 @@ func _recoger_objeto(area: Area3D) -> void:
 	var marco := Transform3D(personaje.global_basis.orthonormalized(), jugadora.soporte_objeto.global_position)
 	jugadora.medir_carga(_limites_visibles(objeto, marco.inverse()))
 	Sonidos.accion(self, Sonidos.RECOGER)
+	inspeccion.lectura.mostrar(objeto)
 	get_tree().call_group(&"objetivos", &"registrar_evento", &"objeto_recogido", {"nodo": objeto})
 	_actualizar_indicacion()
 
@@ -244,6 +254,7 @@ func _colocar_objeto() -> void:
 	if not centro_destino.is_finite():
 		_actualizar_indicacion()
 		return
+	inspeccion.lectura.ocultar()
 	Sonidos.accion(self, Sonidos.COLOCAR)
 	objeto_en_manos.reparent(padre_original, true)
 	objeto_en_manos.global_transform = Transform3D(base_original, centro_destino - centro_relativo)
@@ -313,7 +324,7 @@ func _nombre_visible(objeto: Node) -> String:
 	for ficha in Configuracion.CUADROS:
 		if ficha.clave == objeto.scene_file_path:
 			return ficha.nombre
-	return str(objeto.name)
+	return Configuracion.OBJETOS.get(objeto.scene_file_path, str(objeto.name))
 
 func _actualizar_indicacion(_area: Area3D = null) -> void:
 	if not is_inside_tree() or not zona_interaccion.is_inside_tree():
@@ -342,7 +353,7 @@ func _actualizar_indicacion(_area: Area3D = null) -> void:
 			icono = guia.Iconos.CUADRO
 			detalles.append("E para observar: " + _nombre_visible(objeto))
 		else:
-			detalles.append("E o clic para recoger: " + objeto.name)
+			detalles.append("E o clic para recoger: " + _nombre_visible(objeto))
 	guia.mostrar_accion(icono)
 	if jugadora.sentada:
 		detalles.append("F o flechas para levantarse")

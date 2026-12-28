@@ -139,7 +139,7 @@ func _mostrar_situacion() -> void:
 		if existe(clave):
 			estado.text += " Reemplazará la voz anterior."
 	elif existe(clave):
-		estado.text = "Este cuadro ya tiene una voz guardada."
+		estado.text = "Este recuerdo ya tiene una voz guardada."
 	else:
 		estado.text = "Puedes grabar hasta 2 minutos."
 
@@ -278,7 +278,7 @@ func _borrar() -> void:
 		_pregunta_en = Time.get_ticks_msec()
 		borrar.text = "Sí, borrar"
 		_colorear(true)
-		estado.text = "¿Borrar la voz de este cuadro? No se podrá recuperar."
+		estado.text = "¿Borrar la voz de este recuerdo? No se podrá recuperar."
 		return
 	if Time.get_ticks_msec() - _pregunta_en < PAUSA_CONFIRMAR:
 		_pregunta_en = Time.get_ticks_msec()
