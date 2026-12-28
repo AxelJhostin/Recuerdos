@@ -2,7 +2,7 @@
 
 [Plan de Sol y Opus, mensajes de relevo y pruebas de integración](RELEVO.md)
 
-Los ocho cuadros admiten una voz local opcional. Consulta la [guía para repartir las pruebas o abrir un chat nuevo](GUIA_EQUIPO.md).
+Los ocho cuadros y 30 objetos admiten texto y voz local opcionales. Los 11 eventos de objetivos se probaron con un receptor de prueba. Falta verificar el recorrido con el sistema de Opus y escuchar una grabación real al recoger un objeto. Consulta la [guía para repartir las pruebas o abrir un chat nuevo](GUIA_EQUIPO.md).
 
 ## Tercera ronda y física de objetos
 
@@ -67,7 +67,7 @@ También se ejecutaron las cinco vistas a 800 × 450. El controlador no proporci
 
 Se probó en Godot 4.7.2 con audio de prueba y salida simulada. Se verificaron la asociación por cuadro, la reproducción y detención, la cancelación, el rechazo del silencio y el reemplazo y borrado durante la inspección. Al salir de la prueba Godot avisó de dos instancias de ObjectDB pendientes de liberar. Falta investigar ese aviso.
 
-1. Axel confirmó la grabación con micrófono y la recuperación al reiniciar. Revisar la nueva mezcla con voces reales, el permiso denegado y la claridad frente a la radio. Probar **R** durante la inspección y el control **Voz de los cuadros** al escuchar una toma.
+1. Axel confirmó la grabación con micrófono y la recuperación al reiniciar. Revisar la nueva mezcla con voces reales, el permiso denegado y la claridad frente a la radio. Probar **R** durante la inspección y el control **Voz de los recuerdos** al escuchar una toma.
 2. Repetir el recorrido completo con ambos personajes, revisar cámara, colisiones, animaciones e interfaz en dos tamaños de ventana y registrar errores reproducibles.
 3. Para el video continuo con sonido y enlace público, usar material de demostración autorizado. Las voces locales se configuran en el equipo donde se graba.
 
