@@ -268,6 +268,8 @@ func revisar_recuerdos(cuadros: Array = []) -> void:
 		_guardar()
 
 func _hay_voces() -> bool:
+	if not DirAccess.dir_exists_absolute(Voz.CARPETA):
+		return false
 	for archivo in DirAccess.get_files_at(Voz.CARPETA):
 		if archivo.ends_with(".wav") and not archivo.ends_with(".tmp.wav"):
 			return true
