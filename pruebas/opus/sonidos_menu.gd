@@ -1,17 +1,29 @@
 extends "res://pruebas/opus/prueba.gd"
 ## Cuenta los tonos que llegan a oírse por cada acción del menú.
+## Sin ventana, Godot mezcla en bloques de unos 90 ms: un tono de 60 ms puede
+## empezar y terminar entre dos fotogramas. Esos se cuentan al terminar.
 
 var tonos := PackedStringArray()
 var anterior := 0.0
 var clip: AudioStream
+var contado := false
 
 func _process(_delta: float) -> void:
 	var efecto: AudioStreamPlayer = MenuConfiguracion.efecto
 	var posicion := efecto.get_playback_position() if efecto.playing else -1.0
 	if efecto.playing and (efecto.stream != clip or posicion < anterior or anterior < 0.0):
-		tonos.append(efecto.stream.resource_path.get_file().get_basename())
+		_contar()
+		contado = true
 	clip = efecto.stream if efecto.playing else null
 	anterior = posicion
+
+func _contar() -> void:
+	tonos.append(MenuConfiguracion.efecto.stream.resource_path.get_file().get_basename())
+
+func _al_terminar() -> void:
+	if not contado:
+		_contar()
+	contado = false
 
 func accion(nombre: String, esperado: Array, hacer: Callable) -> void:
 	await esperar(0.35)
@@ -32,6 +44,7 @@ func clic(control: Control) -> void:
 
 func probar() -> void:
 	var menu := MenuConfiguracion
+	menu.efecto.finished.connect(_al_terminar)
 	var clave: String = Configuracion.CUADROS[0].clave
 	Voz.eliminar(clave)
 	await accion("abrir la pantalla inicial no suena", [], func():
