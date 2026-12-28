@@ -49,6 +49,7 @@ func _ready() -> void:
 	repetir.text = "R · Repetir voz"
 	repetir.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	narracion.finished.connect(_mostrar_voz)
+	narracion.finished.connect(func(): _registrar(&"voz_finalizada"))
 	repetir.accessibility_name = "Repetir la voz con R"
 	repetir.add_theme_color_override("font_color", Color("#f3d997"))
 	columna.add_child(repetir)
@@ -68,6 +69,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if event.physical_keycode == KEY_R and narracion.stream != null and not event.echo:
 		narracion.play()
+		_registrar(&"voz_iniciada")
 		_mostrar_voz()
 		get_viewport().set_input_as_handled()
 	if event.physical_keycode in [KEY_PAGEUP, KEY_PAGEDOWN, KEY_W, KEY_S] and texto.visible:
@@ -81,7 +83,14 @@ func mostrar(objeto: Node3D) -> void:
 	narracion.stream = Voz.cargar(cuadro.scene_file_path)
 	if narracion.stream != null:
 		narracion.play()
+		_registrar(&"voz_iniciada")
 	_actualizar()
+	if texto.visible:
+		_registrar(&"descripcion_mostrada")
+
+func _registrar(evento: StringName) -> void:
+	if is_instance_valid(cuadro):
+		Objetivos.registrar_evento(evento, {"cuadro_id": Objetivos.id_de(cuadro)})
 
 func _al_cambiar_voz(clave: String) -> void:
 	# Si se editó durante la pausa, no reanudar una narración eliminada o sustituida.
