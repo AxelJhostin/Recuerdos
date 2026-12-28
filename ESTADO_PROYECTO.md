@@ -4,9 +4,11 @@
 
 ## Recorrido integrado
 
-La rama de integración incluye las rondas 4 y 5, el guardado del nivel y los recuerdos de los ocho cuadros y 30 objetos. El recorrido acompañado propone ocho actividades opcionales. También se puede explorar libremente. La familia aporta la historia con sus propios recuerdos.
+La rama de integración incluye las rondas 4, 5 y 6, el guardado del nivel y los recuerdos de los ocho cuadros y 30 objetos. El recorrido acompañado propone ocho actividades opcionales. También se puede explorar libremente. La familia aporta la historia con sus propios recuerdos.
 
-En Godot 4.7.2 para macOS, [recorrido real](pruebas/opus/recorrido_real.gd) pasó 16 comprobaciones por personaje con las teclas del juego. [Guardado del nivel](pruebas/codex/guardado_nivel.gd) pasó al cerrar y reabrir el juego con ambos personajes. Pasaron también 55 comprobaciones de objetivos simulados y 25 de archivos. La prueba de tonos pasó 17 comprobaciones en esta ejecución. Sigue pendiente aislar la intermitencia al cambiar de pestaña que observó Opus.
+En Godot 4.7.2 para macOS, [recorrido real](pruebas/opus/recorrido_real.gd) pasó 16 comprobaciones por personaje con las teclas del juego. [Guardado del nivel](pruebas/codex/guardado_nivel.gd) pasó al cerrar y reabrir el juego con ambos personajes. Pasaron también 55 comprobaciones de objetivos simulados y 25 de archivos. La prueba de tonos pasó 17 comprobaciones en esta ejecución. Opus corrigió la prueba que podía perder tonos breves entre fotogramas.
+
+En la sexta ronda integrada pasaron las pruebas de archivos musicales (30), radio (21), recuerdos (15), partida (9), mezcla (9), tonos (17) y recorrido real (16 por personaje). Se usaron perfiles de prueba, señales sintéticas y entrada de micrófono desactivada. La biblioteca sobrevivió a los cambios de personaje y al reinicio de partida.
 
 Queda validar el micrófono real, el selector y el cierre en Windows, la recuperación tras interrupciones del sistema y la comprensión de mensajes y pistas con jugadores y acompañantes.
 
@@ -133,7 +135,7 @@ Para repartir el trabajo, cada persona puede anotar su tarea en la rama o PR que
 | Cielo Sky3D | Se revisaron la sala y el patio con el cielo atmosférico a las 16:00 y nubes. | Comparar el encuadre del patio y la luz que entra en la sala. |
 | Entorno | Se revisaron la luz de tarde que entra desde el patio, el césped visto por la ventana y el paisaje exterior desde el pórtico, el patio y el banco. | Tras cambiar luces o materiales, comparar las mismas vistas y comprobar que los cuadros sigan siendo legibles dentro de la sala. |
 | Configuración y música | Desde Godot 4.7.2 se comprobó que la música suena en bucle, que el deslizador cambia el bus `Musica`, que abrir la ruedita pausa el juego y cerrarla lo reanuda, y que el cambio de imagen se aplica en plena partida y «Usar la original» recupera la original. El ajuste completo de fotos se detalla arriba. Falta probar el selector de archivos nativo en Windows. | Pulsar la ruedita, mover ambos volúmenes, elegir una imagen para un cuadro, entrar a la partida y observarlo con E. Volver a la predeterminada y reiniciar el juego para comprobar que se recuerda. |
-| Radio y volumen | Se añadió una radio que puede encenderse y cambiar canciones con E. Al reproducir, la música de fondo baja gradualmente y se detiene; al apagarla, vuelve. | Acercarse a la consola y pulsar E frente a la radio. Añadir canciones autorizadas a `audio/radio/` o al Inspector, escuchar el cambio de pista y comprobar que la música de fondo vuelve al apagarla. |
+| Radio y volumen | K → Radio permite preparar una biblioteca y añadir voz y texto a cada canción. E enciende y apaga, 1 y 2 cambian de pista, R repite el recuerdo. | Verificar selección múltiple nativa, grabación real, mezcla de oído y el clic en Siguiente con ventana maximizada. |
 
 Las pruebas de movimiento usaron 3 de las 21 acciones disponibles por personaje. Si se decide usar otra acción, revisar su clip en el modelo correspondiente y probar la transición durante la partida.
 

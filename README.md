@@ -59,9 +59,27 @@ Pulsa **Tab** o **Mayús + Tab** para recorrer los controles. El borde claro ind
 
 La tecla **K** o la ruedita de la esquina superior derecha abre la configuración en cualquier pantalla y pausa el juego mientras está abierta (se cierra con **Cerrar (Esc)** o **Esc**). En **Sonido** se ajustan el volumen general y el de la música, se puede silenciar todo y elegir una canción propia (MP3, OGG o WAV). En **Cuadros** se elige la imagen de cada cuadro (PNG, JPG o WEBP); la foto completa se ajusta automáticamente al espacio real del marco conservando sus proporciones, con márgenes crema cuando hace falta. Desde la selección de personaje, **Personalizar cuadros** abre directamente esa pestaña antes de entrar. Lo que no se configura usa la imagen o la música predeterminadas, y **Usar la original** recupera la opción inicial. Las elecciones se guardan en `user://configuracion.cfg` y las copias de las imágenes en `user://cuadros/`.
 
-En **Sonido → Radio y efectos** puedes ajustar la radio y los sonidos del menú independientemente de la música de fondo. El menú usa tonos breves para el foco, la confirmación, el guardado y los errores de selección de archivo. En **Lectura**, activa **Texto grande en la guía y los cuadros** para ampliar los controles, los avisos y las descripciones. La pestaña muestra una vista previa. En Sonido, una flecha indica qué volumen ajustas con el teclado. Ambos ajustes se aplican al cambiarlos y se recuperan al volver a abrir el juego.
+En **Sonido** ajusta **Radio**, **Efectos y ambiente**, música y voz por separado. El menú usa tonos breves para el foco, la confirmación, el guardado y los errores de selección de archivo. En **Lectura**, activa **Texto grande en la guía y los recuerdos** para ampliar los controles, los avisos y las descripciones. La pestaña muestra una vista previa. En Sonido, una flecha indica qué volumen ajustas con el teclado. Ambos ajustes se aplican al cambiarlos y se recuperan al volver a abrir el juego.
 
 Cada ficha de **Cuadros** incluye un campo **Texto del recuerdo** y un botón **Guardar texto**. Escribe quién aparece o qué significa ese recuerdo. Al observar el cuadro con **E**, el texto aparece en un panel a la derecha y se oculta al devolverlo. **W / S** o **RePág / AvPág** desplazan las descripciones largas y también se puede usar la rueda sobre el texto. Al cerrar se guardan los textos pendientes. Para borrar una descripción, vacía el campo y pulsa **Guardar texto**. **Usar la original** restaura solo la imagen y **Restablecer fotos y textos** restaura las imágenes y borra las descripciones personalizadas. Estos textos se conservan entre partidas en el mismo archivo de preferencias local. Para incluir un texto inicial compartido por el equipo, utiliza la propiedad **Descripcion** del cuadro en el Inspector y guarda su escena.
+
+### Música de la familia
+
+En **K → Radio → Agregar canciones…** puedes elegir varios archivos MP3, OGG o WAV de al menos un segundo y hasta 100 MB cada uno. Escucha cada canción, cambia su nombre y orden y, si quieres, escribe un recuerdo o graba una voz. La música de fondo se configura por separado en **Sonido**.
+
+Acércate a la radio de la sala. Si hay varios objetos, usa **Tab** hasta resaltarla.
+
+| Tecla | Acción |
+| --- | --- |
+| E | Encender o apagar la radio |
+| 1 / 2 | Canción anterior o siguiente |
+| R | Repetir el recuerdo de la canción |
+
+La música se sigue oyendo en el patio. Si la canción empieza cerca del personaje, su recuerdo se presenta una vez por visita. Las voces de cuadros y objetos tienen prioridad. Al continuar una partida, la radio comienza apagada.
+
+El juego guarda copias locales y conserva los originales. Si quitas una canción o eliges **Usar las del juego**, puedes pulsar **Deshacer** antes de cerrar Configuración. Al cerrar se eliminan las copias retiradas y sus textos y voces. Empezar una partida nueva conserva la biblioteca.
+
+### Objetos y voces
 
 **Recuerdos de los objetos.** Abre **K → Objetos**, elige uno de los 30 objetos y escribe su historia, graba un mensaje o haz ambas cosas. Pulsa **Guardar texto** para conservar solo la descripción. Al recoger el objeto con **E** o un clic aparece el texto y se reproduce la voz una vez. **R** la repite. Al colocar el objeto, la lectura se cierra. Sin texto ni voz, el juego sigue sin mostrar un panel vacío. El portarretrato se configura en **Cuadros**. Restablecer los cuadros conserva los recuerdos de los objetos.
 

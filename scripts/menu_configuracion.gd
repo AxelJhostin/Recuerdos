@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Autoload «MenuConfiguracion». Muestra la ruedita de configuración en la esquina
 ## de todas las pantallas y abre la vista de configuración con las pestañas
-## «Sonido», «Cuadros», «Lectura» y «Objetos».
+## «Sonido», «Cuadros», «Lectura», «Objetos» y «Radio».
 ## Mientras está abierta, el juego queda en pausa.
 
 const Iconos := preload("res://interfaz/pictogramas.gd")
@@ -15,6 +15,8 @@ const ROJO := Color(0.65, 0.25, 0.18)
 const BORDE := Color("#8f7a58")
 const PESTANA_SONIDO := 0
 const PESTANA_CUADROS := 1
+const PESTANA_RADIO := 4
+const PanelBiblioteca := preload("res://scripts/musica/panel_biblioteca.gd")
 
 var boton_engranaje: Button
 var fondo: ColorRect
@@ -27,6 +29,8 @@ var deslizador_general: HSlider
 var deslizador_musica: HSlider
 var deslizador_voz: HSlider
 var deslizador_efectos: HSlider
+var deslizador_radio: HSlider
+var biblioteca := PanelBiblioteca.new()
 var casilla_silencio: CheckBox
 var etiqueta_musica: Label
 var fichas: Dictionary = {}  # Texto y voz por escena. Solo los cuadros incluyen miniatura.
@@ -112,7 +116,7 @@ func _input(event: InputEvent) -> void:
 func _preparar_cierre() -> bool:
 	if editor_voz.visible and editor_voz.retener_cierre():
 		return false
-	if _guardar_pendientes():
+	if biblioteca.guardar_pendientes():
 		return true
 	var ahora := Time.get_ticks_msec()
 	if _cierre_avisado and ahora - _pregunta_en >= Voz.PAUSA_CONFIRMAR:
@@ -171,10 +175,12 @@ func cerrar() -> void:
 		if editor_voz.visible:
 			return
 	# Si no se puede guardar un texto, el primer intento de cerrar lo avisa.
-	if not _guardar_pendientes() and not _aviso_al_cerrar:
+	if not biblioteca.guardar_pendientes() and not _aviso_al_cerrar:
 		_aviso_al_cerrar = true
 		return
 	_aviso_al_cerrar = false
+	biblioteca.cerrar_ficha()
+	Configuracion.canciones.olvidar_retiradas()
 	ventana.hide()
 	fondo.hide()
 	boton_engranaje.visible = not _pausaba
@@ -216,7 +222,7 @@ func _crear_engranaje() -> void:
 	boton_engranaje.offset_right = -16
 	boton_engranaje.offset_bottom = 68
 	for estado in ["normal", "hover", "pressed"]:
-		var estilo := _estilo(Color(0.17, 0.13, 0.11, 0.55) if estado == "normal" else Color(0.3, 0.46, 0.32, 0.9), 26)
+		var estilo := _estilo(Color(0.17, 0.13, 0.11, 0.55) if estado == "normal" else Color(0.2, 0.36, 0.23, 0.95), 26)
 		estilo.set_content_margin_all(9)
 		boton_engranaje.add_theme_stylebox_override(estado, estilo)
 	boton_engranaje.pressed.connect(abrir)
@@ -273,6 +279,10 @@ func _crear_ventana() -> void:
 	interfaz.name = "Lectura"
 	pestanas.add_child(interfaz)
 	pestanas.add_child(_crear_pestana_objetos())
+	var radio := _margen(biblioteca)
+	radio.name = "Radio"
+	biblioteca.construir(self)
+	pestanas.add_child(radio)
 	var grandes := CheckBox.new()
 	grandes.text = "Texto grande en la guía y los recuerdos"
 	grandes.button_pressed = Configuracion.controles_grandes
@@ -302,6 +312,7 @@ func _crear_ventana() -> void:
 		if abierto():
 			_avisar("") # Hablaba de la pestaña anterior.
 			sonar(FOCO_AUDIO))
+	pestanas.set_tab_icon(PESTANA_RADIO, Iconos.icono(Iconos.RADIO))
 	pestanas.set_tab_title(PESTANA_SONIDO, "  Sonido  ")
 	pestanas.set_tab_title(PESTANA_CUADROS, "  Cuadros  ")
 
@@ -329,7 +340,8 @@ func _crear_pestana_sonido() -> Control:
 	deslizador_musica = _deslizador(caja, "Música de fondo", Configuracion.establecer_volumen_musica)
 
 	deslizador_voz = _deslizador(caja, "Voz de los recuerdos", Configuracion.establecer_volumen_voz)
-	deslizador_efectos = _deslizador(caja, "Radio y efectos", Configuracion.establecer_volumen_efectos)
+	deslizador_radio = _deslizador(caja, "Radio", Configuracion.establecer_volumen_radio)
+	deslizador_efectos = _deslizador(caja, "Efectos y ambiente", Configuracion.establecer_volumen_efectos)
 	casilla_silencio = CheckBox.new()
 	casilla_silencio.text = "Silenciar todo"
 	casilla_silencio.toggled.connect(Configuracion.establecer_silencio)
@@ -510,6 +522,8 @@ func _crear_editor_recuerdo(contenido: VBoxContainer, datos: Dictionary) -> void
 	if Configuracion.OBJETOS.has(clave):
 		descripcion.placeholder_text = "¿Qué historia tiene este objeto?"
 		descripcion.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	elif Configuracion.canciones.es_cancion(clave):
+		descripcion.placeholder_text = "¿Qué recuerdo les trae esta canción?"
 	descripcion.add_theme_font_size_override("font_size", 16)
 	descripcion.add_theme_color_override("font_color", TINTA)
 	descripcion.add_theme_color_override("caret_color", TINTA)
@@ -538,6 +552,9 @@ func _abrir_voz(clave: String, nombre: String) -> void:
 	aviso.hide()
 	# Dentro del editor, Esc vuelve atrás: un solo botón de salida.
 	boton_cerrar.hide()
+	# El nombre de una canción puede cambiar con su ficha abierta.
+	if Configuracion.canciones.es_cancion(clave):
+		nombre = Configuracion.canciones.nombre(clave)
 	editor_voz.abrir(clave, nombre, fichas[clave]["descripcion"].text)
 
 func _volver_de_voz(clave: String, guardada: bool) -> void:
@@ -691,6 +708,8 @@ func _actualizar_sonido() -> void:
 	_mostrar_porcentaje(deslizador_voz)
 	deslizador_efectos.set_value_no_signal(Configuracion.volumen_efectos * 100)
 	_mostrar_porcentaje(deslizador_efectos)
+	deslizador_radio.set_value_no_signal(Configuracion.volumen_radio * 100)
+	_mostrar_porcentaje(deslizador_radio)
 	_mostrar_porcentaje(deslizador_general)
 	_mostrar_porcentaje(deslizador_musica)
 	casilla_silencio.set_pressed_no_signal(Configuracion.silencio)
@@ -702,7 +721,7 @@ func _actualizar_ficha(clave: String) -> void:
 		return
 	var ficha: Dictionary = fichas[clave]
 	fichas[clave]["voz"].text = "Escuchar o cambiar voz" if Voz.existe(clave) else "Grabar voz"
-	if Configuracion.OBJETOS.has(clave):
+	if not ficha.has("miniatura"):
 		return
 	var personal := Configuracion.textura(clave)
 	ficha["miniatura"].texture = personal if personal else _predeterminada(clave)

@@ -63,6 +63,10 @@ func textos(pantalla: String, raiz: Node) -> void:
 			# Solo la zona de la letra, a la derecha del icono.
 			rect.position.x += rect.size.x * 0.75
 			rect.size.x *= 0.25
+			# Sin las esquinas redondeadas: ahí se ve el escenario, no el botón.
+			var alto: float = minf(rect.size.y, dato[2] / escala)
+			rect.position.y += (rect.size.y - alto) / 2
+			rect.size = Vector2(rect.size.x * 0.6, alto)
 		var luces := []
 		for x in 24:
 			for y in 8:
@@ -130,6 +134,20 @@ func probar() -> void:
 		await textos(nombre, menu.ventana)
 		if pestana != 1 or tamano == "800x450":
 			await focos(nombre, menu.ventana)
+	var origen := "user://contraste.wav"
+	for hercios in [300.0, 400.0]:
+		tono(3.0, hercios).save_to_wav(origen)
+		Configuracion.canciones.agregar(origen)
+	var cancion: String = Configuracion.canciones.canciones[0].id
+	Configuracion.establecer_descripcion(cancion, "La escuchábamos los domingos.")
+	menu.pestanas.current_tab = menu.PESTANA_RADIO
+	menu.biblioteca._actualizar()
+	await textos("radio", menu.ventana)
+	await focos("radio", menu.ventana)
+	menu.biblioteca.abrir_ficha(cancion)
+	await textos("ficha", menu.ventana)
+	await focos("ficha", menu.ventana)
+	menu.biblioteca.cerrar_ficha()
 	menu.pestanas.current_tab = 1
 	menu._abrir_voz(clave, "Recuerdo familiar 1")
 	await textos("voz", menu.ventana)
@@ -150,6 +168,19 @@ func probar() -> void:
 	var juego := await abrir_juego()
 	juego.jugadora.animaciones.advance(0)
 	await textos("partida", juego)
+	var radio: Node3D = juego.get_node("Objetos/Recuerdos/Radio antigua")
+	juego.jugadora.global_position = Vector3(2.6, juego.jugadora.global_position.y, 2.65)
+	juego.jugadora.personaje.rotation.y = PI / 2
+	await esperar(0.8)
+	for i in 6:
+		if radio.panel.es_objetivo():
+			break
+		await tecla(KEY_TAB)
+		await esperar(0.25)
+	radio.usar()
+	await esperar(0.4)
+	await textos("mandos de la radio", radio.panel)
+	radio.apagar()
 	await textos("ruedita", menu.boton_engranaje.get_parent())
 	var pausa: CanvasLayer = juego.get_children().filter(func(n): return n is CanvasLayer and "en_pausa" in n)[0]
 	pausa._pausar()

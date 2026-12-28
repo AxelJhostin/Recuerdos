@@ -146,4 +146,4 @@ shape = SubResource("Deteccion")
 position = Vector3(-0.06, 0, 0.08)
 unit_size = 4.0
 max_db = 3.0
-max_distance = 16.0
+max_distance = 30.0

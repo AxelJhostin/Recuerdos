@@ -2,7 +2,7 @@
 
 ## Estado actual de la integración
 
-Trabajar en `~/Recuerdos-Integracion-01`, rama `integracion/recuerdos-01`. El trabajo de Codex hasta `b5f98f0` se combinó con la entrega de Opus `a9ba6f5`, que incluye la cuarta ronda. Revisar [estado actual](ESTADO_PROYECTO.md) y [mapa](MAPA_TECNICO.md) antes de retomar. Los planes y referencias de las rondas anteriores que siguen son históricos.
+Trabajar en `~/Recuerdos-Integracion-01`, rama `integracion/recuerdos-01`. El trabajo de Codex hasta `b5f98f0` se combinó con la entrega de Opus `a9ba6f5`, que incluye la cuarta ronda. La sexta ronda de radio familiar (`6e31020`) parte de `27a68d8`. Consultar el [contrato musical](pruebas/opus/CONTRATO_MUSICA.md) antes de modificar la selección de objetos o las voces. Revisar [estado actual](ESTADO_PROYECTO.md) y [mapa](MAPA_TECNICO.md) antes de retomar. Los planes y referencias de las rondas anteriores que siguen son históricos.
 
 Para verificar la integración, usar perfiles temporales distintos que empiecen por `RecuerdosPruebasOpus`. Ejecutar `recorrido_real.gd` para cada personaje según [las instrucciones](pruebas/opus/LEEME.md). La prueba de ruta fija de Codex inicia un recorrido nuevo en cada vuelta. La de guardado utiliza dos procesos consecutivos y el mismo perfil para cada pareja de ejecuciones.
 

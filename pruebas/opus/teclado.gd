@@ -95,7 +95,7 @@ func probar() -> void:
 	await tecla(KEY_K)
 	comprobar("la pestaña activa usa el borde de foco del juego", menu.pestanas.get_tab_bar().get_theme_stylebox("tab_focus") == menu.FOCO)
 	comprobar("K abre Sonido con foco en las pestañas", menu.abierto() and foco() == menu.pestanas.get_tab_bar())
-	for pestana in 3:
+	for pestana in menu.pestanas.get_tab_count():
 		menu.pestanas.current_tab = pestana
 		menu.pestanas.get_tab_bar().grab_focus()
 		await recorrer(menu.pestanas.get_tab_title(pestana).strip_edges(), menu.ventana)

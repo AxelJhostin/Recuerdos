@@ -35,6 +35,8 @@ Godot --headless --verbose --path <copia> --script res://pruebas/opus/ejecutar.g
 | `objetivos` | | Actividades en orden y en desorden, eventos repetidos o mal formados, omitir, retomar, ayuda y modalidades. **Eventos simulados** |
 | `progreso` | `archivos` o `ciclos`; `reinicio_1`, `reinicio_2` y `reinicio_3` seguidas en el mismo perfil; `disco` con `volumen_pequeno.sh` | Guardado, respaldo, archivos dañados, nueva partida sin tocar recuerdos, final durante una narración y conexiones al entrar y salir. **Eventos simulados** |
 | `recorrido_interfaz` | `800x450`, `1440x810` o `max`, `normal` o `grande`, carpeta y personaje | Bienvenida, panel, ayuda, pausa, lista, continuar, nueva partida y final. **Eventos simulados** |
+| `musica` | `archivos`, `danados`, `radio`, `recuerdos`, `mezcla`, `partida` o `migrar`; `cierre` con `muestra`, `radio`, `voz` o `grabando`; `reinicio_1`, `reinicio_2` y `reinicio_3` seguidas en el mismo perfil; `disco` con `volumen_pequeno.sh` | Biblioteca, radio, recuerdos de canciones, mezcla, reinicios y nueva partida. `cortar` agrega y quita sin parar hasta que se mate el proceso; `tras_corte` comprueba el arranque siguiente |
+| `musica_interfaz` | `800x450`, `1440x810` o `max`, `normal` o `grande`, carpeta de capturas y personaje | Sección Radio y mandos con teclado y ratón, encaje y solapes. Simula la respuesta del selector de archivos |
 | `capturas` | `800x450`, `1440x810` o `max`, personaje, carpeta, `normal` o `grande` | Solapes y capturas. Sin `--headless` y con `--disable-vsync` |
 
 `recorrido_real.gd` camina por el nivel con teclas y usa los eventos **reales**. Solo sirve en una copia con las ramas de Opus y Codex integradas:
@@ -43,7 +45,7 @@ Godot --headless --verbose --path <copia> --script res://pruebas/opus/ejecutar.g
 Godot --headless --max-fps 60 --path <copia> --script res://pruebas/opus/recorrido_real.gd -- Abuelita
 ```
 
-El sistema se explica en [CONTRATO_OBJETIVOS.md](CONTRATO_OBJETIVOS.md).
+Los objetivos se explican en [CONTRATO_OBJETIVOS.md](CONTRATO_OBJETIVOS.md) y la música, en [CONTRATO_MUSICA.md](CONTRATO_MUSICA.md).
 
 Para `antiguas`, `configuracion.cfg` debe tener `volumen_musica=0.4` y la descripción `"Texto antiguo"` del portarretrato, junto a valores de tipo equivocado (por ejemplo `silencio="no"`). Para `danado`, corta el archivo sin cerrar la llave de `descripciones`.
 
@@ -54,6 +56,7 @@ Los dos guiones usan la copia temporal ya importada y nunca el perfil real.
 ```
 pruebas/opus/volumen_pequeno.sh <Godot> <copia>
 pruebas/opus/volumen_pequeno.sh <Godot> <otra copia> progreso
+pruebas/opus/volumen_pequeno.sh <Godot> <otra copia> musica
 pruebas/opus/cortes.sh <Godot> <copia> 12
 ```
 
@@ -103,6 +106,7 @@ Anota versión de Windows, tamaño de ventana y resultado de cada paso.
 12. Escribe un texto sin pulsar **Guardar texto**, cierra el juego con la X y vuelve a abrirlo. El texto sigue ahí.
 13. Graba una voz de prueba y, sin guardarla, pulsa la X y luego Alt + F4. Debe verse una sola pregunta. Prueba sus tres respuestas.
 14. Cambia una foto que ya habías elegido y cierra el juego desde el Administrador de tareas nada más confirmar. Al abrirlo debe verse la foto anterior o la nueva, nunca un cuadro vacío. En Windows, Godot retira el archivo anterior un instante antes de colocar el nuevo.
+15. En Radio → **Agregar canciones…** elige `canción.mp3`, `otra.wav` y `falsa.png` a la vez con Ctrl. Las dos primeras quedan en la lista y el aviso nombra la tercera. Enciende la radio, cambia con 1 y 2, y reinicia: siguen ahí.
 
 ## Validación con micrófono real (pendiente)
 
