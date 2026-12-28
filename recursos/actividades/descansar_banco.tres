@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progreso/actividad.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"descansar_banco"
+orden = 80
+nombre = "Descansar un momento"
+descripcion = "Sentarse en el banco del jardín."
+pictograma = 7
+invitacion = "Si quieres, podemos descansar en el banco."
+lugar = "El banco está al fondo del jardín."
+accion = "Acércate al banco y pulsa F para sentarte."
+al_acercarse = ""
+reconocimiento = "Descansa el tiempo que quieras."
+eventos = Array[StringName]([&"personaje_sentado"])
+objetivos = Array[StringName]([&"banco_del_jardin"])
+cercanos = Array[StringName]([])

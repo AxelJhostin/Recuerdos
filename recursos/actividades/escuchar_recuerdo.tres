@@ -1,0 +1,20 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progreso/actividad.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"escuchar_recuerdo"
+orden = 30
+nombre = "Escuchar un recuerdo"
+descripcion = "Escuchar una narración o leer su texto."
+pictograma = 2
+invitacion = "Podemos escuchar o leer un recuerdo."
+lugar = "Algunos cuadros guardan una voz o un texto."
+accion = "Acércate a un cuadro con voz o texto y pulsa E."
+al_acercarse = ""
+reconocimiento = "Qué bueno compartir este recuerdo."
+eventos = Array[StringName]([&"voz_iniciada", &"descripcion_mostrada"])
+objetivos = Array[StringName]([])
+cercanos = Array[StringName]([])
+necesita_recuerdos = true

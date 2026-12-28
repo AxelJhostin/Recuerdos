@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progreso/actividad.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"visitar_patio"
+orden = 60
+nombre = "Visitar el jardín"
+descripcion = "Salir de la sala al jardín."
+pictograma = 5
+invitacion = "Podemos dar un paseo por el jardín."
+lugar = "El jardín está al fondo de la sala."
+accion = "Camina con las flechas hasta el fondo de la sala y sal al jardín."
+al_acercarse = ""
+reconocimiento = "Ya estamos en el jardín."
+eventos = Array[StringName]([&"entrada_patio"])
+objetivos = Array[StringName]([])
+cercanos = Array[StringName]([])
