@@ -1,6 +1,7 @@
 extends "res://pruebas/opus/prueba.gd"
 ## Guardado del recorrido con eventos SIMULADOS.
-## Opciones: archivos | reinicio_1 | reinicio_2 | reinicio_3 | disco (ver volumen_progreso.sh)
+## Opciones: archivos · reinicio_1, reinicio_2 y reinicio_3 seguidas · ciclos ·
+## disco (con volumen_pequeno.sh)
 
 const Simulados := preload("res://pruebas/opus/eventos_simulados.gd")
 const Progreso := preload("res://scripts/progreso/gestor_progreso.gd")
@@ -177,3 +178,74 @@ func reinicio_2() -> void:
 
 func reinicio_3() -> void:
 	comprobar("el cierre normal guardó lo pendiente", estados(Objetivos)[&"visitar_patio"] == &"completada" and Objetivos.personaje_guardado() == "Abuelito", estados(Objetivos))
+
+## Entrar y salir muchas veces no acumula conexiones ni nodos.
+func ciclos() -> void:
+	borrar()
+	Objetivos.iniciar_recorrido()
+	var conexiones := func() -> int:
+		var total := 0
+		for objeto in [Objetivos, Configuracion, MenuConfiguracion.editor_voz, get_viewport()]:
+			for senal in objeto.get_signal_list():
+				total += objeto.get_signal_connection_list(senal.name).size()
+		return total
+	var medidas := []
+	for i in 8:
+		get_tree().change_scene_to_file("res://escenas/seleccion_personaje.tscn")
+		await get_tree().scene_changed
+		await esperar(0.2)
+		comprobar("ciclo %d: en el inicio no hay recorrido activo" % i, not Objetivos.activo and Objetivos.hay_progreso())
+		get_tree().current_scene.seleccionar("Abuelito" if i % 2 else "Abuelita")
+		get_tree().current_scene.comenzar()
+		await get_tree().scene_changed
+		await esperar(0.3)
+		medidas.append([conexiones.call(), get_tree().get_node_count(), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)])
+	# Las dos primeras llenan las cachés de cada personaje.
+	comprobar("conexiones y nodos estables", medidas[2] == medidas[6] and medidas[3] == medidas[7], medidas)
+
+	print("— Final y narración")
+	var nivel := get_tree().current_scene
+	var panel: CanvasLayer = nivel.get_children().filter(func(n): return "en_pausa" in n)[0].objetivo
+	var voz: AudioStreamPlayer = nivel.inspeccion.lectura.narracion
+	voz.stream = tono(1.5)
+	voz.play()
+	Objetivos.terminar_recorrido()
+	await esperar(0.6)
+	comprobar("la vista final espera a que termine la voz", voz.playing and not panel.ventana.abierta())
+	await esperar(1.6)
+	comprobar("y aparece después", panel.ventana.abierta())
+	panel._seguir()
+	var inicio := Time.get_ticks_usec()
+	for i in 10000:
+		panel._process(0.0)
+	print("    panel._process: %.2f µs por fotograma" % ((Time.get_ticks_usec() - inicio) / 10000.0))
+	comprobar("abrir el nivel sin recorrido no muestra ni guarda nada", await sin_recorrido())
+
+func sin_recorrido() -> bool:
+	Objetivos.cerrar_recorrido()
+	var antes := FileAccess.get_file_as_string(Progreso.ARCHIVO)
+	var nivel := await abrir_juego()
+	var pausa: CanvasLayer = nivel.get_children().filter(func(n): return "en_pausa" in n)[0]
+	Simulados.hacer(get_tree(), &"entrar_casa")
+	return not pausa.objetivo.panel.visible and not pausa.ver_actividades.visible and FileAccess.get_file_as_string(Progreso.ARCHIVO) == antes
+
+func disco() -> void:
+	borrar()
+	Objetivos.iniciar_recorrido()
+	var bueno := FileAccess.get_file_as_string(Progreso.ARCHIVO)
+	var relleno := FileAccess.open("user://relleno.bin", FileAccess.WRITE)
+	for bloque in [1048576, 4096, 512]:
+		var datos := PackedByteArray()
+		datos.resize(bloque)
+		for i in 60 if bloque > 4096 else 600:
+			relleno.store_buffer(datos)
+			relleno.flush()
+	relleno.close()
+	Simulados.hacer(get_tree(), &"entrar_casa")
+	comprobar("sin espacio se sigue jugando y queda pendiente", Objetivos.progreso.pendiente and estados(Objetivos)[&"entrar_casa"] == &"completada", DirAccess.open("user://").get_space_left())
+	comprobar("el recorrido anterior sigue entero", FileAccess.get_file_as_string(Progreso.ARCHIVO) == bueno and FileAccess.get_file_as_string(Progreso.COPIA) == bueno)
+	DirAccess.remove_absolute("user://relleno.bin")
+	Simulados.hacer(get_tree(), &"visitar_patio")
+	var otro := arrancar()
+	comprobar("al recuperar espacio se guarda todo", not Objetivos.progreso.pendiente and estados(otro)[&"entrar_casa"] == &"completada" and estados(otro)[&"visitar_patio"] == &"completada")
+	otro.free()

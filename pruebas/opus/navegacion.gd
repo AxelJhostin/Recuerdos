@@ -23,7 +23,12 @@ func probar() -> void:
 	await tecla(KEY_ESCAPE)
 	comprobar("Configuración vuelve a la selección con su foco", not menu.abierto() and foco() == antes and not get_tree().paused)
 	inicio.boton_comenzar.grab_focus()
-	# Pulsaciones seguidas dentro del mismo fotograma.
+	# Pulsaciones seguidas dentro del mismo fotograma. Sin progreso, las primeras
+	# se detienen en la bienvenida.
+	if not Objetivos.hay_progreso():
+		await rafaga([KEY_ENTER, KEY_ENTER, KEY_ENTER])
+		await esperar(0.5)
+		comprobar("tres pulsaciones seguidas no saltan la bienvenida", inicio.ventana.abierta())
 	for i in 3:
 		evento(KEY_ENTER)
 		evento(KEY_ENTER, false)

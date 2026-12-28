@@ -55,10 +55,12 @@ func menus() -> void:
 	await esperar(0.3)
 	print("— Comenzar varias veces y K a la vez")
 	get_tree().current_scene.boton_comenzar.grab_focus()
-	await rafaga([KEY_ENTER, KEY_ENTER, KEY_ENTER, KEY_K])
-	await esperar(1.0)
-	if menu.abierto():
-		await tecla(KEY_ESCAPE)
+	# Sin progreso, la primera ráfaga se detiene en la bienvenida.
+	for i in 1 if Objetivos.hay_progreso() else 2:
+		await rafaga([KEY_ENTER, KEY_ENTER, KEY_ENTER, KEY_K])
+		await esperar(1.0)
+		if menu.abierto():
+			await tecla(KEY_ESCAPE)
 	var juego := get_tree().current_scene
 	comprobar("entra una sola partida y sin pausa", juego.name != "" and "inspeccion" in juego and get_tree().root.find_children("Jugadora", "", true, false).size() == 1 and not get_tree().paused)
 
