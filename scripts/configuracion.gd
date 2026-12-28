@@ -16,6 +16,10 @@ const MUSICA_COPIADA := "user://musica_personal."
 const BUS_MUSICA := &"Musica"
 const BUS_VOZ := &"Voz"
 const BUS_EFECTOS := &"Efectos"
+const BUS_RADIO := &"Radio"
+## Narraciones que ceden el turno si empieza la de un cuadro o un objeto.
+const NARRACION_SECUNDARIA := &"narraciones_secundarias"
+const Biblioteca := preload("res://scripts/musica/biblioteca.gd")
 const LADO_MAXIMO := 2048
 const EXTENSIONES_IMAGEN := ["png", "jpg", "jpeg", "webp", "bmp", "tga", "svg"]
 const EXTENSIONES_MUSICA := ["mp3", "ogg", "wav"]
@@ -76,6 +80,7 @@ var volumen_general := 1.0
 var volumen_musica := 1.0
 var volumen_voz := 1.0
 var volumen_efectos := 1.0
+var volumen_radio := 1.0
 var controles_grandes := false
 var silencio := false
 ## clave del cuadro -> ruta en user:// de la copia de la imagen elegida.
@@ -88,6 +93,7 @@ var musica_personal := ""
 var reproductor: AudioStreamPlayer
 var _texturas: Dictionary = {}
 var _fondo_pausado := false
+var _motivos_pausa := {}
 var _atenuacion := 0.0
 var _fundido: Tween
 var _archivo := ConfigFile.new()
@@ -97,11 +103,13 @@ var permiso_cierre: Callable
 ## Resultado del último guardar(). El menú lo consulta para avisar.
 var error_guardado := OK
 var _musica_ilegible := false
+## Canciones de la familia para la radio.
+var canciones := Biblioteca.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().auto_accept_quit = false
-	for bus in [BUS_MUSICA, BUS_EFECTOS, BUS_VOZ]:
+	for bus in [BUS_MUSICA, BUS_EFECTOS, BUS_VOZ, BUS_RADIO]:
 		if AudioServer.get_bus_index(bus) == -1:
 			AudioServer.add_bus()
 			var indice := AudioServer.bus_count - 1
@@ -118,6 +126,7 @@ func _ready() -> void:
 	AudioServer.add_bus_effect(voz, compresor)
 	AudioServer.add_bus_effect(voz, AudioEffectLimiter.new())
 	_cargar()
+	canciones.cargar()
 	reproductor = AudioStreamPlayer.new()
 	reproductor.bus = BUS_MUSICA
 	add_child(reproductor)
@@ -261,6 +270,11 @@ func establecer_volumen_efectos(valor: float) -> void:
 	_aplicar_volumen()
 	guardar()
 
+func establecer_volumen_radio(valor: float) -> void:
+	volumen_radio = clampf(valor, 0.0, 1.0)
+	_aplicar_volumen()
+	guardar()
+
 func fuente_lectura() -> int:
 	if get_window().size.x < 1000:
 		return 24 if controles_grandes else 20
@@ -335,15 +349,25 @@ func _aplicar_volumen() -> void:
 
 func _process(delta: float) -> void:
 	# Incluye la vista previa durante la pausa y descarta la lectura pausada.
-	var objetivo := 0.0
-	if volumen_voz > 0.0 and not silencio:
-		for audio: AudioStreamPlayer in get_tree().get_nodes_in_group(&"narraciones"):
-			if audio.playing and not audio.stream_paused and audio.can_process():
-				objetivo = 1.0
-				break
+	var principal := false
+	var secundaria: AudioStreamPlayer = null
+	for audio: AudioStreamPlayer in get_tree().get_nodes_in_group(&"narraciones"):
+		if audio.playing and not audio.stream_paused and audio.can_process():
+			if audio.is_in_group(NARRACION_SECUNDARIA):
+				secundaria = audio
+			else:
+				principal = true
+	if principal and secundaria:
+		secundaria.stop()
+	var objetivo := 1.0 if (principal or secundaria) and volumen_voz > 0.0 and not silencio else 0.0
 	if _atenuacion != objetivo:
 		_atenuacion = move_toward(_atenuacion, objetivo, delta / (0.12 if objetivo > 0.0 else 0.7))
 		_mezclar_fondo()
+
+## Suena la voz de un cuadro o un objeto. Tiene prioridad sobre la de una canción.
+func hay_narracion() -> bool:
+	return get_tree().get_nodes_in_group(&"narraciones").any(func(audio):
+		return audio.playing and not audio.is_in_group(NARRACION_SECUNDARIA) and audio.can_process())
 
 func _mezclar_fondo() -> void:
 	# El volumen del reproductor queda libre para el fundido propio de la radio.
@@ -354,6 +378,9 @@ func _mezclar_fondo() -> void:
 	var efectos := AudioServer.get_bus_index(BUS_EFECTOS)
 	AudioServer.set_bus_volume_db(efectos, linear_to_db(maxf(volumen_efectos, 0.0001)) - 24.0 * _atenuacion)
 	AudioServer.set_bus_mute(efectos, volumen_efectos <= 0.0)
+	var radio := AudioServer.get_bus_index(BUS_RADIO)
+	AudioServer.set_bus_volume_db(radio, linear_to_db(maxf(volumen_radio, 0.0001)) - 24.0 * _atenuacion)
+	AudioServer.set_bus_mute(radio, volumen_radio <= 0.0)
 
 func _poner_musica() -> void:
 	var stream: AudioStream = null
@@ -373,8 +400,14 @@ func _poner_musica() -> void:
 	musica_cambiada.emit()
 
 ## La radio de la sala llama a esta función: la música de fondo se apaga con
-## un fundido mientras la radio suena y vuelve al apagarla.
-func pausar_fondo(pausar: bool) -> void:
+## un fundido mientras la radio suena y vuelve al apagarla. La vista previa de
+## una canción usa otro motivo: el fondo vuelve cuando no queda ninguno.
+func pausar_fondo(pausar: bool, motivo := &"radio") -> void:
+	if pausar:
+		_motivos_pausa[motivo] = true
+	else:
+		_motivos_pausa.erase(motivo)
+	pausar = not _motivos_pausa.is_empty()
 	if pausar == _fondo_pausado or reproductor == null:
 		return
 	_fondo_pausado = pausar
@@ -414,6 +447,7 @@ func guardar() -> void:
 	_archivo.set_value("interfaz", "controles_grandes", controles_grandes)
 	_archivo.set_value("sonido", "volumen_voz", volumen_voz)
 	_archivo.set_value("sonido", "volumen_efectos", volumen_efectos)
+	_archivo.set_value("sonido", "volumen_radio", volumen_radio)
 	_archivo.set_value("sonido", "volumen_general", volumen_general)
 	_archivo.set_value("sonido", "volumen_musica", volumen_musica)
 	_archivo.set_value("sonido", "silencio", silencio)
@@ -475,6 +509,8 @@ func _cargar() -> void:
 	volumen_musica = _leer_volumen("volumen_musica")
 	volumen_voz = _leer_volumen("volumen_voz")
 	volumen_efectos = _leer_volumen("volumen_efectos")
+	# Antes la radio y los efectos compartían volumen: se conserva el elegido.
+	volumen_radio = _leer_volumen("volumen_radio", volumen_efectos)
 	controles_grandes = _leer("interfaz", "controles_grandes", false)
 	silencio = _leer("sonido", "silencio", false)
 	musica_personal = _leer("sonido", "musica_personal", "")
@@ -514,8 +550,8 @@ func _solo_textos(datos: Dictionary) -> Dictionary:
 			validos[clave] = datos[clave]
 	return validos
 
-func _leer_volumen(clave: String) -> float:
-	var valor: Variant = _archivo.get_value("sonido", clave, 1.0)
+func _leer_volumen(clave: String, defecto := 1.0) -> float:
+	var valor: Variant = _archivo.get_value("sonido", clave, defecto)
 	if (valor is float or valor is int) and is_finite(valor):
 		return clampf(valor, 0.0, 1.0)
-	return 1.0
+	return defecto
