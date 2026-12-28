@@ -83,10 +83,7 @@ func mostrar(objeto: Node3D) -> void:
 	narracion.stream = Voz.cargar(cuadro.scene_file_path)
 	if narracion.stream != null:
 		narracion.play()
-		_registrar(&"voz_iniciada")
 	_actualizar()
-	if texto.visible:
-		_registrar(&"descripcion_mostrada")
 
 func _registrar(evento: StringName) -> void:
 	if is_instance_valid(cuadro):
@@ -117,6 +114,10 @@ func _actualizar() -> void:
 	_mostrar_voz()
 	panel.visible = not texto.text.is_empty() or repetir.visible
 	_ajustar()
+	if narracion.playing:
+		_registrar(&"voz_iniciada")
+	if texto.visible:
+		_registrar(&"descripcion_mostrada")
 
 func _al_cambiar_descripcion(clave: String) -> void:
 	if is_instance_valid(cuadro) and cuadro.scene_file_path == clave:

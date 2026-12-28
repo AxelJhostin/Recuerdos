@@ -31,7 +31,7 @@ const ACTIVIDADES := "Actividades"
 const MODO_ACOMPANADO := "Recorrido acompañado: aparecen sugerencias."
 const MODO_LIBRE := "Exploración libre: sin sugerencias."
 const PASAR_A_ACOMPANADO := "Volver a las sugerencias"
-const SIN_RECUERDOS := "Podrás elegirla cuando un cuadro tenga una voz o un texto."
+const SIN_RECUERDOS := "Podrás elegirla cuando algún recuerdo tenga una voz o un texto."
 const SIN_GUARDAR := "Este recorrido no se está guardando en el equipo. Puedes seguir con normalidad."
 
 static func icono(indice: int) -> AtlasTexture:

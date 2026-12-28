@@ -177,7 +177,7 @@ func _preguntar(cerrar: bool) -> void:
 	elif Objetivos.progreso.pendiente or Objetivos.progreso.bloqueado:
 		aviso.text = "Este recorrido no se pudo guardar en el equipo. Tus fotos, textos y voces se conservan."
 	else:
-		aviso.text = "Tu recorrido queda guardado. Podrás continuarlo desde la entrada de la casa."
+		aviso.text = "Tu recorrido queda guardado. Podrás continuarlo cuando quieras."
 	opciones.hide()
 	confirmacion.show()
 	cancelar.grab_focus()

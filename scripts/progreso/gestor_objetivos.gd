@@ -254,22 +254,25 @@ func reconocimiento(id: StringName) -> String:
 func disponible(id: StringName) -> bool:
 	return _actividades.has(id) and (_hay_recuerdos or not _actividades[id].necesita_recuerdos)
 
-## Comprueba si algún cuadro tiene voz o texto. Se llama al entrar y cuando
+## Comprueba si algún cuadro u objeto tiene voz o texto. Se llama al entrar y cuando
 ## cambian, nunca por fotograma. «cuadros» son los del nivel, que pueden traer
 ## un texto propio de la escena.
 func revisar_recuerdos(cuadros: Array = []) -> void:
 	for cuadro in cuadros:
 		if cuadro.has_method("descripcion_para_lectura") and not str(cuadro.get("descripcion")).strip_edges().is_empty():
 			_texto_en_escena = true
-	_hay_recuerdos = _texto_en_escena
-	for datos in Configuracion.CUADROS:
-		if _hay_recuerdos:
-			break
-		_hay_recuerdos = not Configuracion.descripcion(datos.clave).is_empty() or Voz.existe(datos.clave)
+	_hay_recuerdos = _texto_en_escena or not Configuracion.descripciones.is_empty() or _hay_voces()
 	if activo and not actual.is_empty() and not disponible(actual):
 		actual = &""
 		_avanzar()
 		_guardar()
+
+func _hay_voces() -> bool:
+	for archivo in DirAccess.get_files_at(Voz.CARPETA):
+		if archivo.ends_with(".wav") and not archivo.ends_with(".tmp.wav"):
+			return true
+	# Completa un reemplazo de voz interrumpido.
+	return Configuracion.CUADROS.any(func(datos): return Voz.existe(datos.clave))
 
 func _ficha(id: StringName) -> Dictionary:
 	var actividad: Actividad = _actividades[id]

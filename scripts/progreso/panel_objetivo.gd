@@ -158,6 +158,8 @@ func pedir_final() -> void:
 	final_pendiente = true
 
 func _mostrar_actual() -> void:
+	if not is_inside_tree():
+		return
 	# Un reconocimiento en pantalla termina antes de mostrar lo siguiente.
 	if _temporal > 0.0 and _reconociendo:
 		return
@@ -221,5 +223,7 @@ func _preguntar_otro() -> void:
 	], mostrar_final)
 
 func _otro_recorrido() -> void:
-	Objetivos.iniciar_recorrido(Objetivos.modalidad)
-	pausa.ir_a(NIVEL)
+	# Cerrarlo antes evita que el nivel que se retira guarde su estado en el nuevo.
+	Objetivos.cerrar_recorrido()
+	if pausa.ir_a(NIVEL) == OK:
+		Objetivos.iniciar_recorrido(Objetivos.modalidad)
