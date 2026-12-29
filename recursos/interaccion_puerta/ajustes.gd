@@ -6,7 +6,7 @@ const T_MIRADA := 0.28
 const T_ALCANCE := 0.45
 ## Los recorridos largos tardan más para que la mano no supere esta velocidad (m/s).
 const VELOCIDAD_MANO := 1.6
-const T_CIERRE := 0.18
+const T_CIERRE := 0.20
 const T_SOLTAR := 0.20
 const T_RETIRADA := 0.52
 ## Permanencia con la puerta quieta antes de soltar: al terminar el giro, ante un
@@ -31,11 +31,14 @@ const BAJAR_CABEZA := 0.42
 const BAJAR_CUELLO := 0.65
 ## Ángulo entre el antebrazo y la mano a partir del cual se suelta el pomo.
 const MUNECA_MAXIMA := 1.22
-## El pomo debe quedar delante, dentro de este ángulo a cada lado.
 ## Radio del antebrazo con la manga y algo de margen, para no rozar la pared.
 const GROSOR_BRAZO := 0.06
 ## Parte del recorrido que la mano suele acompañar.
 const TRAMO_ACOMPANADO := 0.22
+## Al tirar de la hoja: cuánto se acompaña y a qué ritmo va hasta apartar la mano.
+const TRAMO_TIRON := 0.06
+const RITMO_TIRON := 0.08
+## El pomo debe quedar delante, dentro de este ángulo a cada lado.
 const SECTOR := 1.25
 ## Separación mínima entre el eje del cuerpo y el pomo.
 const CUERPO_MINIMO := 0.25
