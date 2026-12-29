@@ -154,6 +154,29 @@ func brazo_en_solidos() -> float:
 				break
 	return peor
 
+## Cuánto entra la piel de la mano en el volumen de la hoja.
+func mano_en_hoja() -> float:
+	var caja: AABB = gesto._caja
+	var a_hoja := copia.hoja.affine_inverse()
+	var peor := 0.0
+	for punto in piel(gesto.lado):
+		var local := a_hoja * punto
+		if caja.has_point(local):
+			peor = maxf(peor, minf(minf(local.x - caja.position.x, caja.end.x - local.x), minf(local.z - caja.position.z, caja.end.z - local.z)))
+	return peor
+
+## Cuánto entra el brazo (sin la mano, que se mide con su piel) en la hoja.
+func brazo_en_hoja() -> float:
+	var codo := hueso(gesto.lado + "ForeArm").origin
+	var muneca := hueso(gesto.lado + "Hand").origin
+	var medio: Vector3 = (puerta.hoja.shape as BoxShape3D).size * 0.5
+	var a_hoja: Transform3D = (copia.hoja * (puerta.hoja as Node3D).transform).affine_inverse()
+	var peor := 0.0
+	for punto: Vector3 in [hueso(gesto.lado + "Arm").origin, hueso(gesto.lado + "Arm").origin.lerp(codo, 0.5), codo, codo.lerp(muneca, 0.5), codo.lerp(muneca, 0.85)]:
+		var local := a_hoja * punto
+		peor = maxf(peor, 0.045 - local.distance_to(local.clamp(-medio, medio)))
+	return peor
+
 func dejar(abierta: bool, sentido: float, progreso := -1.0) -> void:
 	puerta.restaurar({"abierta": abierta, "sentido": sentido, "progreso": (1.0 if abierta else 0.0) if progreso < 0 else progreso})
 	senales.clear()
@@ -279,6 +302,7 @@ class Vigia:
 	var mirar_brazo := false
 	var brazo := 0.0
 	var brazo_en := ""
+	var en_hoja := 0.0
 	var reposo: Array[Transform3D] = []
 	func _init(dueno: Node) -> void:
 		banco = dueno
@@ -292,6 +316,7 @@ class Vigia:
 	func mirar() -> void:
 		var copia: Copia = banco.copia
 		if mirar_brazo and banco.gesto.esta_activo():
+			en_hoja = maxf(en_hoja, maxf(banco.brazo_en_hoja(), banco.mano_en_hoja()))
 			var dentro: float = banco.brazo_en_solidos()
 			if dentro > brazo:
 				brazo = dentro
