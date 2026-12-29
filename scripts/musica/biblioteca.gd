@@ -5,6 +5,8 @@ extends RefCounted
 ## que los cuadros y los objetos. Se accede con Configuracion.canciones.
 
 signal cambiada
+## Se borraron de verdad los textos y las voces de las canciones quitadas.
+signal olvidadas
 
 const Voz := preload("res://scripts/voz_cuadro.gd")
 const ARCHIVO := "user://biblioteca_musical.cfg"
@@ -170,9 +172,12 @@ func deshacer() -> String:
 
 ## Borra de verdad los archivos, el texto y la voz de las canciones quitadas.
 func olvidar_retiradas() -> void:
+	if _retiradas.is_empty():
+		return
 	for cancion in _retiradas:
 		_borrar_datos(cancion.id, cancion.archivo)
 	_retiradas.clear()
+	olvidadas.emit()
 
 func _quitar(cuales: Array) -> String:
 	if cuales.is_empty():

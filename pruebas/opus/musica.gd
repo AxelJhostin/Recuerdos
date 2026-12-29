@@ -173,6 +173,20 @@ func panel() -> void:
 	comprobar("al cerrar no se borra nada suyo", Voz.existe(biblioteca.canciones[0].id) or Voz.existe(biblioteca.canciones[-1].id))
 	comprobar("sin archivos sobrantes", DirAccess.get_files_at(Biblio.CARPETA).size() == biblioteca.canciones.size(), DirAccess.get_files_at(Biblio.CARPETA))
 
+	# La única voz era de una canción que ya no está: no se debe proponer escucharla.
+	Configuracion.descripciones.clear()
+	vaciar()
+	var unica := agregar("panel voz.wav", 2.0, 420.0)
+	Voz.guardar_toma(unica, tono(1.0))
+	Objetivos.revisar_recuerdos()
+	comprobar("con una voz se propone escuchar un recuerdo", Objetivos.disponible(&"escuchar_recuerdo"))
+	menu.abrir(menu.PESTANA_RADIO)
+	seccion.abrir_ficha(unica)
+	seccion._quitar(unica)
+	menu.cerrar()
+	await esperar(0.2)
+	comprobar("al borrar la última voz deja de proponerse", not Objetivos.disponible(&"escuchar_recuerdo") and not Voz.existe(unica))
+
 func _escribir(id: String, texto: String) -> void:
 	var editor: TextEdit = MenuConfiguracion.fichas[id].descripcion
 	editor.text = texto
