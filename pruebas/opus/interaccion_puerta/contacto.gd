@@ -18,7 +18,7 @@ func probar() -> void:
 			puerta.derecha_ocupada = cual == "Left"
 			puerta.izquierda_ocupada = cual == "Right"
 			await pasos(2)
-			var lugar := aproximar(CASOS[caso][0], CASOS[caso][1])
+			var lugar := aproximar(CASOS[caso][0], CASOS[caso][1], false)
 			await pasos(2)
 			var etiqueta := "%s, %s, %s" % [personaje, caso, "derecha" if cual == "Right" else "izquierda"]
 			if not puerta.pulsar():
