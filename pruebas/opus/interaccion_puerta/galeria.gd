@@ -85,7 +85,13 @@ func _encuadrar() -> void:
 		if not elegida.is_finite():
 			elegida = marco * Vector3(signo * 1.2, 1.5, -1.6)
 		camaras[i].look_at_from_position(elegida, medio)
-	camaras[3].look_at_from_position(mano + marco.basis * Vector3(signo * 0.45, 0.28, -0.28), mano)
+	var cerca := mano + marco.basis * Vector3(signo * 0.45, 0.28, -0.28)
+	for desvio: Vector3 in [Vector3(0.45, 0.28, -0.28), Vector3(0.1, 0.45, -0.38), Vector3(-0.35, 0.4, 0.25), Vector3(-0.5, 0.3, 0.0), Vector3(0.2, 0.4, 0.4), Vector3(0.0, 0.6, -0.1)]:
+		var lugar := mano + marco.basis * (desvio * Vector3(signo, 1, 1))
+		if _se_ve(lugar, mano + Vector3.UP * 0.03):
+			cerca = lugar
+			break
+	camaras[3].look_at_from_position(cerca, mano)
 
 func _se_ve(desde: Vector3, hasta: Vector3) -> bool:
 	var rayo := PhysicsRayQueryParameters3D.create(desde, desde.lerp(hasta, 0.93), 0xFFFFFFFF, [jugadora.get_rid()])

@@ -63,8 +63,8 @@ func _caso(nombre: String, lado: float, abrir: bool, con_ritmo: bool) -> void:
 				malas.append([x, d, "incompleto", senales.duplicate(), "hoja %.2f" % puerta.progreso])
 	comprobar("%s%s" % [nombre, "" if con_ritmo else ", sin ritmo()"],
 		malas.is_empty() and cuenta.gestos > 0 and cuenta.gestos == cuenta.completos and vigia.residuo() < 0.0005
-			and vigia.brazo < 0.01 and (vigia.suave() or not con_ritmo),
-		[cuenta, malas.slice(0, 4), vigia.texto(), "brazo en la pared %.0f mm %s" % [vigia.brazo * 1000, vigia.brazo_en]])
+			and vigia.brazo < 0.01 and (not con_ritmo or (vigia.en_hoja < 0.01 and vigia.suave())),
+		[cuenta, malas.slice(0, 4), vigia.texto(), "brazo en la pared %.0f mm %s" % [vigia.brazo * 1000, vigia.brazo_en], "en la hoja %.0f mm" % (vigia.en_hoja * 1000)])
 
 func _acabar(vigia: Vigia, abrir: bool) -> bool:
 	for i in 300:
