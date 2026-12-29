@@ -28,3 +28,7 @@ monitoring = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ZonaInteraccion"]
 position = Vector3(0.000000, -0.000000, -0.000000)
 shape = SubResource("Deteccion")
+
+[node name="PuntoAsiento" type="Marker3D" parent="."]
+position = Vector3(-0.045, -0.057, 0)
+rotation_degrees = Vector3(0, -90, 0)

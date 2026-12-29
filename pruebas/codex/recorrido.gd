@@ -38,7 +38,7 @@ func _tecla(codigo: Key) -> void:
 	evento.pressed = false
 	root.push_input(evento, true)
 	await _esperar(3)
-	if codigo in [KEY_E, KEY_Q] and is_instance_valid(nivel):
+	if codigo in [KEY_E, KEY_Q, KEY_F] and is_instance_valid(nivel):
 		await _esperar_gesto()
 
 func _mantener(accion: String, pasos: int) -> void:
@@ -165,8 +165,8 @@ func _recorrer() -> void:
 
 
 func _esperar_gesto() -> void:
-	for i in 100:
-		if not nivel.jugadora.gesticulando:
+	for i in 140:
+		if not nivel.jugadora.gesticulando and not nivel.jugadora.transicion_asiento:
 			return
 		await _esperar(1)
 	_comprobar(false, "El gesto no terminó")

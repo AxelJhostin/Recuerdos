@@ -88,7 +88,7 @@ func _salir_zona(cuerpo: Node3D, evento: StringName) -> void:
 		zona_actual = &""
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if inspeccion.activo or gesto != Gesto.LIBRE:
+	if inspeccion.activo or gesto != Gesto.LIBRE or jugadora.transicion_asiento:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
@@ -160,7 +160,7 @@ func _resaltar(area: Area3D) -> void:
 			malla.material_overlay = contorno
 
 func _interactuar(area: Area3D) -> void:
-	if inspeccion.activo or gesto != Gesto.LIBRE:
+	if inspeccion.activo or gesto != Gesto.LIBRE or jugadora.transicion_asiento:
 		return
 	if is_instance_valid(objeto_en_manos):
 		if not jugadora.sentada:

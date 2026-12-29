@@ -55,7 +55,7 @@ La biblioteca familiar tiene prioridad sobre las pistas del Inspector y `audio/r
 | --- | --- |
 | Selección y datos de personajes | `escenas/seleccion_personaje.tscn`, `scripts/seleccion_personaje.gd`, `scripts/partida.gd` |
 | Pausa durante la partida | [menu_pausa.gd](scripts/menu_pausa.gd) se crea en el nivel desde `agarre_oso.gd`. Su CanvasLayer sigue activo en pausa. La configuración conserva el estado de pausa anterior. Esc devuelve primero el cuadro y P abre la pausa. |
-| Movimiento, animaciones y asientos | `scripts/caminar.gd`, `scripts/partida.gd`, `node_3d.tscn` |
+| Movimiento, animaciones y asientos | `scripts/caminar.gd` coordina los pasos y la flexión. [Postura del asiento](scripts/postura_asiento.gd) combina el reposo y el inicio de `sit` de cada modelo. Los seis marcadores `PuntoAsiento` definen la altura de apoyo y el frente local +Z. El banco y el sofá permiten desplazamiento lateral. |
 | Cámara de seguimiento | `scripts/camara_seguimiento.gd` elige una diagonal frontal al sentarse y vuelve detrás al levantarse. También regula la distancia del brazo cerca del grupo `umbrales_camara`. La fachada incluye el área `Umbral` en ese grupo. Durante el giro, cuatro rayos anticipan obstáculos en el arco de la cámara y el SpringArm3D resuelve el contacto final. |
 | Recoger y colocar objetos; interacción con asientos | `scripts/agarre_oso.gd` clasifica la pieza por grupo `con_asa` y altura. `scripts/caminar.gd` sitúa el contacto y `scripts/pose_transporte.gd` calcula la flexión de los dedos en el plano de la palma. Los marcadores `ContactoMano` definen la posición y la rotación de cada pieza respecto a la mano. Pruebas en `pruebas/codex/recorrido.gd` y `pruebas/codex/seleccion.gd`. |
 | Inspeccionar fotografías y dibujos | `scripts/inspeccion_cuadro.gd`, `scripts/cuadro.gd`, `objetos/cuadros/` |
@@ -101,3 +101,9 @@ Para abrir el proyecto, importa `project.godot` desde Godot y espera la importac
 Para colocar, `BAJAR` parte de una superficie válida. El controlador vuelve a comprobarla antes de ejecutar `_soltar`. Si el espacio se ocupó, vuelve a elevar la carga. En caso de éxito, restaura el padre y las colisiones antes de `RETIRAR`. Los eventos de objetivos y sonidos se emiten al cambiar el agarre. Al continuar una partida, se reconstruye directamente la postura de transporte.
 
 [Jugadora](scripts/caminar.gd) bloquea el desplazamiento durante el gesto. [Pose de transporte](scripts/pose_transporte.gd) modifica la postura después del AnimationPlayer. El objetivo se expresa en metros respecto al personaje y las articulaciones se resuelven en el espacio del esqueleto. [Pruebas de física](pruebas/codex/fisica_objetos.gd) incluye una carta a ras del suelo, pausa, pulsaciones repetidas y una mesa que se ocupa durante la bajada.
+
+## Sentarse y levantarse
+
+La tecla F inicia la aproximación y el giro. La posición de pie se conserva hasta terminar la salida. Durante la flexión, el controlador compensa el retroceso de la cadera con el movimiento de los tobillos y orienta las palmas hacia los muslos. La cámara usa la orientación final del asiento y sigue la altura de la postura. F o las flechas inician la subida una vez sentado.
+
+La pausa detiene el movimiento. El guardado conserva la última postura completa para evitar que el personaje reaparezca en mitad de un giro. Los eventos de objetivos se emiten al finalizar cada acción y se omiten al restaurar. [Asientos](pruebas/codex/asientos.gd) comprueba los seis muebles y [guardado del nivel](pruebas/codex/guardado_nivel.gd) comprueba las dos interrupciones.

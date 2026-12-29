@@ -63,7 +63,7 @@ func guardar() -> void:
 		"puerta": {"abierta": puerta.abierta, "sentido": puerta.sentido, "progreso": puerta.progreso},
 		"objetos": colocados.duplicate(),
 	}
-	if jugador.sentada:
+	if jugador.sentada and (not jugador.transicion_asiento or jugador.subiendo):
 		datos["asiento"] = String(objetivos.id_de(jugador.asiento_actual))
 	if nivel.objeto_en_manos:
 		datos["mano"] = String(objetivos.id_de(nivel.objeto_en_manos))

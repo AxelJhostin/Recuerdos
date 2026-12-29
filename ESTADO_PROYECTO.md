@@ -8,6 +8,10 @@ La Abuelita y el Abuelito flexionan el torso y las rodillas según la altura del
 
 En Godot 4.7.2 se probaron los 31 transportables con cada personaje, las colisiones de la bandeja y el contacto con una carta en el suelo. Falta integrar los perfiles de dedos y el apoyo de la segunda mano de Opus y revisar visualmente las piezas grandes y las asas con ambos personajes.
 
+## Asientos
+
+La Abuelita y el Abuelito pueden sentarse y levantarse del banco, el sofá, la butaca, la silla para escribir y las dos sillas del patio. En Godot 4.7.2 pasaron las doce combinaciones de personaje y mueble, incluida la pausa y la salida con flechas. Se comprobó con ambos que guardar durante la entrada recupera la posición de pie y guardar durante la salida recupera la posición sentada. El recorrido acompañado pasó 16 comprobaciones por personaje.
+
 ## Recorrido integrado
 
 La rama de integración incluye las rondas 4, 5 y 6, el guardado del nivel y los recuerdos de los ocho cuadros y 30 objetos. El recorrido acompañado propone ocho actividades opcionales. También se puede explorar libremente. La familia aporta la historia con sus propios recuerdos.

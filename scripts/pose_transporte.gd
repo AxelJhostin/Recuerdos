@@ -82,7 +82,7 @@ func _process_modification() -> void:
 	var destino := reposo.lerp(marco * objetivo, alcance)
 	destino += arriba * (0.075 * sin(PI * alcance))
 	var muneca := destino - base_mano * palma
-	_resolver(s, huesos.RightArm, huesos.RightForeArm, huesos.RightHand, muneca,
+	resolver(s, huesos.RightArm, huesos.RightForeArm, huesos.RightHand, muneca,
 			derecha * 0.6 - arriba - frente * 0.45, base_mano)
 
 func marco_personaje() -> Transform3D:
@@ -105,7 +105,7 @@ func _inclinar(s: Skeleton3D, marco: Transform3D) -> void:
 	for prefijo in ["Right", "Left"]:
 		var pie: Transform3D = pies.pop_front()
 		var polo := marco.basis * (frente - Vector3.RIGHT * lado * 0.32)
-		_resolver(s, huesos[prefijo+"UpLeg"], huesos[prefijo+"Leg"], huesos[prefijo+"Foot"],
+		resolver(s, huesos[prefijo+"UpLeg"], huesos[prefijo+"Leg"], huesos[prefijo+"Foot"],
 				pie.origin, polo, pie.basis.orthonormalized())
 		lado = -1.0
 	var eje := marco.basis.orthonormalized()
@@ -119,7 +119,7 @@ func _inclinar(s: Skeleton3D, marco: Transform3D) -> void:
 	s.set_bone_global_pose(huesos.Neck, cuello)
 
 ## Dos segmentos rígidos. El polo fija de qué lado se dobla el codo o la rodilla.
-func _resolver(s: Skeleton3D, a: int, b: int, c: int, meta: Vector3, polo: Vector3, base: Basis) -> void:
+static func resolver(s: Skeleton3D, a: int, b: int, c: int, meta: Vector3, polo: Vector3, base: Basis) -> void:
 	var origen := s.get_bone_global_pose(a).origin
 	var medio := s.get_bone_global_pose(b).origin
 	var fin := s.get_bone_global_pose(c).origin
@@ -141,7 +141,7 @@ func _resolver(s: Skeleton3D, a: int, b: int, c: int, meta: Vector3, polo: Vecto
 	extremo.basis = base.scaled_local(extremo.basis.get_scale())
 	s.set_bone_global_pose(c, extremo)
 
-func _apuntar(s: Skeleton3D, indice: int, hijo: int, destino: Vector3) -> void:
+static func _apuntar(s: Skeleton3D, indice: int, hijo: int, destino: Vector3) -> void:
 	var pose := s.get_bone_global_pose(indice)
 	var actual := pose.origin.direction_to(s.get_bone_global_pose(hijo).origin)
 	var deseada := pose.origin.direction_to(destino)

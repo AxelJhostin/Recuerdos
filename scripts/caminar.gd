@@ -33,6 +33,17 @@ var anim_reposo: StringName
 var anim_sentarse: StringName
 
 var gesticulando := false
+const Postura := preload("res://scripts/postura_asiento.gd")
+const TIEMPO_FLEXION := 0.88
+var postura: Postura
+var transicion_asiento := false
+var subiendo := false
+var flexion_asiento := 0.0
+var tiempo_asiento := 0.0
+var tiempo_pasos := 0.0
+var giro_inicial := 0.0
+var giro_asiento := 0.0
+var punto_asiento := Vector3.ZERO
 var sentada := false
 var paso := AudioStreamPlayer.new()
 var distancia_paso := 0.0
@@ -62,6 +73,9 @@ func _ready() -> void:
 	anim_sentarse = Partida.animacion(animaciones, "sentarse")
 
 func _physics_process(delta: float) -> void:
+	if transicion_asiento:
+		_avanzar_asiento(delta)
+		return
 	if gesticulando:
 		velocity = Vector3.ZERO
 		return
@@ -210,50 +224,88 @@ func quedarse_quieta() -> void:
 	animaciones.seek(animaciones.current_animation_length, true)
 	animaciones.pause()
 
-## Sienta al personaje en el mueble. «asiento» es la raíz de la escena del mueble.
-## Si el mueble tiene un hijo Marker3D llamado «PuntoAsiento», se usa su posición
-## y su eje +Z como dirección hacia donde mira el personaje sentado. Si no, se
-## calcula a partir de la caja de colisión del mueble y del lado por donde llega.
 func posicion_de_pie() -> Vector3:
 	return _posicion_antes_de_sentarse if sentada else global_position
 
 func sentarse(asiento: Node3D, restaurando := false) -> void:
-	if sentada or asiento == null:
+	if sentada or not asiento or gesticulando or volumen_carga or anim_sentarse.is_empty():
 		return
 	var destino := _calcular_asiento(asiento)
 	_posicion_antes_de_sentarse = global_position
-	sentada = true
-	distancia_paso = 0.0
-	if not restaurando:
-		Sonidos.accion(self, Sonidos.SENTARSE)
+	giro_inicial = personaje.rotation.y
+	giro_asiento = atan2(destino.basis.z.x, destino.basis.z.z)
+	punto_asiento = Vector3(destino.origin.x, global_position.y, destino.origin.z)
 	asiento_actual = asiento
+	sentada = true
+	subiendo = false
 	velocity = Vector3.ZERO
+	distancia_paso = 0.0
 	colision.set_deferred("disabled", true)
-	global_position = Vector3(destino.origin.x, global_position.y, destino.origin.z)
-	var frente := destino.basis.z
-	personaje.rotation.y = atan2(frente.x, frente.z)
-	if not anim_sentarse.is_empty():
-		animaciones.play(anim_sentarse, 0.25)
-		if restaurando:
-			animaciones.seek(animaciones.current_animation_length, true)
-	if not restaurando:
-		get_tree().call_group(&"objetivos", &"registrar_evento", &"personaje_sentado", {"nodo": asiento})
+	postura = Postura.new()
+	postura.preparar(self, destino.origin.y - global_position.y)
+	tiempo_asiento = 0.0
+	tiempo_pasos = clampf(global_position.distance_to(_punto_previo()) / velocidad + 0.32, 0.64, 1.15)
+	transicion_asiento = not restaurando
+	if restaurando:
+		_flexionar(1.0)
+	else:
+		_pasos_asiento(0.0)
+		Sonidos.accion(self, Sonidos.SENTARSE)
 
 func levantarse() -> void:
-	if not sentada:
+	if not sentada or transicion_asiento:
+		return
+	subiendo = true
+	transicion_asiento = true
+	tiempo_asiento = 0.0
+	Sonidos.accion(self, Sonidos.LEVANTARSE)
+
+func _punto_previo() -> Vector3:
+	return punto_asiento + Basis(Vector3.UP, giro_asiento).z * Postura.RETROCESO
+
+func _pasos_asiento(t: float) -> void:
+	flexion_asiento = 0.0
+	var avance := smoothstep(0.0, 1.0, t)
+	global_position = _posicion_antes_de_sentarse.lerp(_punto_previo(), avance)
+	personaje.rotation.y = giro_asiento if subiendo else lerp_angle(giro_inicial, giro_asiento, avance)
+	postura.pasos(t, subiendo)
+
+func _flexionar(t: float) -> void:
+	personaje.rotation.y = giro_asiento
+	flexion_asiento = smoothstep(0.10, 0.91, t)
+	global_position = _punto_previo().lerp(punto_asiento, flexion_asiento)
+	postura.aplicar(t)
+
+func _avanzar_asiento(delta: float) -> void:
+	tiempo_asiento += delta
+	var total := tiempo_pasos + TIEMPO_FLEXION
+	var instante := maxf(total - tiempo_asiento, 0.0) if subiendo else minf(tiempo_asiento, total)
+	if instante < tiempo_pasos:
+		_pasos_asiento(instante / tiempo_pasos)
+	else:
+		_flexionar((instante - tiempo_pasos) / TIEMPO_FLEXION)
+	if tiempo_asiento < total:
+		return
+	transicion_asiento = false
+	if not subiendo:
+		get_tree().call_group(&"objetivos", &"registrar_evento", &"personaje_sentado", {"nodo": asiento_actual})
 		return
 	sentada = false
-	Sonidos.accion(self, Sonidos.LEVANTARSE)
-	get_tree().call_group(&"objetivos", &"registrar_evento", &"personaje_levantado", {"nodo": asiento_actual})
-	asiento_actual = null
-	global_position = _posicion_antes_de_sentarse
+	subiendo = false
 	colision.set_deferred("disabled", false)
 	quedarse_quieta()
+	postura = null
+	get_tree().call_group(&"objetivos", &"registrar_evento", &"personaje_levantado", {"nodo": asiento_actual})
+	asiento_actual = null
 
 func _calcular_asiento(asiento: Node3D) -> Transform3D:
 	var marcador := asiento.get_node_or_null("PuntoAsiento") as Node3D
 	if marcador:
-		return marcador.global_transform.orthonormalized()
+		var destino := marcador.global_transform.orthonormalized()
+		# Conservar el lado elegido en asientos anchos.
+		var ancho := float(marcador.get_meta("desplazamiento_lateral", 0.0))
+		destino.origin += destino.basis.x * clampf(marcador.to_local(global_position).x, -ancho, ancho)
+		return destino
 	# Caja sólida del mueble (Cuerpo/CollisionShape3D en las escenas de objetos/).
 	var forma_nodo := asiento.get_node_or_null("Cuerpo/CollisionShape3D") as CollisionShape3D
 	var mitad := Vector3(0.25, 0.5, 0.25)
