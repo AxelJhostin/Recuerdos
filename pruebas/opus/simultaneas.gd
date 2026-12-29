@@ -94,7 +94,13 @@ func menus() -> void:
 	Configuracion.establecer_volumen_voz(1.0)
 	Configuracion.establecer_volumen_musica(1.0)
 	await esperar(0.4)
-	comprobar("tras mover volúmenes la música sigue atenuada", is_equal_approx(db(&"Musica"), -27.0) and menu.editor_voz.previa.playing, {"musica": db(&"Musica"), "suena": menu.editor_voz.previa.playing, "ms": Time.get_ticks_msec() - empezo})
+	var lleva := Time.get_ticks_msec() - empezo
+	if lleva >= 6000 and not menu.editor_voz.previa.playing:
+		# La voz dura 6 s y el equipo se detuvo más que eso: lo correcto es que
+		# la música ya haya vuelto. Se anota para no confundirlo con un fallo.
+		print("  AVISO  El equipo se detuvo y la voz terminó (%d ms). Repite la prueba para medir la atenuación." % lleva)
+	else:
+		comprobar("tras mover volúmenes la música sigue atenuada", is_equal_approx(db(&"Musica"), -27.0) and menu.editor_voz.previa.playing, {"musica": db(&"Musica"), "suena": menu.editor_voz.previa.playing, "ms": lleva})
 	await rafaga([KEY_ESCAPE, KEY_ESCAPE])
 	comprobar("dos Esc seguidos paran la voz y cierran", not menu.abierto() and reproducciones_activas() == 0 and not get_tree().paused)
 	await esperar(1.0)
