@@ -27,6 +27,8 @@ func _tecla(codigo: Key) -> void:
 	evento.pressed = false
 	root.push_input(evento, true)
 	await _esperar(3)
+	if codigo in [KEY_E, KEY_Q] and is_instance_valid(nivel):
+		await _esperar_gesto()
 
 func _situar(punto: Vector3, giro: float) -> void:
 	jugador.global_position = punto
@@ -89,6 +91,7 @@ func _transporte() -> void:
 		objeto.global_position = Vector3(0, 0.55, -8.85)
 		await _situar(Vector3(0, 0.05, -8), PI)
 		nivel._recoger_objeto(nivel._area_de(objeto))
+		await _esperar_gesto()
 		var acciones := ["ui_up", "correr", "ui_left"]
 		for accion in acciones:
 			Input.action_press(accion)
@@ -143,3 +146,11 @@ func _probar() -> void:
 		quit(1)
 		return
 	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+
+
+func _esperar_gesto() -> void:
+	for i in 100:
+		if not nivel.jugadora.gesticulando:
+			return
+		await _esperar(1)
+	_verificar(false, "El gesto no terminó")

@@ -69,7 +69,7 @@ La biblioteca familiar tiene prioridad sobre las pistas del Inspector y `audio/r
 | Casa y patio | `escenas/casa_y_patio.tscn`, `node_3d.tscn`, `modelos/` |
 | Puerta y pórtico | `escenas/fachada_portico.tscn` y `scripts/puerta_portico.gd` controlan el giro de la hoja y su colisión. El lado de apertura se decide al abrir desde la posición cerrada. |
 | Iluminación, acceso al banco y paisaje | `escenas/casa_y_patio.tscn` contiene el sol, el entorno, la rampa `AccesoPergola` y la instancia `ValleExterior`. El panorama usa `escenas/valle_terrabrush.tscn`, con un nodo TerraBrush, lago y arboleda distante. Sus mapas editables están en `modelos/paisaje/terrabrush/`. `scripts/sombra_arbol.gd` reutiliza la malla del árbol con menos detalle para las sombras. La prueba `pruebas/codex/paisaje.gd` mide cinco vistas. |
-| Postura al transportar objetos | `scripts/pose_transporte.gd` estabiliza los brazos. Los objetos ajustados tienen un marcador `ContactoMano`. |
+| Postura al transportar objetos | `scripts/pose_transporte.gd` resuelve el codo derecho y las rodillas según las longitudes de cada esqueleto. El brazo libre conserva la animación de marcha. La carga sigue la palma y mantiene la vertical. |
 | Modelos originales de Blender | `Fuentes_Blender/Personajes/`, `Fuentes_Blender/Recursos/` |
 
 `partida.gd` centraliza las rutas de los personajes y la búsqueda de sus animaciones. `agarre_oso.gd` crea el controlador de inspección, identifica objetos por el grupo `objetos_transportables` y gestiona su colocación. La inspección usa referencias al esqueleto y huesos de la jugadora; revisa esas dependencias al cambiar personajes o modelos.
@@ -93,3 +93,11 @@ Las descripciones de los cuadros se editan y guardan desde `menu_configuracion.g
 - `README.md`: apertura, controles y colaboración. `Recuerdos_documentacion_completa.md`: inventario histórico; algunas rutas corresponden a una copia anterior.
 
 Para abrir el proyecto, importa `project.godot` desde Godot y espera la importación. El README indica Godot 4.7.2 y Blender 5.2.3 LTS. Consulta `ESTADO_PROYECTO.md` para conocer qué está probado y pendiente.
+
+## Animación de recogida y colocación
+
+[El controlador del nivel](scripts/agarre_oso.gd) avanza por fases en cada paso de física. Al recoger, conserva el objeto en su sitio durante `ALCANZAR`. Comprueba de nuevo la posición y la proximidad antes de llamar a `_sujetar`. Durante `ELEVAR`, el objeto gira alrededor del contacto hasta llegar a la postura de transporte.
+
+Para colocar, `BAJAR` parte de una superficie válida. El controlador vuelve a comprobarla antes de ejecutar `_soltar`. Si el espacio se ocupó, vuelve a elevar la carga. En caso de éxito, restaura el padre y las colisiones antes de `RETIRAR`. Los eventos de objetivos y sonidos se emiten al cambiar el agarre. Al continuar una partida, se reconstruye directamente la postura de transporte.
+
+[Jugadora](scripts/caminar.gd) bloquea el desplazamiento durante el gesto. [Pose de transporte](scripts/pose_transporte.gd) modifica la postura después del AnimationPlayer. El objetivo se expresa en metros respecto al personaje y las articulaciones se resuelven en el espacio del esqueleto. [Pruebas de física](pruebas/codex/fisica_objetos.gd) incluye una carta a ras del suelo, pausa, pulsaciones repetidas y una mesa que se ocupa durante la bajada.

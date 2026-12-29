@@ -36,6 +36,16 @@ var superposiciones: Dictionary = {}
 var objetivo_elegido: Area3D
 var zona_actual: StringName
 
+enum Gesto { LIBRE, ALCANZAR, ELEVAR, BAJAR, RETIRAR }
+var gesto := Gesto.LIBRE
+var tiempo_gesto := 0.0
+var duracion := 0.0
+var area_pendiente: Area3D
+var pose_apoyo := Transform3D.IDENTITY
+var en_mano := Transform3D.IDENTITY
+var contacto_local := Vector3.ZERO
+var centro_apoyo := Vector3.ZERO
+
 func _ready() -> void:
 	add_child(preload("res://scripts/menu_pausa.gd").new())
 	Sonidos.ambiente(self)
@@ -78,7 +88,7 @@ func _salir_zona(cuerpo: Node3D, evento: StringName) -> void:
 		zona_actual = &""
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if inspeccion.activo:
+	if inspeccion.activo or gesto != Gesto.LIBRE:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
@@ -150,7 +160,7 @@ func _resaltar(area: Area3D) -> void:
 			malla.material_overlay = contorno
 
 func _interactuar(area: Area3D) -> void:
-	if inspeccion.activo:
+	if inspeccion.activo or gesto != Gesto.LIBRE:
 		return
 	if is_instance_valid(objeto_en_manos):
 		if not jugadora.sentada:
@@ -173,14 +183,94 @@ func _al_pulsar_objeto(_camera: Node, event: InputEvent, _position: Vector3,
 			_recoger_objeto.call_deferred(area)
 
 func _recoger_objeto(area: Area3D) -> void:
-	if jugadora.sentada or is_instance_valid(objeto_en_manos) or not is_instance_valid(area) or not zona_interaccion.overlaps_area(area):
+	if gesto != Gesto.LIBRE or jugadora.sentada or is_instance_valid(objeto_en_manos) or not is_instance_valid(area) or not zona_interaccion.overlaps_area(area):
 		return
 	if inspeccion.activo or not _al_alcance(area):
 		return
 	var objeto := area.get_parent() as Node3D
 	if not objeto or not objeto.is_in_group(GRUPO_TRANSPORTABLE):
 		return
-	_sujetar(objeto, area)
+	area_pendiente = area
+	pose_apoyo = objeto.global_transform
+	_preparar_gesto(objeto)
+	_empezar(Gesto.ALCANZAR)
+
+func _preparar_gesto(objeto: Node3D) -> void:
+	var caja := _limites_visibles(objeto)
+	jugadora.preparar_transporte(objeto.is_in_group("con_asa"), caja.size.y < 0.06)
+	var contacto := objeto.get_node_or_null("ContactoMano") as Marker3D
+	if contacto:
+		contacto_local = contacto.position
+	else:
+		var local := _limites_visibles(objeto, objeto.global_transform.affine_inverse())
+		contacto_local = local.get_center() + Vector3(local.size.x * 0.46, local.size.y * 0.25, 0)
+	jugadora.pose_transporte.lateral = clampf((caja.size.x - 0.22) * 0.22, 0.0, 0.10)
+
+func _empezar(fase: Gesto) -> void:
+	gesto = fase
+	tiempo_gesto = 0.0
+	jugadora.gesticulando = fase != Gesto.LIBRE
+	if fase == Gesto.LIBRE:
+		area_pendiente = null
+		if not objeto_en_manos:
+			jugadora.pose_transporte.active = false
+			jugadora.pose_transporte.influence = 1.0
+			jugadora.quedarse_quieta()
+		_actualizar_indicacion()
+		return
+	var pose := jugadora.pose_transporte
+	pose.objetivo = pose.marco_personaje().affine_inverse() * (pose_apoyo * contacto_local)
+	var bajo := 1.0 - smoothstep(0.15, 1.0, pose.objetivo.y)
+	duracion = (0.32 if fase == Gesto.RETIRAR else 0.40) + 0.15 * bajo
+	_animar(0.0)
+
+func _animar(t: float) -> void:
+	var pose := jugadora.pose_transporte
+	match gesto:
+		Gesto.ALCANZAR:
+			pose.influence = smoothstep(0.0, 0.68, t)
+			pose.alcance = smoothstep(0.0, 0.84, t)
+			pose.cierre = smoothstep(0.76, 1.0, t)
+		Gesto.RETIRAR:
+			pose.cierre = 1.0 - smoothstep(0.0, 0.24, t)
+			pose.alcance = 1.0 - smoothstep(0.16, 1.0, t)
+			pose.influence = 1.0 - smoothstep(0.32, 1.0, t)
+		Gesto.ELEVAR, Gesto.BAJAR:
+			pose.alcance = smoothstep(0.0, 1.0, t if gesto == Gesto.BAJAR else 1.0 - t)
+			# Girar alrededor del contacto, sin interpolar la escala del modelo.
+			var mano := jugadora.soporte_objeto.global_transform * en_mano
+			var u := pose.alcance
+			var giro := mano.basis.orthonormalized().slerp(pose_apoyo.basis.orthonormalized(), u)
+			var base := giro.scaled_local(base_original.get_scale())
+			# Seguir la palma durante el arco. Corregir solo al llegar al límite del brazo.
+			var punto := (mano * contacto_local).lerp(pose_apoyo * contacto_local, smoothstep(0.84, 1.0, u))
+			objeto_en_manos.global_transform = Transform3D(base, punto - base * contacto_local)
+
+func _physics_process(delta: float) -> void:
+	if gesto == Gesto.LIBRE:
+		return
+	tiempo_gesto += delta
+	_animar(minf(1.0, tiempo_gesto / duracion))
+	if tiempo_gesto < duracion:
+		return
+	match gesto:
+		Gesto.ALCANZAR:
+			if not is_instance_valid(area_pendiente) or not zona_interaccion.overlaps_area(area_pendiente) \
+					or not area_pendiente.get_parent().global_transform.is_equal_approx(pose_apoyo) \
+					or not _al_alcance(area_pendiente):
+				_empezar(Gesto.RETIRAR)
+				return
+			_sujetar(area_pendiente.get_parent(), area_pendiente)
+			_empezar(Gesto.ELEVAR if objeto_en_manos else Gesto.RETIRAR)
+		Gesto.BAJAR:
+			var confirmado := _buscar_apoyo(get_world_3d().direct_space_state, centro_apoyo)
+			if not confirmado.is_equal_approx(centro_apoyo):
+				_empezar(Gesto.ELEVAR)
+				return
+			_soltar()
+			_empezar(Gesto.RETIRAR)
+		_:
+			_empezar(Gesto.LIBRE)
 
 ## Al continuar ya se validó el objeto en el catálogo del nivel. No repetir
 ## sonido, narración ni actividades por reconstruir el agarre.
@@ -206,18 +296,14 @@ func _sujetar(objeto: Node3D, area: Area3D, restaurando := false) -> void:
 	padre_original = objeto.get_parent_node_3d()
 	base_original = objeto.global_basis
 	var contacto := objeto.get_node_or_null("ContactoMano") as Marker3D
-	jugadora.preparar_transporte(objeto.is_in_group("con_asa"), limites_objeto.size.y < 0.06)
+	if restaurando:
+		_preparar_gesto(objeto)
 	objeto.reparent(jugadora.soporte_objeto, true)
 	# Mantener la vertical al caminar. El marcador orienta el asa hacia la palma.
 	var orientacion := contacto.basis.inverse() if contacto else Basis.IDENTITY
 	objeto.global_basis = (personaje.global_basis.orthonormalized() * orientacion).scaled_local(base_original.get_scale())
-	if contacto:
-		objeto.global_position += jugadora.soporte_objeto.global_position - contacto.global_position
-	else:
-		var limites := _limites_visibles(objeto)
-		var borde := objeto.global_basis.x.normalized() * maxf(0.0, limites_objeto.size.x * 0.5 - 0.015)
-		var apoyo := limites.get_center() + borde + Vector3.UP * limites.size.y * 0.25
-		objeto.global_position += jugadora.soporte_objeto.global_position - apoyo
+	objeto.global_position = jugadora.soporte_objeto.global_position - objeto.global_basis * contacto_local
+	en_mano = objeto.transform
 	var marco := Transform3D(personaje.global_basis.orthonormalized(), jugadora.soporte_objeto.global_position)
 	jugadora.medir_carga(_limites_visibles(objeto, marco.inverse()))
 	if not restaurando:
@@ -248,7 +334,7 @@ func _ocupado_por_otro(destino: AABB) -> bool:
 	return false
 
 func _colocar_objeto() -> void:
-	if not is_instance_valid(objeto_en_manos):
+	if gesto != Gesto.LIBRE or not is_instance_valid(objeto_en_manos):
 		return
 	var espacio := get_world_3d().direct_space_state
 	var ancho := maxf(limites_objeto.size.x, limites_objeto.size.z)
@@ -267,12 +353,16 @@ func _colocar_objeto() -> void:
 	if not centro_destino.is_finite():
 		_actualizar_indicacion()
 		return
+	centro_apoyo = centro_destino
+	pose_apoyo = Transform3D(base_original, centro_destino - centro_relativo)
+	_empezar(Gesto.BAJAR)
+
+func _soltar() -> void:
 	inspeccion.lectura.ocultar()
 	Sonidos.accion(self, Sonidos.COLOCAR)
 	objeto_en_manos.reparent(padre_original, true)
-	objeto_en_manos.global_transform = Transform3D(base_original, centro_destino - centro_relativo)
+	objeto_en_manos.global_transform = pose_apoyo
 	padre_original = null
-	jugadora.pose_transporte.active = false
 	jugadora.volumen_carga = null
 	if cuerpo_en_manos:
 		cuerpo_en_manos.collision_layer = capa_original
@@ -409,6 +499,8 @@ func _asiento_cercano() -> Node3D:
 	return cercano.get_parent() as Node3D if cercano else null
 
 func _alternar_asiento() -> void:
+	if gesto != Gesto.LIBRE:
+		return
 	if jugadora.sentada:
 		jugadora.levantarse()
 	elif not is_instance_valid(objeto_en_manos):

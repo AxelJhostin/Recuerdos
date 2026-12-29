@@ -2,6 +2,12 @@
 
 [Plan de Sol y Opus, mensajes de relevo y pruebas de integración](RELEVO.md)
 
+## Animaciones de objetos en la rama de Codex
+
+La Abuelita y el Abuelito flexionan el torso y las rodillas según la altura del objeto. Al recogerlo extienden el brazo y lo levantan. Al colocarlo comprueban el apoyo antes de retirar la mano. Se mantienen las teclas E y Q y la inspección independiente de cuadros.
+
+En Godot 4.7.2 se probaron los 31 transportables con cada personaje, las colisiones de la bandeja y el contacto con una carta en el suelo. Falta integrar los perfiles de dedos y el apoyo de la segunda mano de Opus y revisar visualmente las piezas grandes y las asas con ambos personajes.
+
 ## Recorrido integrado
 
 La rama de integración incluye las rondas 4, 5 y 6, el guardado del nivel y los recuerdos de los ocho cuadros y 30 objetos. El recorrido acompañado propone ocho actividades opcionales. También se puede explorar libremente. La familia aporta la historia con sus propios recuerdos.

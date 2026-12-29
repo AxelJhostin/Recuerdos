@@ -32,6 +32,7 @@ var anim_correr: StringName
 var anim_reposo: StringName
 var anim_sentarse: StringName
 
+var gesticulando := false
 var sentada := false
 var paso := AudioStreamPlayer.new()
 var distancia_paso := 0.0
@@ -61,6 +62,9 @@ func _ready() -> void:
 	anim_sentarse = Partida.animacion(animaciones, "sentarse")
 
 func _physics_process(delta: float) -> void:
+	if gesticulando:
+		velocity = Vector3.ZERO
+		return
 	var giro := Input.get_axis("ui_right", "ui_left")
 	var avance := Input.get_axis("ui_down", "ui_up")
 	if sentada:
@@ -170,7 +174,11 @@ func preparar_transporte(asa: bool, fino: bool) -> void:
 	animaciones.seek(animaciones.current_animation_length, true)
 	animaciones.pause()
 	_ubicar_agarre(asa, fino)
+	pose_transporte.modelo = personaje
+	pose_transporte.palma = punto_agarre.position
 	pose_transporte.tomar_pose(asa, fino)
+	# El clip solo aporta la orientación de la mano y el brazo.
+	quedarse_quieta()
 
 func _ubicar_agarre(asa: bool, fino := false) -> void:
 	var esqueleto := agarre_mano.get_parent() as Skeleton3D

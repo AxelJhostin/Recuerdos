@@ -38,6 +38,8 @@ func _tecla(codigo: Key) -> void:
 	evento.pressed = false
 	root.push_input(evento, true)
 	await _esperar(3)
+	if codigo in [KEY_E, KEY_Q] and is_instance_valid(nivel):
+		await _esperar_gesto()
 
 func _mantener(accion: String, pasos: int) -> void:
 	Input.action_press(accion)
@@ -160,3 +162,11 @@ func _recorrer() -> void:
 		quit(1)
 		return
 	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+
+
+func _esperar_gesto() -> void:
+	for i in 100:
+		if not nivel.jugadora.gesticulando:
+			return
+		await _esperar(1)
+	_comprobar(false, "El gesto no terminó")
