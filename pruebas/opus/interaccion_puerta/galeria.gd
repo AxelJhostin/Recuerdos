@@ -109,7 +109,7 @@ func _secuencia(archivo: String) -> void:
 		if gesto.fase == Gesto.Fase.APROXIMAR and gesto._alcance.valor > 0.55:
 			momento = "extension"
 		elif gesto.fase == Gesto.Fase.ACOMPANAR:
-			momento = "contacto" if not hechas.has("contacto") else ("acompana" if absf(puerta.progreso - hechas.contacto) > 0.08 else "")
+			momento = "contacto" if not hechas.has("contacto") else ("acompana" if absf(puerta.progreso - hechas.contacto) > 0.03 else "")
 		elif gesto.fase == Gesto.Fase.SOLTAR and gesto._cierre.valor < 0.5:
 			momento = "suelta"
 		elif gesto.fase == Gesto.Fase.RETIRAR and gesto._alcance.valor < 0.6:
