@@ -179,16 +179,24 @@ func textura(clave: String) -> Texture2D:
 	if not imagenes.has(clave):
 		return null
 	if not _texturas.has(clave):
-		_completar_reemplazo(imagenes[clave])
-		var imagen := Image.load_from_file(imagenes[clave])
-		if imagen == null or imagen.is_empty():
-			push_warning("No se pudo leer la imagen de %s; se usa la predeterminada." % clave)
-			# Se conserva la referencia: guardar otro ajuste no debe perder la foto.
-			_texturas[clave] = null
-			return null
-		imagen.generate_mipmaps()
-		_texturas[clave] = ImageTexture.create_from_image(imagen)
+		# Si no se puede leer, se conserva la referencia en «imagenes»: guardar
+		# otro ajuste no debe perder la foto.
+		_texturas[clave] = leer_textura(clave)
 	return _texturas[clave]
+
+## Como textura(), pero sin dejarla en memoria: la libera quien la pide.
+func leer_textura(clave: String) -> Texture2D:
+	if not imagenes.has(clave):
+		return null
+	if _texturas.has(clave):
+		return _texturas[clave]
+	_completar_reemplazo(imagenes[clave])
+	var imagen := Image.load_from_file(imagenes[clave])
+	if imagen == null or imagen.is_empty():
+		push_warning("No se pudo leer la imagen de %s; se usa la predeterminada." % clave)
+		return null
+	imagen.generate_mipmaps()
+	return ImageTexture.create_from_image(imagen)
 
 ## Copia la imagen elegida dentro de user:// para que siga disponible aunque se
 ## mueva o borre el archivo original. Devuelve un mensaje de error o "".

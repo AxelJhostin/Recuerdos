@@ -6,6 +6,7 @@ extends Node3D
 
 const ESCENA_JUEGO := "res://node_3d.tscn"
 const Mensajes := preload("res://scripts/progreso/mensajes.gd")
+const Album := preload("res://scripts/album/album.gd")
 const Ventana := preload("res://scripts/progreso/ventana_mensaje.gd")
 
 @onready var modelos := {
@@ -20,6 +21,7 @@ const Ventana := preload("res://scripts/progreso/ventana_mensaje.gd")
 @onready var descripcion: Label = $Interfaz/Panel/Descripcion
 @onready var boton_comenzar: Button = $Interfaz/Panel/Acciones/Comenzar
 @onready var boton_nueva: Button = $Interfaz/Panel/Acciones/NuevaPartida
+@onready var boton_album: Button = $Interfaz/Panel/Acciones/Album
 @onready var boton_configurar: Button = $Interfaz/Panel/Acciones/Configurar
 @onready var boton_ajustes: Button = $Interfaz/Panel/Acciones/Otras/Configuracion
 @onready var boton_salir: Button = $Interfaz/Panel/Acciones/Otras/Salir
@@ -42,6 +44,7 @@ func _ready() -> void:
 		boton.gui_input.connect(_tecla_personaje.bind(boton))
 	boton_comenzar.pressed.connect(_jugar)
 	boton_nueva.pressed.connect(_preguntar_nueva)
+	boton_album.pressed.connect(Album.abrir.bind(self))
 	boton_ajustes.pressed.connect(MenuConfiguracion.abrir)
 	boton_salir.pressed.connect(Configuracion.pedir_cierre)
 	# El borde dorado común se pierde sobre el fondo amarillo de este botón.
@@ -66,7 +69,7 @@ func _ready() -> void:
 
 ## Botones de la columna que están a la vista, de arriba abajo.
 func _orden() -> Array[Button]:
-	var orden: Array[Button] = [boton_comenzar, boton_nueva, boton_configurar, boton_ajustes, boton_salir]
+	var orden: Array[Button] = [boton_comenzar, boton_nueva, boton_album, boton_configurar, boton_ajustes, boton_salir]
 	return orden.filter(func(boton): return boton.visible)
 
 func _encuadrar() -> void:
@@ -74,7 +77,7 @@ func _encuadrar() -> void:
 	var pequena := get_window().size.x < 1000
 	descripcion.add_theme_font_size_override("font_size", 21 if pequena else 18)
 	$Interfaz/Panel/AyudaTeclado.add_theme_font_size_override("font_size", 19 if pequena else 16)
-	for boton: Button in [boton_nueva, boton_configurar, boton_ajustes, boton_salir]:
+	for boton: Button in [boton_nueva, boton_album, boton_configurar, boton_ajustes, boton_salir]:
 		boton.add_theme_font_size_override("font_size", 23 if pequena else 19)
 	var camara: Camera3D = $Camara
 	# Conserva la alineación de cada nombre con los pies al cambiar de formato.

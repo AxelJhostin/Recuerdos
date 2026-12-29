@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Pertenece al nivel. Configuración se abre encima y conserva la pausa.
 const INICIO := "res://escenas/seleccion_personaje.tscn"
 const Menu := preload("res://scripts/menu_configuracion.gd")
+const Album := preload("res://scripts/album/album.gd")
 const PanelObjetivo := preload("res://scripts/progreso/panel_objetivo.gd")
 const PanelActividades := preload("res://scripts/progreso/panel_actividades.gd")
 
@@ -66,6 +67,7 @@ func _ready() -> void:
 		columna.add_child(lista)
 	continuar = _opcion(opciones, "Continuar", Menu.VERDE, _reanudar)
 	_opcion(opciones, "Configuración", Menu.TINTA, MenuConfiguracion.abrir)
+	_opcion(opciones, "Álbum de recuerdos", Menu.TINTA, Album.abrir.bind(self))
 	ver_actividades = _opcion(opciones, "Actividades", Menu.TINTA, abrir_actividades)
 	ver_actividades.visible = Objetivos.activo
 	volver = _opcion(opciones, "Volver al inicio", Menu.TINTA, _preguntar.bind(false))
