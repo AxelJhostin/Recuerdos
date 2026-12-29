@@ -55,6 +55,9 @@ func montar(personaje: String) -> void:
 	puerta.gesto = gesto
 	puerta.cuerpo = jugadora
 	add_child(puerta)
+	# Las pruebas siguen activas en pausa, pero el juego no.
+	jugadora.process_mode = Node.PROCESS_MODE_PAUSABLE
+	puerta.process_mode = Node.PROCESS_MODE_PAUSABLE
 	gesto.configurar(jugadora.personaje, esqueleto)
 	copia = Copia.new()
 	copia.cuerpo = puerta.puerta
@@ -189,3 +192,70 @@ func palma_a_pomo() -> float:
 	var pose := hueso(gesto.lado + "Hand").orthonormalized()
 	var punto: Vector3 = pose * ((mano.palma as Basis) * (Ajustes.APOYO * mano.largo))
 	return Pomo.distancia(gesto._pomo, copia.hoja.affine_inverse() * punto)
+
+## Sigue el movimiento fotograma a fotograma. Un tirón aparece como un cambio
+## brusco de velocidad; un hueso estirado, como un cambio de posición local.
+class Vigia:
+	var banco: Node
+	var manos := {}
+	var velocidades := {}
+	var giros := {}
+	var salto := 0.0
+	var velocidad := 0.0
+	var giro := 0.0
+	var tiron_giro := 0.0
+	var donde := ""
+	var estiramiento := 0.0
+	var muneca := 0.0
+	var brazos := {}
+	var reposo: Array[Transform3D] = []
+	func _init(dueno: Node) -> void:
+		banco = dueno
+		for i in banco.esqueleto.get_bone_count():
+			reposo.append(banco.esqueleto.get_bone_pose(i))
+	## Tras recolocar al personaje o dejar pasar tiempo sin mirar.
+	func olvidar() -> void:
+		manos.clear()
+		velocidades.clear()
+		giros.clear()
+	func mirar() -> void:
+		var copia: Copia = banco.copia
+		for cual: String in ["Right", "Left"]:
+			var punto: Vector3 = banco.hueso(cual + "Hand").origin - banco.jugadora.global_position
+			if manos.has(cual):
+				var nueva: Vector3 = punto - manos[cual]
+				velocidad = maxf(velocidad, nueva.length() * 60.0)
+				if velocidades.has(cual):
+					salto = maxf(salto, nueva.distance_to(velocidades[cual]))
+				velocidades[cual] = nueva
+			manos[cual] = punto
+		for i in copia.locales.size():
+			estiramiento = maxf(estiramiento, copia.locales[i].origin.distance_to(reposo[i].origin) + (copia.locales[i].basis.get_scale() - Vector3.ONE).length() * 0.1)
+			var actual := copia.locales[i].basis.get_rotation_quaternion()
+			if giros.has(i):
+				var paso: Quaternion = actual * (giros[i][0] as Quaternion).inverse()
+				if paso.w < 0:
+					paso = -paso
+				var vector := paso.get_axis() * paso.get_angle() if paso.get_angle() > 0.0005 else Vector3.ZERO
+				giro = maxf(giro, rad_to_deg(vector.length()))
+				if giros[i].size() > 1:
+					var cambio := rad_to_deg(vector.distance_to(giros[i][1]))
+					if cambio > tiron_giro:
+						tiron_giro = cambio
+						donde = "%s en %s, alcance %.2f" % [banco.esqueleto.get_bone_name(i), Gesto.Fase.keys()[banco.gesto.fase], banco.gesto._alcance.valor]
+				giros[i] = [actual, vector]
+			else:
+				giros[i] = [actual]
+	## Mayor diferencia con la pose de reposo, para comprobar la recuperación.
+	func residuo() -> float:
+		var mayor := 0.0
+		for i in reposo.size():
+			var local: Transform3D = banco.copia.locales[i]
+			mayor = maxf(mayor, local.origin.distance_to(reposo[i].origin))
+			for eje in 3:
+				mayor = maxf(mayor, local.basis[eje].distance_to(reposo[i].basis[eje]))
+		return mayor
+	func texto() -> String:
+		return "mano %.2f m/s, tirón %.1f mm, giro %.1f°, tirón de giro %.1f° (%s)" % [velocidad, salto * 1000, giro, tiron_giro, donde]
+	func suave() -> bool:
+		return velocidad < 2.5 and salto < 0.012 and tiron_giro < 6.0
