@@ -59,8 +59,15 @@ var _progreso := -1.0
 var _bloqueada := false
 var _sin_avance := 0.0
 
+## Cuerpo físico del personaje, si lo tiene, para no meter el brazo en la pared.
+var _cuerpo_personaje: CollisionObject3D
+var _rid_hoja := RID()
+var _bola := SphereShape3D.new()
+var _rodeo := Quaternion.IDENTITY
+
 func _init() -> void:
 	active = false
+	_bola.radius = Ajustes.GROSOR_BRAZO
 
 ## Llamar al crear el personaje y otra vez si cambia el modelo. Interrumpe
 ## cualquier gesto en curso y se coloca al final de los modificadores.
@@ -71,6 +78,7 @@ func configurar(personaje: Node3D, esqueleto: Skeleton3D) -> void:
 	_brazos.clear()
 	_personaje = personaje
 	_esqueleto = esqueleto
+	_cuerpo_personaje = null
 	if not is_instance_valid(personaje) or not is_instance_valid(esqueleto):
 		return
 	if get_parent() == null:
@@ -81,6 +89,10 @@ func configurar(personaje: Node3D, esqueleto: Skeleton3D) -> void:
 	for nombre: String in TORSO + ["Neck", "Head"]:
 		_huesos[nombre] = esqueleto.find_bone("mixamorig_" + nombre)
 	_frente_reposo = (esqueleto.global_basis.orthonormalized().inverse() * marco_personaje().basis.z).normalized()
+	var nodo := personaje.get_parent()
+	while nodo and not nodo is CollisionObject3D:
+		nodo = nodo.get_parent()
+	_cuerpo_personaje = nodo as CollisionObject3D
 	var unidad := _unidad()
 	for cual: String in ["Right", "Left"]:
 		for parte: String in BRAZO:
@@ -203,6 +215,7 @@ func _planear(puerta: Node3D, abriendo: bool, derecha_ocupada: bool, izquierda_o
 	if not cuerpo:
 		motivo = &"sin_pomo"
 		return {}
+	_rid_hoja = _rid(cuerpo)
 	var progreso := _progreso_de(puerta)
 	if progreso == (1.0 if abriendo else 0.0):
 		motivo = &"sin_recorrido"
@@ -220,7 +233,7 @@ func _planear(puerta: Node3D, abriendo: bool, derecha_ocupada: bool, izquierda_o
 	var actual := _hoja_en(puerta, cuerpo, progreso)
 	var plan := {}
 	if progreso in [0.0, 1.0, -1.0] or _sin_avance > 0.1:
-		plan = _mejor(marco, puntos, actual, lista, lados)
+		plan = _mejor(marco, puntos, actual, lista, lados, false, _hoja_en(puerta, cuerpo, _al_soltar(progreso, abriendo)))
 	else:
 		motivo = &"en_movimiento"
 	plan["recibiendo"] = false
@@ -255,7 +268,8 @@ func _se_acerca(marco: Transform3D, actual: Transform3D, final: Transform3D, lis
 	return not pomo.is_empty() and (final * pomo.centro - actual * pomo.centro).dot(final.basis * pomo.eje) > 0.05
 
 ## Mejor mano y orientación con la hoja en «hoja». Sin solución queda «motivo».
-func _mejor(marco: Transform3D, puntos: Dictionary, hoja: Transform3D, lista: Array[Dictionary], lados: Array, rapido := false) -> Dictionary:
+## «luego» es dónde estará la hoja al soltarla: el brazo tampoco debe chocar allí.
+func _mejor(marco: Transform3D, puntos: Dictionary, hoja: Transform3D, lista: Array[Dictionary], lados: Array, rapido := false, luego := Transform3D.IDENTITY) -> Dictionary:
 	var pomo := Pomo.elegir(lista, hoja.affine_inverse() * marco.origin)
 	if pomo.is_empty():
 		motivo = &"sin_pomo"
@@ -280,6 +294,14 @@ func _mejor(marco: Transform3D, puntos: Dictionary, hoja: Transform3D, lista: Ar
 					if prueba.motivo != &"lejos":
 						motivo = prueba.motivo
 				elif prueba.coste < menor:
+					var libre := _brazo_libre(marco, prueba.codo, prueba.muneca)
+					if libre and luego != Transform3D.IDENTITY:
+						var muneca: Vector3 = marco.affine_inverse() * luego * (prueba.agarre as Transform3D).origin
+						var postura := _postura(puntos[cual], cual, muneca)
+						libre = _brazo_libre(marco, _codo(postura.hombro, muneca, cual), muneca)
+					if not libre:
+						motivo = &"brazo_obstruido"
+						continue
 					menor = prueba.coste
 					mejor = {"lado": cual, "pomo": pomo, "agarre": prueba.agarre, "coste": menor}
 	return mejor
@@ -321,11 +343,27 @@ func _evaluar(local: Transform3D, puntos: PackedVector3Array, pomo: Dictionary, 
 	coste += maxf(0.0, -signo * centro.x - 0.04) * 6.0
 	coste += maxf(0.0, -palma.x.y - 0.2) * 1.5
 	coste += (postura.inclinacion as float) * 3.0 + (0.0 if cual == "Right" else 0.12)
-	return {"coste": coste, "agarre": agarre}
+	return {"coste": coste, "agarre": agarre, "codo": codo, "muneca": muneca}
+
+## El codo y el antebrazo no deben meterse en la pared ni en un mueble. Solo
+## consulta la física; la hoja y el propio personaje no cuentan.
+func _brazo_libre(marco: Transform3D, codo: Vector3, muneca: Vector3) -> bool:
+	if not is_instance_valid(_cuerpo_personaje) or not _cuerpo_personaje.is_inside_tree():
+		return true
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.shape = _bola
+	consulta.collision_mask = _cuerpo_personaje.collision_mask
+	consulta.exclude = [_cuerpo_personaje.get_rid(), _rid_hoja]
+	for parte: float in [0.0, 0.5, 0.9]:
+		consulta.transform = Transform3D(Basis.IDENTITY, marco * codo.lerp(muneca, parte))
+		if not _cuerpo_personaje.get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty():
+			return false
+	return true
 
 ## Dónde colocarse para que el gesto alcance: {posicion, giro, lado, recibiendo},
-## o vacío y «motivo». «giro» es la rotación Y del personaje. No comprueba muebles.
-func aproximacion(puerta: Node3D, abriendo: bool, mano_derecha_ocupada := false, mano_izquierda_ocupada := false, paso_maximo := 1.3) -> Dictionary:
+## o vacío y «motivo». «giro» es la rotación Y del personaje. El módulo no conoce los
+## muebles: «valido», si se da, recibe cada posición y devuelve si se puede usar.
+func aproximacion(puerta: Node3D, abriendo: bool, mano_derecha_ocupada := false, mano_izquierda_ocupada := false, paso_maximo := 1.3, valido := Callable()) -> Dictionary:
 	motivo = &""
 	var cuerpo := Pomo.cuerpo_de(puerta) if is_instance_valid(puerta) else null
 	if not cuerpo or _manos.is_empty():
@@ -335,12 +373,14 @@ func aproximacion(puerta: Node3D, abriendo: bool, mano_derecha_ocupada := false,
 	if lados.is_empty():
 		motivo = &"manos_ocupadas"
 		return {}
+	_rid_hoja = _rid(cuerpo)
 	var marco := marco_personaje()
 	var puntos := _medir()
 	var lista := Pomo.pomos(cuerpo)
 	var actual := _hoja_en(puerta, cuerpo, _progreso_de(puerta))
 	var final := _hoja_en(puerta, cuerpo, 1.0 if abriendo else 0.0)
 	var cerrada := _hoja_en(puerta, cuerpo, 0.0)
+	var luego := _hoja_en(puerta, cuerpo, _al_soltar(_progreso_de(puerta), abriendo))
 	var recorrido: Array[Transform3D] = []
 	for i in 13:
 		recorrido.append(_hoja_en(puerta, cuerpo, lerpf(_progreso_de(puerta), 1.0 if abriendo else 0.0, i / 12.0)))
@@ -348,33 +388,38 @@ func aproximacion(puerta: Node3D, abriendo: bool, mano_derecha_ocupada := false,
 	var medio := (lista[0].centro as Vector3).lerp(lista[-1].centro, 0.5)
 	var cara: Vector3 = cerrada.basis * lista[0].eje
 	var lado_actual := signf((marco.origin - cerrada * medio).dot(cara))
-	var mejor := {}
-	var menor := INF
+	var lugares: Array[Dictionary] = []
 	for espera: bool in [false, true]:
 		var hoja := final if espera else actual
 		for pomo in lista:
 			var eje: Vector3 = hoja.basis * pomo.eje
 			if espera and (hoja * pomo.centro - actual * pomo.centro).dot(eje) <= 0.05:
 				continue
-			for radio: float in [0.34, 0.40, 0.46]:
+			for radio: float in [0.34, 0.40, 0.46, 0.52]:
 				for angulo: float in [-1.35, -1.0, -0.6, -0.25, 0.0, 0.25, 0.6, 1.0, 1.35]:
 					var lugar: Vector3 = hoja * pomo.centro + eje.rotated(Vector3.UP, angulo) * radio
 					lugar.y = marco.origin.y
 					var pasos := lugar.distance_to(marco.origin)
-					if pasos > paso_maximo or pasos * 0.8 > menor:
-						continue
-					if signf((lugar - cerrada * medio).dot(cara)) != lado_actual or not _despejado(lugar, recorrido, caja):
-						continue
-					for desvio: float in [-0.3, 0.0, 0.3]:
-						var hacia: Vector3 = hoja * pomo.centro - lugar
-						var giro := atan2(hacia.x, hacia.z) + desvio
-						var plan := _mejor(Transform3D(Basis(Vector3.UP, giro), lugar), puntos, hoja, lista, lados, true)
-						if not plan.has("coste"):
-							continue
-						var coste: float = plan.coste + pasos * 0.8 + (0.3 if espera else 0.0)
-						if coste < menor:
-							menor = coste
-							mejor = {"posicion": lugar, "giro": giro, "lado": plan.lado, "recibiendo": espera}
+					if pasos <= paso_maximo and signf((lugar - cerrada * medio).dot(cara)) == lado_actual:
+						lugares.append({"lugar": lugar, "hoja": hoja, "pomo": pomo, "espera": espera, "minimo": pasos * 0.8 + (0.3 if espera else 0.0)})
+	# De cerca a lejos, para dejar de buscar en cuanto ninguno pueda mejorar.
+	lugares.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.minimo < b.minimo)
+	var mejor := {}
+	var menor := INF
+	for sitio in lugares:
+		if sitio.minimo > menor:
+			break
+		var lugar: Vector3 = sitio.lugar
+		var hoja: Transform3D = sitio.hoja
+		if not _despejado(lugar, recorrido, caja) or (valido.is_valid() and not valido.call(lugar)):
+			continue
+		var hacia: Vector3 = hoja * sitio.pomo.centro - lugar
+		for desvio: float in [-0.3, 0.0, 0.3]:
+			var giro := atan2(hacia.x, hacia.z) + desvio
+			var plan := _mejor(Transform3D(Basis(Vector3.UP, giro), lugar), puntos, hoja, lista, lados, true, hoja if sitio.espera else luego)
+			if plan.has("coste") and plan.coste + sitio.minimo < menor:
+				menor = plan.coste + sitio.minimo
+				mejor = {"posicion": lugar, "giro": giro, "lado": plan.lado, "recibiendo": sitio.espera}
 	motivo = &"" if not mejor.is_empty() else &"lejos"
 	return mejor
 
@@ -402,6 +447,13 @@ static func _hoja_en(puerta: Node3D, cuerpo: Node3D, progreso: float) -> Transfo
 	if progreso < 0.0 or not puerta.has_method("_giro"):
 		return cuerpo.global_transform
 	return cuerpo.get_parent_node_3d().global_transform * (puerta._giro(progreso) as Transform3D)
+
+static func _rid(cuerpo: Node3D) -> RID:
+	return (cuerpo as CollisionObject3D).get_rid() if cuerpo is CollisionObject3D else RID()
+
+## Progreso aproximado de la hoja cuando la mano termina de soltarla.
+static func _al_soltar(progreso: float, abriendo: bool) -> float:
+	return progreso if progreso < 0.0 else move_toward(progreso, 1.0 if abriendo else 0.0, Ajustes.TRAMO_ACOMPANADO)
 
 static func _progreso_de(puerta: Node3D) -> float:
 	var valor: Variant = puerta.get("progreso")
@@ -649,6 +701,7 @@ func _reposar() -> void:
 	_dedos_previos = {}
 	_anterior = Transform3D.IDENTITY
 	_inercia = Vector3.ZERO
+	_rodeo = Quaternion.IDENTITY
 	_deriva = Vector3.ZERO
 	_ritmo_mano = Vector3.ZERO
 	_ultima = Vector3.INF
@@ -725,12 +778,24 @@ func _mover_brazo(s: Skeleton3D, espacio: Transform3D, ejes: Basis, mano: Transf
 	# Entrar y salir por delante del pomo, en la dirección de la palma.
 	var previo := espacio * (mano.origin + mano.basis * _palma_fuera * 0.11)
 	var punto := actual.origin.lerp(previo, u).lerp(previo.lerp(destino, u), u)
-	var giro := Quaternion(base).slerp(Quaternion((ejes * mano.basis).orthonormalized()), smoothstep(0.0, 0.92, u))
+	var giro := _girar_mano(Quaternion(base), Quaternion((ejes * mano.basis).orthonormalized()), smoothstep(0.0, 0.92, u))
 	var hombro := s.get_bone_global_pose(a).origin
 	var codo := (s.get_bone_global_pose(b).origin - hombro).normalized()
 	var polo := codo.slerp(ejes * _polo(lado), smoothstep(0.0, 0.8, u))
 	Articulaciones.resolver(s, a, b, c, punto, polo, Basis(giro))
 	_repartir_torsion(s, b, c, Basis(giro), u)
+
+## Interpola como slerp, pero sin cambiar de rodeo a mitad del gesto: cerca de
+## media vuelta, el camino más corto salta de un lado al otro.
+func _girar_mano(desde: Quaternion, hasta: Quaternion, parte: float) -> Quaternion:
+	var cambio := desde.inverse() * hasta
+	if cambio.dot(_rodeo) < 0.0:
+		cambio = -cambio
+	_rodeo = cambio
+	var eje := Vector3(cambio.x, cambio.y, cambio.z)
+	if eje.length() < 0.00001:
+		return desde
+	return desde * Quaternion(eje.normalized(), 2.0 * atan2(eje.length(), cambio.w) * parte)
 
 ## Pasa la mitad de la torsión de la muñeca al antebrazo para no retorcer la piel.
 func _repartir_torsion(s: Skeleton3D, b: int, c: int, base: Basis, peso: float) -> void:

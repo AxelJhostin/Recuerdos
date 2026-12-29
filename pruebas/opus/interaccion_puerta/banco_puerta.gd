@@ -34,9 +34,30 @@ var gesto: Gesto
 var copia: Copia
 var senales: Array[StringName] = []
 
-func montar(personaje: String) -> void:
+## Posición de la fachada: el origen en el banco, su sitio en el nivel real.
+var origen := Vector3.ZERO
+var nivel_real: Node3D
+
+## Con «en_nivel» usa la casa completa. Solo cambia el controlador de la puerta,
+## en memoria: la escena guardada no se toca.
+func montar(personaje: String, en_nivel := false) -> void:
 	desmontar()
 	Partida.personaje = personaje
+	if en_nivel:
+		nivel_real = (load(JUEGO) as PackedScene).instantiate()
+		nivel_real.process_mode = Node.PROCESS_MODE_PAUSABLE
+		jugadora = nivel_real.get_node("Jugadora")
+		puerta = nivel_real.get_node("CasaYPatio/Fachada")
+		gesto = Gesto.new()
+		puerta.set_script(Controlador)
+		puerta.gesto = gesto
+		puerta.cuerpo = jugadora
+		add_child(nivel_real)
+		origen = puerta.global_position
+		jugadora.set_physics_process(false)
+		esqueleto = jugadora.agarre_mano.get_parent()
+		_conectar()
+		return
 	var sueltos := Node.get_orphan_node_ids()
 	var nivel := (load(JUEGO) as PackedScene).instantiate()
 	jugadora = nivel.get_node("Jugadora")
@@ -58,6 +79,9 @@ func montar(personaje: String) -> void:
 	# Las pruebas siguen activas en pausa, pero el juego no.
 	jugadora.process_mode = Node.PROCESS_MODE_PAUSABLE
 	puerta.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_conectar()
+
+func _conectar() -> void:
 	gesto.configurar(jugadora.personaje, esqueleto)
 	copia = Copia.new()
 	copia.cuerpo = puerta.puerta
@@ -67,24 +91,68 @@ func montar(personaje: String) -> void:
 	jugadora.quedarse_quieta()
 
 func desmontar() -> void:
-	for nodo in [jugadora, puerta]:
+	for nodo in [nivel_real, jugadora, puerta]:
 		if is_instance_valid(nodo):
 			nodo.free()
 	senales.clear()
 
 func colocar(x: float, z: float, grados: float) -> void:
-	jugadora.global_position = Vector3(x, 0, z)
+	jugadora.global_position = origen + Vector3(x, 0, z)
 	jugadora.personaje.rotation.y = deg_to_rad(grados)
 
 ## Coloca donde aconseja el módulo, partiendo del centro del umbral.
-func aproximar(lado: float, abriendo: bool) -> Dictionary:
+## Con «validar», solo sitios libres a los que se llega en línea recta.
+func aproximar(lado: float, abriendo: bool, validar := true) -> Dictionary:
 	colocar(0.0, 0.17 + lado * 0.75, 180.0 if lado > 0 else 0.0)
 	puerta.fijar_sentido()
-	var lugar: Dictionary = gesto.aproximacion(puerta, abriendo, puerta.derecha_ocupada, puerta.izquierda_ocupada)
+	var lugar: Dictionary = gesto.aproximacion(puerta, abriendo, puerta.derecha_ocupada, puerta.izquierda_ocupada, 1.3, _alcanzable if validar else Callable())
 	if not lugar.is_empty():
 		jugadora.global_position = lugar.posicion
 		jugadora.personaje.rotation.y = lugar.giro
 	return lugar
+
+## Cápsula del personaje contra todo lo sólido, separada un poco del suelo.
+func _consulta(lugar: Vector3) -> PhysicsShapeQueryParameters3D:
+	var forma: CollisionShape3D = jugadora.get_node("CollisionShape3D")
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.shape = forma.shape
+	consulta.transform = Transform3D(Basis.IDENTITY, lugar + forma.position + Vector3.UP * 0.06)
+	consulta.collision_mask = jugadora.collision_mask
+	consulta.exclude = [jugadora.get_rid()]
+	return consulta
+
+func _libre(lugar: Vector3) -> bool:
+	return jugadora.get_world_3d().direct_space_state.intersect_shape(_consulta(lugar), 1).is_empty()
+
+## Lo que el controlador puede pasar a aproximacion() como «valido».
+func _alcanzable(lugar: Vector3) -> bool:
+	return _libre(lugar) and not _choca(jugadora.global_position, lugar)
+
+func _choca(desde: Vector3, hasta: Vector3) -> bool:
+	var consulta := _consulta(desde)
+	consulta.motion = hasta - desde
+	return jugadora.get_world_3d().direct_space_state.cast_motion(consulta)[0] < 1.0
+
+## Cuánto entra el brazo en paredes o muebles, sin contar la propia puerta.
+func brazo_en_solidos() -> float:
+	var espacio := jugadora.get_world_3d().direct_space_state
+	var codo := hueso(gesto.lado + "ForeArm").origin
+	var muneca := hueso(gesto.lado + "Hand").origin
+	var hombro := hueso(gesto.lado + "Arm").origin
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.collision_mask = jugadora.collision_mask
+	consulta.exclude = [jugadora.get_rid(), puerta.puerta.get_rid()]
+	var peor := 0.0
+	for punto: Vector3 in [hombro.lerp(codo, 0.5), codo, codo.lerp(muneca, 0.35), codo.lerp(muneca, 0.7), muneca]:
+		for radio: float in [0.005, 0.015, 0.025, 0.035, 0.045]:
+			var bola := SphereShape3D.new()
+			bola.radius = radio
+			consulta.shape = bola
+			consulta.transform = Transform3D(Basis.IDENTITY, punto)
+			if not espacio.intersect_shape(consulta, 1).is_empty():
+				peor = maxf(peor, 0.05 - radio)
+				break
+	return peor
 
 func dejar(abierta: bool, sentido: float, progreso := -1.0) -> void:
 	puerta.restaurar({"abierta": abierta, "sentido": sentido, "progreso": (1.0 if abierta else 0.0) if progreso < 0 else progreso})
@@ -207,7 +275,10 @@ class Vigia:
 	var donde := ""
 	var estiramiento := 0.0
 	var muneca := 0.0
-	var brazos := {}
+	## Con «mirar_brazo», cuánto entra en la pared durante el gesto.
+	var mirar_brazo := false
+	var brazo := 0.0
+	var brazo_en := ""
 	var reposo: Array[Transform3D] = []
 	func _init(dueno: Node) -> void:
 		banco = dueno
@@ -220,6 +291,11 @@ class Vigia:
 		giros.clear()
 	func mirar() -> void:
 		var copia: Copia = banco.copia
+		if mirar_brazo and banco.gesto.esta_activo():
+			var dentro: float = banco.brazo_en_solidos()
+			if dentro > brazo:
+				brazo = dentro
+				brazo_en = "%s en %s" % [banco.jugadora.global_position - banco.origen, Gesto.Fase.keys()[banco.gesto.fase]]
 		for cual: String in ["Right", "Left"]:
 			var punto: Vector3 = banco.hueso(cual + "Hand").origin - banco.jugadora.global_position
 			if manos.has(cual):
