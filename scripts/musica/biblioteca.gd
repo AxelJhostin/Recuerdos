@@ -76,6 +76,9 @@ func agregar(origen: String) -> String:
 	for cancion in canciones:
 		if cancion.huella == huella:
 			return "ya estaba en la lista"
+	for cancion in _retiradas:
+		if cancion.huella == huella and FileAccess.file_exists(CARPETA.path_join(cancion.archivo)):
+			return _recuperar(cancion)
 	var audio := _abrir(origen)
 	if audio == null:
 		return "no se pudo abrir"
@@ -100,6 +103,21 @@ func agregar(origen: String) -> String:
 	if not motivo.is_empty():
 		Configuracion._retirar(destino)
 	return motivo
+
+## Quitada hace un momento y elegida otra vez: vuelve con su texto y su voz.
+func _recuperar(cancion: Dictionary) -> String:
+	var anterior := canciones.duplicate(true)
+	canciones.append(_con_nombre_libre(cancion))
+	var motivo := _confirmar(anterior, false)
+	if motivo.is_empty():
+		_retiradas.erase(cancion)
+		cambiada.emit()
+	return motivo
+
+func _con_nombre_libre(cancion: Dictionary) -> Dictionary:
+	var copia := cancion.duplicate()
+	copia.nombre = _nombre_libre(cancion.nombre, cancion.id)
+	return copia
 
 func renombrar(id: String, texto: String) -> String:
 	var i := indice(id)
@@ -139,7 +157,7 @@ func deshacer() -> String:
 		if i >= 0:
 			recuperadas.append(canciones[i])
 		elif cancion in _retiradas:
-			recuperadas.append(cancion)
+			recuperadas.append(_con_nombre_libre(cancion))
 	for cancion in canciones:
 		if cancion not in recuperadas:
 			recuperadas.append(cancion)
