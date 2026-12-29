@@ -75,6 +75,9 @@ func _ready() -> void:
 	for boton: Button in [anterior, siguiente, encender]:
 		# Sin foco: las flechas y Tab son del juego.
 		boton.focus_mode = Control.FOCUS_NONE
+		# Actúa al pulsar. Si esperara a soltar, un temblor que saque el puntero,
+		# un cambio de objetivo o el final de la canción anularían el clic.
+		boton.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		boton.add_theme_color_override("font_color", DORADO)
 		for estado in ["normal", "hover", "pressed"]:
 			var forma: StyleBoxFlat = MenuConfiguracion._estilo(Color(1, 1, 1, 0.08) if estado == "normal" else Menu.VERDE, 8)

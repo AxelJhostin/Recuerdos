@@ -1,5 +1,5 @@
 extends "res://pruebas/opus/musica_comun.gd"
-## Biblioteca y radio, sin ventana. Opciones: archivos · danados · radio ·
+## Biblioteca y radio, sin ventana. Opciones: archivos · danados · panel · radio ·
 ## recuerdos · mezcla · partida · cierre <muestra|radio|voz|grabando> · disco (con
 ## volumen_pequeno.sh) · migrar · reinicio_1, reinicio_2 y reinicio_3 seguidas.
 
@@ -7,6 +7,7 @@ func probar() -> void:
 	match opcion(1):
 		"archivos": archivos()
 		"danados": danados()
+		"panel": await panel()
 		"radio": await radio()
 		"recuerdos": await recuerdos()
 		"mezcla": await mezcla()
@@ -135,6 +136,63 @@ func danados() -> void:
 	DirAccess.rename_absolute(biblioteca.ruta(id), biblioteca.ruta(id) + ".tmp")
 	comprobar("un arranque completa la copia a medias y retira los sobrantes", releer().canciones == buena and not biblioteca.falta_archivo(id) and DirAccess.get_files_at(Biblio.CARPETA).size() == 3)
 	vaciar()
+
+## Borradores y canciones que vuelven, desde la sección de Configuración.
+func panel() -> void:
+	vaciar()
+	var menu := MenuConfiguracion
+	var seccion: Control = menu.biblioteca
+	var primera := agregar("panel 0.wav", 2.0, 300.0)
+	agregar("panel 1.wav", 2.0, 350.0)
+	Voz.guardar_toma(primera, tono(1.0))
+	menu.abrir(menu.PESTANA_RADIO)
+	seccion.abrir_ficha(primera)
+	_escribir(primera, "Borrador que nadie guardó")
+	DirAccess.make_dir_recursive_absolute(Biblio.ARCHIVO + ".tmp")
+	seccion._quitar(primera)
+	comprobar("si no se puede quitar, la ficha sigue abierta con lo escrito", seccion.detalle.visible and seccion.abierta == primera and (menu.fichas[primera].descripcion.text if menu.fichas.has(primera) else "") == "Borrador que nadie guardó", seccion.abierta)
+	DirAccess.remove_absolute(Biblio.ARCHIVO + ".tmp")
+	if seccion.abierta != primera:
+		seccion.abrir_ficha(primera)
+	_escribir(primera, "Borrador que nadie guardó")
+	seccion._quitar(primera)
+	comprobar("quitada", biblioteca.canciones.size() == 1 and not seccion.detalle.visible)
+	seccion._deshacer()
+	comprobar("deshacer devuelve también lo que se estaba escribiendo", Configuracion.descripcion(primera) == "Borrador que nadie guardó" and biblioteca.indice(primera) == 0, Configuracion.descripcion(primera))
+	seccion._quitar(primera)
+	comprobar("volver a agregarla", biblioteca.agregar(ORIGEN + "panel 0.wav").is_empty())
+	comprobar("conserva su texto y su voz", biblioteca.indice(primera) >= 0 and Voz.existe(primera), nombres())
+	biblioteca.deshacer()
+	comprobar("y deshacer no la duplica", biblioteca.canciones.size() == 2, nombres())
+	biblioteca.quitar(primera)
+	biblioteca.renombrar(biblioteca.canciones[0].id, "panel 0")
+	biblioteca.deshacer()
+	comprobar("al deshacer no quedan dos nombres iguales", nombres().size() == 2 and nombres()[0].to_lower() != nombres()[1].to_lower(), nombres())
+	menu.cerrar()
+	await esperar(0.2)
+	comprobar("al cerrar no se borra nada suyo", Voz.existe(biblioteca.canciones[0].id) or Voz.existe(biblioteca.canciones[-1].id))
+	comprobar("sin archivos sobrantes", DirAccess.get_files_at(Biblio.CARPETA).size() == biblioteca.canciones.size(), DirAccess.get_files_at(Biblio.CARPETA))
+
+	# La única voz era de una canción que ya no está: no se debe proponer escucharla.
+	Configuracion.descripciones.clear()
+	vaciar()
+	for clave in Configuracion.CUADROS.map(func(d): return d.clave) + Configuracion.OBJETOS.keys():
+		Voz.eliminar(clave)
+	var unica := agregar("panel voz.wav", 2.0, 420.0)
+	Voz.guardar_toma(unica, tono(1.0))
+	Objetivos.revisar_recuerdos()
+	comprobar("con una voz se propone escuchar un recuerdo", Objetivos.disponible(&"escuchar_recuerdo"))
+	menu.abrir(menu.PESTANA_RADIO)
+	seccion.abrir_ficha(unica)
+	seccion._quitar(unica)
+	menu.cerrar()
+	await esperar(0.2)
+	comprobar("al borrar la última voz deja de proponerse", not Objetivos.disponible(&"escuchar_recuerdo") and not Voz.existe(unica))
+
+func _escribir(id: String, texto: String) -> void:
+	var editor: TextEdit = MenuConfiguracion.fichas[id].descripcion
+	editor.text = texto
+	editor.text_changed.emit()
 
 func disco() -> void:
 	vaciar()

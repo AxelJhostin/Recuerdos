@@ -79,6 +79,7 @@ func _ready() -> void:
 	if _guardado:
 		_restaurar()
 	Configuracion.descripcion_cambiada.connect(func(_clave): revisar_recuerdos())
+	Configuracion.canciones.olvidadas.connect(func(): revisar_recuerdos())
 	MenuConfiguracion.editor_voz.voz_cambiada.connect(func(_clave): revisar_recuerdos())
 	revisar_recuerdos()
 

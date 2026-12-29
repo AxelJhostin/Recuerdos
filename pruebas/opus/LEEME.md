@@ -35,8 +35,10 @@ Godot --headless --verbose --path <copia> --script res://pruebas/opus/ejecutar.g
 | `objetivos` | | Actividades en orden y en desorden, eventos repetidos o mal formados, omitir, retomar, ayuda y modalidades. **Eventos simulados** |
 | `progreso` | `archivos` o `ciclos`; `reinicio_1`, `reinicio_2` y `reinicio_3` seguidas en el mismo perfil; `disco` con `volumen_pequeno.sh` | Guardado, respaldo, archivos dañados, nueva partida sin tocar recuerdos, final durante una narración y conexiones al entrar y salir. **Eventos simulados** |
 | `recorrido_interfaz` | `800x450`, `1440x810` o `max`, `normal` o `grande`, carpeta y personaje | Bienvenida, panel, ayuda, pausa, lista, continuar, nueva partida y final. **Eventos simulados** |
-| `musica` | `archivos`, `danados`, `radio`, `recuerdos`, `mezcla`, `partida` o `migrar`; `cierre` con `muestra`, `radio`, `voz` o `grabando`; `reinicio_1`, `reinicio_2` y `reinicio_3` seguidas en el mismo perfil; `disco` con `volumen_pequeno.sh` | Biblioteca, radio, recuerdos de canciones, mezcla, reinicios y nueva partida. `cortar` agrega y quita sin parar hasta que se mate el proceso; `tras_corte` comprueba el arranque siguiente |
+| `musica` | `archivos`, `danados`, `panel`, `radio`, `recuerdos`, `mezcla`, `partida` o `migrar`; `cierre` con `muestra`, `radio`, `voz` o `grabando`; `reinicio_1`, `reinicio_2` y `reinicio_3` seguidas en el mismo perfil; `disco` con `volumen_pequeno.sh` | Biblioteca, radio, recuerdos de canciones, mezcla, reinicios y nueva partida. `cortar` agrega y quita sin parar hasta que se mate el proceso; `tras_corte` comprueba el arranque siguiente |
 | `musica_interfaz` | `800x450`, `1440x810` o `max`, `normal` o `grande`, carpeta de capturas y personaje | Sección Radio y mandos con teclado y ratón, encaje y solapes. Simula la respuesta del selector de archivos |
+| `album` | `contenido`, `uso`, `danados`, `partida` con personaje, `repetido` o `cierre`; `capturas` con tamaño, carpeta y `normal` o `grande` (sin `--headless`) | Álbum de recuerdos: qué muestra, teclado y ratón, sonido, archivos dañados, que no cambie el recorrido ni los archivos, memoria tras 30 visitas y encaje |
+| `azar` | Semilla y minutos | Usa el juego sin parar con teclas, clics, objetos, cuadros, radio, ajustes y álbum. Tras cada paso busca errores de consola y estados imposibles, y cada minuto mide nodos y memoria. Si falla, imprime la semilla y las últimas acciones; la misma semilla repite las mismas decisiones, pero no siempre el mismo ritmo |
 | `capturas` | `800x450`, `1440x810` o `max`, personaje, carpeta, `normal` o `grande` | Solapes y capturas. Sin `--headless` y con `--disable-vsync` |
 
 `recorrido_real.gd` camina por el nivel con teclas y usa los eventos **reales**. Solo sirve en una copia con las ramas de Opus y Codex integradas:
@@ -45,7 +47,7 @@ Godot --headless --verbose --path <copia> --script res://pruebas/opus/ejecutar.g
 Godot --headless --max-fps 60 --path <copia> --script res://pruebas/opus/recorrido_real.gd -- Abuelita
 ```
 
-Los objetivos se explican en [CONTRATO_OBJETIVOS.md](CONTRATO_OBJETIVOS.md) y la música, en [CONTRATO_MUSICA.md](CONTRATO_MUSICA.md).
+Los objetivos se explican en [CONTRATO_OBJETIVOS.md](CONTRATO_OBJETIVOS.md) y la música, en [CONTRATO_MUSICA.md](CONTRATO_MUSICA.md). Las decisiones del álbum están en [ALBUM.md](ALBUM.md).
 
 Para `antiguas`, `configuracion.cfg` debe tener `volumen_musica=0.4` y la descripción `"Texto antiguo"` del portarretrato, junto a valores de tipo equivocado (por ejemplo `silencio="no"`). Para `danado`, corta el archivo sin cerrar la llave de `descripciones`.
 

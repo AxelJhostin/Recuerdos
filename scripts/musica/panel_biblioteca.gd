@@ -164,7 +164,7 @@ func _actualizar() -> void:
 	anterior.get_parent().remove_child(anterior)
 	anterior.queue_free()
 	if not abierta.is_empty() and biblioteca.indice(abierta) < 0:
-		cerrar_ficha()
+		_soltar_fichas()
 	_actualizar_muestra()
 	_recuperar_foco(foco)
 
@@ -254,18 +254,19 @@ func _mover(id: String, pasos: int) -> void:
 
 func _restablecer() -> void:
 	detener()
-	_soltar_fichas()
+	# Deshacer debe devolver también lo que se estaba escribiendo.
+	if not guardar_pendientes():
+		return
 	if _responder(Configuracion.canciones.restablecer(), "La radio vuelve a tocar la música del juego. Puedes deshacerlo hasta cerrar Configuración."):
 		deshacer.grab_focus()
 
 func _quitar(id: String) -> void:
 	detener()
+	if not guardar_pendientes():
+		return
 	var titulo: String = Configuracion.canciones.nombre(id)
-	_soltar_fichas()
 	if _responder(Configuracion.canciones.quitar(id), "«%s» ya no está en la radio. Puedes deshacerlo hasta cerrar Configuración." % titulo):
 		deshacer.grab_focus()
-	else:
-		_preparar_editor(id)
 
 func _deshacer() -> void:
 	if _responder(Configuracion.canciones.deshacer(), "Canciones recuperadas ✓"):

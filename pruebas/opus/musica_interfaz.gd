@@ -151,6 +151,31 @@ func configuracion() -> void:
 	await tecla(KEY_ESCAPE)
 	comprobar("Esc cierra", not menu.abierto())
 
+## Pulsar «Siguiente» y que algo ocurra antes de soltar.
+func _clic_interrumpido(juego: Node, mandos: CanvasLayer, caso: String) -> void:
+	var boton: Button = mandos.siguiente
+	var evento := InputEventMouseButton.new()
+	evento.button_index = MOUSE_BUTTON_LEFT
+	evento.position = get_viewport().get_screen_transform() * boton.get_global_transform_with_canvas() * (boton.size / 2)
+	evento.global_position = evento.position
+	evento.pressed = true
+	Input.parse_input_event(evento)
+	await esperar(0.05)
+	match caso:
+		"sale el puntero":
+			var gesto := InputEventMouseMotion.new()
+			gesto.position = Vector2(300, 300)
+			gesto.global_position = gesto.position
+			Input.parse_input_event(gesto)
+		"cambia el objetivo":
+			juego._resaltar(null)
+			mandos._actualizar()
+	await esperar(0.05)
+	evento = evento.duplicate()
+	evento.pressed = false
+	Input.parse_input_event(evento)
+	await esperar(0.3)
+
 func _menor_letra(raiz: Node) -> float:
 	var escala: float = get_viewport().get_screen_transform().get_scale().x * MenuConfiguracion.ventana.scale.x
 	var menor := 100.0
@@ -187,6 +212,12 @@ func partida(personaje: String) -> void:
 	sin_solapes("no tapan nada con el nombre largo", juego)
 	await clic(mandos.siguiente)
 	comprobar("clic en Siguiente", radio.actual == 2, [radio.titulo(), mandos.panel.get_global_rect(), mandos.siguiente.get_global_rect(), get_viewport().gui_get_hovered_control()])
+	var suena: int = radio.actual
+	for caso in ["sale el puntero", "cambia el objetivo"]:
+		await _clic_interrumpido(juego, mandos, caso)
+		comprobar("Siguiente funciona aunque al pulsar: " + caso, radio.actual == posmod(suena + 1, 4), [suena, radio.actual])
+		radio._tocar_desde(suena, 1)
+		await esperar(0.3)
 	await clic(mandos.anterior)
 	await tecla(KEY_1)
 	comprobar("Anterior con ratón y con 1", radio.actual == 0)

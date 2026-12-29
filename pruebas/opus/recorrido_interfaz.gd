@@ -204,7 +204,7 @@ func probar() -> void:
 			break
 		vistos[foco()] = true
 		await tecla(KEY_TAB)
-	comprobar("Tab alcanza los cinco botones", inicio._orden().size() == 5 and inicio._orden().all(func(b): return b in vistos), vistos.size())
+	comprobar("Tab alcanza los seis botones", inicio._orden().size() == 6 and inicio._orden().all(func(b): return b in vistos), vistos.size())
 	inicio.boton_nueva.grab_focus()
 	var guardado := FileAccess.get_file_as_string(Progreso.ARCHIVO)
 	await tecla(KEY_ENTER)

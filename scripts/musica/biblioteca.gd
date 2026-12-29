@@ -5,6 +5,8 @@ extends RefCounted
 ## que los cuadros y los objetos. Se accede con Configuracion.canciones.
 
 signal cambiada
+## Se borraron de verdad los textos y las voces de las canciones quitadas.
+signal olvidadas
 
 const Voz := preload("res://scripts/voz_cuadro.gd")
 const ARCHIVO := "user://biblioteca_musical.cfg"
@@ -76,6 +78,9 @@ func agregar(origen: String) -> String:
 	for cancion in canciones:
 		if cancion.huella == huella:
 			return "ya estaba en la lista"
+	for cancion in _retiradas:
+		if cancion.huella == huella and FileAccess.file_exists(CARPETA.path_join(cancion.archivo)):
+			return _recuperar(cancion)
 	var audio := _abrir(origen)
 	if audio == null:
 		return "no se pudo abrir"
@@ -100,6 +105,21 @@ func agregar(origen: String) -> String:
 	if not motivo.is_empty():
 		Configuracion._retirar(destino)
 	return motivo
+
+## Quitada hace un momento y elegida otra vez: vuelve con su texto y su voz.
+func _recuperar(cancion: Dictionary) -> String:
+	var anterior := canciones.duplicate(true)
+	canciones.append(_con_nombre_libre(cancion))
+	var motivo := _confirmar(anterior, false)
+	if motivo.is_empty():
+		_retiradas.erase(cancion)
+		cambiada.emit()
+	return motivo
+
+func _con_nombre_libre(cancion: Dictionary) -> Dictionary:
+	var copia := cancion.duplicate()
+	copia.nombre = _nombre_libre(cancion.nombre, cancion.id)
+	return copia
 
 func renombrar(id: String, texto: String) -> String:
 	var i := indice(id)
@@ -139,7 +159,7 @@ func deshacer() -> String:
 		if i >= 0:
 			recuperadas.append(canciones[i])
 		elif cancion in _retiradas:
-			recuperadas.append(cancion)
+			recuperadas.append(_con_nombre_libre(cancion))
 	for cancion in canciones:
 		if cancion not in recuperadas:
 			recuperadas.append(cancion)
@@ -152,9 +172,12 @@ func deshacer() -> String:
 
 ## Borra de verdad los archivos, el texto y la voz de las canciones quitadas.
 func olvidar_retiradas() -> void:
+	if _retiradas.is_empty():
+		return
 	for cancion in _retiradas:
 		_borrar_datos(cancion.id, cancion.archivo)
 	_retiradas.clear()
+	olvidadas.emit()
 
 func _quitar(cuales: Array) -> String:
 	if cuales.is_empty():

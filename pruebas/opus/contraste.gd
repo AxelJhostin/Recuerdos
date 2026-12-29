@@ -128,6 +128,13 @@ func probar() -> void:
 	var inicio := get_tree().current_scene
 	await textos("inicio", inicio.get_node("Interfaz"))
 	await focos("inicio", inicio.get_node("Interfaz"))
+	var album := preload("res://scripts/album/album.gd").abrir(inicio)
+	album.actual = 1
+	album._mostrar()
+	album._avisar("Esta voz no se pudo abrir.")
+	await textos("álbum", album.fondo)
+	await focos("álbum", album.fondo)
+	album.cerrar()
 	for pestana in 3:
 		menu.abrir(pestana)
 		var nombre: String = ["sonido", "cuadros", "interfaz"][pestana]
