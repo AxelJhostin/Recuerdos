@@ -1,8 +1,8 @@
 # Recuerdos · Cómo retomar el proyecto
 
-[Plan de Sol y Opus, mensajes de relevo y pruebas de integración](RELEVO.md)
+[Historial de integración](RELEVO.md) · [Dos validaciones pendientes](ESTADO_PROYECTO.md)
 
-Para probar el juego, sigue la [instalación con Godot y Git LFS](README.md#abrir-el-proyecto). Para elegir trabajo, revisa los [pendientes](ESTADO_PROYECTO.md) y las [escenas y scripts por función](MAPA_TECNICO.md).
+Para probar el juego, sigue la [instalación con Godot y Git LFS](README.md#abrir-el-proyecto). El desarrollo está cerrado para esta entrega. El [mapa técnico](MAPA_TECNICO.md) permite ubicar las escenas y los scripts por función.
 
 ## Mensaje para copiar en un chat nuevo
 

@@ -1,6 +1,17 @@
-# Recuerdos · Estado y próximos trabajos
+# Recuerdos · Estado de la entrega
 
-[Plan de Sol y Opus, mensajes de relevo y pruebas de integración](RELEVO.md)
+El desarrollo de esta versión se cerró con la integración publicada en `main` (`76f8050`). El recorrido en Godot 4.7.2 para macOS pasó 16 de 16 comprobaciones por personaje. Se probaron los 31 objetos transportables con la Abuelita y el Abuelito.
+
+## Únicas validaciones pendientes
+
+- [ ] **Audio real.** [Probar el micrófono y los altavoces](pruebas/opus/LEEME.md#validación-con-micrófono-real-pendiente). Grabar una voz, reiniciar, repetir con R y comprobar que se entiende sobre la música y la radio. Revisar también el aviso al denegar el permiso.
+- [ ] **Jugadores y acompañantes.** Seguir la [guía de validación](pruebas/opus/VALIDACION_USUARIOS.md) para observar si se entienden los controles, los pictogramas y las pistas, y si el texto se lee con comodidad.
+
+Se conserva el comportamiento actual de los agarres, las animaciones, la cámara y las colisiones. Quedan fuera del alcance las mejoras adicionales y las pruebas en Windows. El equipo no ha validado esta versión en Windows.
+
+## Registro técnico e histórico
+
+Las listas de rondas anteriores y las consignas académicas que siguen se conservan como referencia. La lista de arriba define el trabajo vigente. Véase el [historial de integración](RELEVO.md).
 
 ## Agarres y puerta del pórtico
 
@@ -8,7 +19,7 @@ La Abuelita y el Abuelito flexionan el torso y las rodillas según la altura del
 
 En Godot 4.7.2 se probaron los 31 transportables con cada personaje, las colisiones de la bandeja y el contacto con una carta en el suelo. Los perfiles de agarre ajustan los dedos y los puntos de apoyo. La prueba de transporte mide también el contacto de la mano izquierda al girar y correr.
 
-Con G se prueba la apertura y el cierre desde los dos lados, con las manos libres, con el osito y con la bandeja. Si no hay un camino directo hasta el pomo o las dos manos están ocupadas, la puerta conserva su movimiento y sus colisiones sin forzar el gesto. Queda revisar visualmente los agarres grandes y el paso del brazo cerca del marco en más ángulos.
+Con G se prueba la apertura y el cierre desde los dos lados, con las manos libres, con el osito y con la bandeja. Si no hay un camino directo hasta el pomo o las dos manos están ocupadas, la puerta conserva su movimiento y sus colisiones sin forzar el gesto. La revisión visual cubrió una selección de ángulos.
 
 ## Álbum y radio
 
@@ -42,7 +53,7 @@ En la rama `integracion/recuerdos-01`, el recorrido y la selección terminaron c
 
 El cierre normal de ambos guiones usa la notificación de cierre de ventana. Los registros detallados terminaron sin los avisos de recursos de las pruebas anteriores. Si una comprobación falla, el guion devuelve 1. Se probaron la mezcla y las tomas con datos sintéticos. Estas mediciones iniciales preceden a la tercera ronda.
 
-## Próximas prioridades del juego
+## Comprobaciones de rondas anteriores
 
 Ya pasaron 38 casos por personaje en Godot. Se probaron 31 objetos transportables y ocho cuadros. El portarretrato pertenece a ambos conjuntos. Las pruebas partieron de posiciones cercanas a cada objeto.
 
@@ -50,9 +61,9 @@ Ya pasaron 38 casos por personaje en Godot. Se probaron 31 objetos transportable
 2. [x] **Agarre visual.** Se revisaron en movimiento las siete macetas, tres suculentas, la bandeja, el álbum, el bolígrafo, la carta, las cartas guardadas y las gafas con ambos personajes. Los cinco recuerdos pequeños tienen puntos de contacto individuales. Las siete macetas grandes se sujetan por el borde con ambas manos.
 3. [ ] **Audio.** Escuchar voces reales con música y radio, repetir con R, denegar el micrófono y comprobar la salida con un dispositivo real. La prueba de agarre a velocidad normal terminó sin avisos.
 4. [ ] **Accesibilidad.** Validar con jugadores la lectura, el foco, los iconos y los avisos en silencio en ventana pequeña y maximizada. Probar el selector de archivos en Windows.
-5. [x] **Copia limpia en macOS.** El [ZIP del equipo](README.md#abrir-el-proyecto) se importó sin caché en Godot 4.7.2. Se verificaron 162 recursos LFS. Al reiniciar se conservaron los volúmenes de voz y música, los controles grandes, la imagen, la descripción y un WAV de prueba. Queda repetir en Windows.
+5. [x] **Copia limpia en macOS.** El [ZIP del equipo](README.md#abrir-el-proyecto) se importó sin caché en Godot 4.7.2. Se verificaron 162 recursos LFS. Al reiniciar se conservaron los volúmenes de voz y música, los controles grandes, la imagen, la descripción y un WAV de prueba. La prueba cubrió macOS.
 
-El equipo puede preparar en paralelo las descripciones iniciales de los ocho cuadros. Las decisiones narrativas pendientes se detallan al final.
+Las familias pueden personalizar las descripciones de los ocho cuadros.
 
 ### Repetir el recorrido
 
@@ -112,7 +123,7 @@ El enunciado pide una interfaz completa en el lobby y durante la partida, contro
 | Persistencia | ConfigFile conserva volúmenes, silencio, música, imágenes, descripciones y texto grande. Se verificó la lectura de ajustes anteriores. | Repetir el reinicio con la copia de entrega. |
 | Jerarquía global | Partida → Configuracion → MenuConfiguracion. El mapa técnico explica el orden y las dependencias. | Capturar la pestaña Globales de Godot para el informe. |
 
-### Pendientes de PL2-U2
+### Lista histórica de PL2-U2
 
 1. Probar una partida continua con cada personaje desde el lobby. Revisar el selector de imágenes y canciones, la radio, los cuadros y los asientos con teclado y ratón.
 2. Se revisaron la interfaz en 800×450 y la lectura de cuadros también en 1440×810. Se comprobaron el foco en los volúmenes, el ajuste de texto grande y el desplazamiento con W y S. Queda validar con jugadores la comprensión de pictogramas y la comodidad de lectura, también en silencio.
@@ -155,8 +166,8 @@ Para repartir el trabajo, cada persona puede anotar su tarea en la rama o PR que
 
 Las pruebas de movimiento usaron 3 de las 21 acciones disponibles por personaje. Si se decide usar otra acción, revisar su clip en el modelo correspondiente y probar la transición durante la partida.
 
-## Decisiones pendientes del equipo
+## Contexto narrativo
 
-La premisa relaciona los recuerdos familiares con el Alzheimer en etapa intermedia. Las familias preparan los recuerdos personales. Queda revisar el lenguaje de las actividades con usuarios y acompañantes y decidir el papel de Estudiante PUCE.
+La premisa relaciona los recuerdos familiares con el Alzheimer en etapa intermedia. Las familias preparan los recuerdos personales. Queda revisar el lenguaje de las actividades con usuarios y acompañantes.
 
 Para abrir el juego, consultar el [README](README.md). Para localizar escenas, scripts y fuentes editables, consultar el [mapa técnico](MAPA_TECNICO.md). Los cuidados de Godot, Blender y Git LFS están en la [guía de trabajo](AGENTS.md).

@@ -1,6 +1,12 @@
 # Recuerdos · Relevo de Astra a Sol y coordinación con Opus
 
-## Estado actual de la integración
+## Cierre de la entrega
+
+La integración del álbum, los agarres, la puerta y las animaciones de ambos personajes se publicó en `main` hasta `76f8050`. La ronda de desarrollo terminó. Solo siguen activas las [validaciones de audio real y de uso con jugadores y acompañantes](ESTADO_PROYECTO.md).
+
+## Historial de coordinación
+
+Las ramas, instrucciones de trabajo y pruebas de Windows que aparecen a continuación corresponden a planes anteriores.
 
 Trabajar en `~/Recuerdos-Integracion-01`, rama `integracion/recuerdos-01`. El trabajo de Codex hasta `b5f98f0` se combinó con la entrega de Opus `a9ba6f5`, que incluye la cuarta ronda. La sexta ronda de radio familiar (`6e31020`) parte de `27a68d8`. Consultar el [contrato musical](pruebas/opus/CONTRATO_MUSICA.md) antes de modificar la selección de objetos o las voces. Revisar [estado actual](ESTADO_PROYECTO.md) y [mapa](MAPA_TECNICO.md) antes de retomar. Los planes y referencias de las rondas anteriores que siguen son históricos.
 

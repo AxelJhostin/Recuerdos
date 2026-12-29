@@ -6,7 +6,7 @@ La familia puede preparar fotografías, textos, voces y música antes de jugar. 
 
 **[Guía del equipo y mensaje para un chat nuevo](GUIA_EQUIPO.md)** · [Mapa técnico](MAPA_TECNICO.md) · [Índice de Graphify](graphify-out/GRAPH_REPORT.md)
 
-Para elegir una tarea y saber cómo comprobarla, consulta el [estado del proyecto y las prioridades de pulido](ESTADO_PROYECTO.md).
+**Desarrollo cerrado para esta entrega.** Solo quedan dos [validaciones](ESTADO_PROYECTO.md) con dispositivos de audio reales y con jugadores y acompañantes.
 
 ## Explorar los recuerdos
 

@@ -1,4 +1,6 @@
-# Pendientes
+# Registro histórico de pruebas de Opus
+
+El [estado de la entrega](../../ESTADO_PROYECTO.md) recoge las dos validaciones vigentes. Las propuestas opcionales y las pruebas en Windows quedaron fuera del alcance. Tras la integración se corrigió la espera del asiento en `recuerdos_objetos.gd` y se repitió el recorrido completo con ambos personajes, con 16 de 16 comprobaciones por personaje.
 
 Revisado el 29 de diciembre de 2026 en `opus/fallos-y-album`. Los nombres de los cuadros, los pictogramas de la guía y el cierre de `recorrido.gd`, anotados en rondas anteriores, ya están resueltos en `integracion/recuerdos-01`. El fallo intermitente de `sonidos_menu` era de la prueba: el tono de 0,06 s podía empezar y terminar entre dos fotogramas. Corregida, pasó 120 repeticiones.
 
