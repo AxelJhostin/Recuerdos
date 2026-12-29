@@ -54,7 +54,6 @@ var _meta_previa := Transform3D.IDENTITY
 var _foco_previo := Vector3.ZERO
 var _suelta := false
 var _contacto := false
-var _estirado := 0.0
 var _parada := 0.0
 var _progreso := -1.0
 var _bloqueada := false
@@ -114,12 +113,14 @@ func iniciar(puerta: Node3D, abriendo: bool, mano_derecha_ocupada := false, mano
 	var activo := fase != Fase.REPOSO
 	if activo:
 		_meta_previa = _objetivo()
+		_deriva = _ritmo_mano
 		_foco_previo = _mirar_a()
 		_dedos_previos = _dedos
 		_relevo.poner(0.0)
 		_relevo.ir(1.0, Ajustes.T_ALCANCE * 0.8)
 	else:
 		_dedos_previos = {}
+		_ultima = Vector3.INF
 		_relevo.poner(1.0)
 		for curva: Curva in [_mirada, _torso, _alcance, _cierre]:
 			curva.poner(0.0)
@@ -133,17 +134,23 @@ func iniciar(puerta: Node3D, abriendo: bool, mano_derecha_ocupada := false, mano
 	_palma_fuera = -(_manos[lado].palma as Basis).z
 	_dedos = Pomo.dedos(_esqueleto, _manos[lado], _pomo, _agarre, _unidad())
 	_suelta = false
+	var liberar := _contacto
 	_contacto = false
-	_estirado = 0.0
 	_parada = 0.0
 	_sin_avance = 0.0
 	_progreso = _progreso_de(puerta)
+	if not activo:
+		var mano := _esqueleto.global_transform * _esqueleto.get_bone_global_pose(_huesos[lado + "Hand"]).origin
+		_tramo = mano.distance_to(_hoja_en(puerta, _cuerpo, _progreso_final() if recibiendo else _progreso_de(puerta)) * _agarre.origin)
 	fase = Fase.APROXIMAR
 	_mirada.ir(1.0, Ajustes.T_MIRADA)
-	_torso.ir(1.0, Ajustes.T_ALCANCE)
-	_alcance.ir(1.0, Ajustes.T_ALCANCE)
+	_torso.ir(1.0, _duracion(Ajustes.T_ALCANCE))
+	_alcance.ir(1.0, _duracion(Ajustes.T_ALCANCE))
 	_cierre.ir(0.0, Ajustes.T_SOLTAR)
 	active = true
+	# El gesto anterior se adapta a medio soltar: su contacto también termina.
+	if liberar:
+		mano_liberada.emit()
 	return true
 
 ## Avance real de la hoja, en cada paso de física. Puede llamarse siempre.
@@ -428,12 +435,17 @@ func _postura(puntos: PackedVector3Array, cual: String, muneca: Vector3) -> Dict
 	var hacia := Vector3(muneca.x, 0, maxf(muneca.z, 0.15)).normalized()
 	var eje := Vector3.UP.cross(hacia)
 	var brazo: Vector2 = _brazos[cual]
-	var comodo := (brazo.x + brazo.y) * Ajustes.ALCANCE_COMODO
+	var largo := brazo.x + brazo.y
+	var comodo := largo * Ajustes.ALCANCE_COMODO
 	var menos := Ajustes.INCLINACION_MINIMA
 	var mas := Ajustes.INCLINACION_MAXIMA
-	if _hombro(puntos, _torsion(giro, eje, menos), signo).distance_to(muneca) <= comodo:
+	var lejos := _hombro(puntos, _torsion(giro, eje, menos), signo).distance_to(muneca)
+	if lejos <= comodo:
 		mas = menos
 	else:
+		# Repartir la distancia: primero cede el brazo y poco a poco el torso.
+		var margen := largo * (Ajustes.ALCANCE_LARGO - Ajustes.ALCANCE_COMODO)
+		comodo += margen * (1.0 - exp(-(lejos - comodo) / margen))
 		for i in 9:
 			var medio := (menos + mas) * 0.5
 			if _hombro(puntos, _torsion(giro, eje, medio), signo).distance_to(muneca) > comodo:
@@ -524,6 +536,8 @@ func _physics_process(delta: float) -> void:
 		return
 	for curva: Curva in [_mirada, _torso, _alcance, _cierre, _relevo]:
 		curva.avanzar(delta)
+	_meta_previa.origin += _deriva * delta
+	_deriva *= exp(-delta / FRENADO)
 	if not _suelta and not _puerta_valida():
 		_congelar()
 		_retirar()
@@ -547,12 +561,11 @@ func _physics_process(delta: float) -> void:
 				contacto_alcanzado.emit()
 		Fase.ACOMPANAR:
 			_parada += delta
-			var esfuerzo := _esfuerzo(_mano_viva())
 			# Soltar antes del límite: los dedos necesitan tiempo para abrirse.
-			var previsto := esfuerzo + (esfuerzo - _estirado) / delta * 0.07 if _estirado > 0.0 else esfuerzo
-			_estirado = esfuerzo
+			var mano := _seguir(delta)
+			mano.origin += _inercia * Ajustes.T_SOLTAR * 0.6
 			var espera := Ajustes.ESPERA_FIN if recibiendo else (Ajustes.ESPERA_BLOQUEO if _bloqueada else Ajustes.ESPERA_SIN_AVANCE)
-			if previsto > Ajustes.ALCANCE_MAXIMO or _parada > espera:
+			if _esfuerzo(mano) > Ajustes.ALCANCE_MAXIMO or _parada > espera:
 				_soltar()
 		Fase.SOLTAR:
 			_frenar(delta)
@@ -565,10 +578,23 @@ func _physics_process(delta: float) -> void:
 		Fase.RETIRAR:
 			if _alcance.quieta() and _torso.quieta() and _mirada.quieta():
 				_reposar()
+				return
+	var ahora := _objetivo().origin
+	_ritmo_mano = (ahora - _ultima) / delta if _ultima.is_finite() else Vector3.ZERO
+	_ultima = ahora
+
+## Al cambiar de gesto a medias, la meta anterior sigue un poco con la velocidad
+## que llevaba en vez de pararse en seco.
+const FRENADO := 0.07
+var _deriva := Vector3.ZERO
+var _ritmo_mano := Vector3.ZERO
+var _ultima := Vector3.INF
 
 ## Última posición y velocidad de la mano sobre el pomo, para frenarla sin tirón.
 var _inercia := Vector3.ZERO
 var _anterior := Transform3D.IDENTITY
+## Metros entre la mano en reposo y el pomo.
+var _tramo := 0.0
 
 func _congelar() -> void:
 	if _suelta:
@@ -583,13 +609,15 @@ func _soltar() -> void:
 	_congelar()
 	_cierre.ir(0.0, Ajustes.T_SOLTAR)
 
+## Mano sobre el pomo, anotando a qué velocidad se mueve.
+func _seguir(delta: float) -> Transform3D:
+	var mano := marco_personaje().affine_inverse() * _cuerpo.global_transform * _agarre
+	_inercia = (mano.origin - _anterior.origin) / delta if _anterior != Transform3D.IDENTITY else Vector3.ZERO
+	_anterior = mano
+	return mano
+
+## Acompañar la hoja cada vez menos mientras se abren los dedos.
 func _frenar(delta: float) -> void:
-	# Seguir la hoja cada vez menos mientras se abren los dedos.
-	if _puerta_valida():
-		var viva := marco_personaje().affine_inverse() * _cuerpo.global_transform * _agarre
-		if _anterior != Transform3D.IDENTITY:
-			_inercia = (viva.origin - _anterior.origin) / delta
-		_anterior = viva
 	_meta.origin += _inercia * delta * _cierre.valor
 
 func _retirar() -> void:
@@ -598,9 +626,14 @@ func _retirar() -> void:
 	_inercia = Vector3.ZERO
 	fase = Fase.RETIRAR
 	_cierre.ir(0.0, Ajustes.T_SOLTAR)
-	_alcance.ir(0.0, Ajustes.T_RETIRADA)
-	_torso.ir(0.0, Ajustes.T_RETIRADA * 1.2)
-	_mirada.ir(0.0, Ajustes.T_RETIRADA * 1.3)
+	var tiempo := _duracion(Ajustes.T_RETIRADA)
+	_alcance.ir(0.0, tiempo)
+	_torso.ir(0.0, tiempo * 1.2)
+	_mirada.ir(0.0, tiempo * 1.3)
+
+## La velocidad máxima de la curva es 1.875 veces la media.
+func _duracion(minima: float) -> float:
+	return clampf(_tramo * 1.875 / Ajustes.VELOCIDAD_MANO, minima, minima + 0.2)
 
 func _reposar() -> void:
 	var liberar := _contacto
@@ -616,6 +649,9 @@ func _reposar() -> void:
 	_dedos_previos = {}
 	_anterior = Transform3D.IDENTITY
 	_inercia = Vector3.ZERO
+	_deriva = Vector3.ZERO
+	_ritmo_mano = Vector3.ZERO
+	_ultima = Vector3.INF
 	for curva: Curva in [_mirada, _torso, _alcance, _cierre]:
 		curva.poner(0.0)
 	_relevo.poner(1.0)

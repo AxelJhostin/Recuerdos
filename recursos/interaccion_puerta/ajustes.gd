@@ -3,10 +3,12 @@ extends RefCounted
 ## tiempos en segundos y ángulos en radianes, salvo donde se indica.
 
 const T_MIRADA := 0.28
-const T_ALCANCE := 0.42
-const T_CIERRE := 0.15
-const T_SOLTAR := 0.16
-const T_RETIRADA := 0.38
+const T_ALCANCE := 0.45
+## Los recorridos largos tardan más para que la mano no supere esta velocidad (m/s).
+const VELOCIDAD_MANO := 1.7
+const T_CIERRE := 0.18
+const T_SOLTAR := 0.20
+const T_RETIRADA := 0.52
 ## Permanencia con la puerta quieta antes de soltar: al terminar el giro, ante un
 ## obstáculo y, como protección, si el controlador nunca mueve la hoja.
 const ESPERA_FIN := 0.10
@@ -17,7 +19,9 @@ const RITMO_ACOMPANADO := 0.42
 
 ## Fracción de la longitud del brazo. Nunca llega a estirarse del todo.
 const ALCANCE_MAXIMO := 0.975
-const ALCANCE_COMODO := 0.86
+## Desde aquí el torso empieza a acompañar, y hasta aquí deja estirar el brazo.
+const ALCANCE_COMODO := 0.78
+const ALCANCE_LARGO := 0.90
 const INCLINACION_MINIMA := 0.05
 const INCLINACION_MAXIMA := 0.34
 const GIRO_TORSO := 0.38
@@ -49,8 +53,8 @@ const PULGAR_CERRADO := [Vector3(0.10, 0.70, 0.70), Vector3(-0.20, 0.75, 0.63), 
 ## piel real. Es mayor que el grosor del dedo porque el hueso va junto al dorso.
 const RADIOS := [0.0165, 0.0150, 0.0118]
 const RADIOS_PULGAR := [0.0178, 0.0149, 0.0123]
-## Tramo del cierre en que se mueve cada dedo. El pulgar llega al final.
+## Tramo del cierre en que se mueve cada dedo. El pulgar llega el último.
 const ORDEN := {
 	"Pinky": Vector2(0.0, 0.82), "Ring": Vector2(0.04, 0.86), "Middle": Vector2(0.08, 0.91),
-	"Index": Vector2(0.12, 0.95), "Thumb": Vector2(0.2, 1.0),
+	"Index": Vector2(0.12, 0.95), "Thumb": Vector2(0.05, 1.0),
 }
