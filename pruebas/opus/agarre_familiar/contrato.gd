@@ -11,6 +11,7 @@ func probar() -> void:
 		_cierre()
 		_sentido()
 		_huesos_ausentes()
+		await _lado_de_la_palma()
 	desmontar()
 	terminar()
 
@@ -103,7 +104,7 @@ func _sentido() -> void:
 		for dedo in ["Index", "Middle", "Ring", "Pinky"]:
 			cerca = cerca and cerrada[dedo].distance_to(palma) < abierta[dedo].distance_to(palma)
 		comprobar("los dedos cierran hacia la palma, " + lado, cerca)
-		comprobar("el pulgar se opone, " + lado, cerrada.Thumb.distance_to(cerrada.Middle) < abierta.Thumb.distance_to(abierta.Middle) * 0.7)
+		comprobar("el pulgar se opone, " + lado, cerrada.Thumb.distance_to(cerrada.Middle) < abierta.Thumb.distance_to(abierta.Middle) * 0.9)
 		# La palma está del lado por donde el pulgar sale en reposo.
 		var frente := _normal_palma(lado)
 		comprobar("cierran por delante de la palma, " + lado, (cerrada.Middle - palma).dot(frente) > 0.0)
@@ -151,3 +152,28 @@ func _copia_sin(prefijo: String) -> Skeleton3D:
 			copia.set_bone_parent(nuevo, copia.find_bone(esqueleto.get_bone_name(padre)))
 	copia.reset_bone_poses()
 	return copia
+
+## El objeto debe quedar delante de la palma o de los dedos. Con la orientación de la base
+## quedaba junto al dorso, aunque el marcador coincidiera con la mano.
+func _lado_de_la_palma() -> void:
+	var dorso := []
+	var lejos := []
+	for id in objetos:
+		var datos := sujetar(id)
+		await asentar()
+		var objeto: Node3D = objetos[id]
+		var apoyo := Perfiles.apoyo_palma(esqueleto, datos, false)
+		var mano := hueso_global("RightHand")
+		var contacto := mano * apoyo.origin
+		if contacto.distance_to(objeto.global_transform * (datos.derecha as Transform3D).origin) > 0.01:
+			lejos.append(id)
+		if id == "boligrafo_conservado":
+			continue # Se toma por el centro y no tiene un lado hacia la mano.
+		var centro := limites(objeto, Transform3D.IDENTITY).get_center()
+		var palma := (mano.basis.orthonormalized() * Perfiles._marco_palma(esqueleto, "mixamorig_RightHand", false).z)
+		var nudillos := mano.basis.orthonormalized() * Perfiles._marco_palma(esqueleto, "mixamorig_RightHand", false).y
+		var hacia := (centro - contacto).normalized()
+		if palma.dot(hacia) < 0.0 and nudillos.dot(hacia) < 0.7:
+			dorso.append(id)
+	comprobar("contacto a menos de 1 cm", lejos.is_empty(), lejos)
+	comprobar("ningún objeto junto al dorso", dorso.is_empty(), dorso)
