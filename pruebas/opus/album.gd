@@ -26,6 +26,9 @@ func probar() -> void:
 
 func limpiar() -> void:
 	vaciar()
+	Configuracion.establecer_silencio(false)
+	for bus in ["general", "musica", "voz", "radio"]:
+		Configuracion.call("establecer_volumen_" + bus, 1.0)
 	for clave in claves + Configuracion.OBJETOS.keys():
 		Voz.eliminar(clave)
 		if Configuracion.descripciones.has(clave):
@@ -57,19 +60,6 @@ func foto_de(clave: String, ancho: int, alto: int, color := Color("#7fa6b8")) ->
 	var ruta := ORIGEN + "foto_%dx%d.png" % [ancho, alto]
 	imagen.save_png(ruta)
 	return Configuracion.asignar_imagen(clave, ruta)
-
-func pulsar(boton: Button) -> void:
-	var punto := boton.get_global_transform_with_canvas() * (boton.size / 2)
-	punto = get_viewport().get_screen_transform() * punto
-	for apretado in [true, false]:
-		var evento := InputEventMouseButton.new()
-		evento.button_index = MOUSE_BUTTON_LEFT
-		evento.pressed = apretado
-		evento.position = punto
-		evento.global_position = punto
-		Input.parse_input_event(evento)
-		await get_tree().process_frame
-	await get_tree().process_frame
 
 func ir_a(clave: String) -> void:
 	for i in album.recuerdos.size():
@@ -175,12 +165,12 @@ func uso() -> void:
 	await esperar(0.35)
 	await tecla(KEY_LEFT)
 	comprobar("flecha izquierda", album.actual == 0)
-	await pulsar(album.siguiente)
+	await clic(album.siguiente)
 	comprobar("ratón en «Siguiente»", album.actual == 1)
-	await pulsar(album.siguiente)
+	await clic(album.siguiente)
 	comprobar("una doble pulsación cuenta una vez", album.actual == 1)
 	await esperar(0.35)
-	await pulsar(album.anterior)
+	await clic(album.anterior)
 	comprobar("ratón en «Anterior»", album.actual == 0)
 	for i in 40:
 		await tecla(KEY_RIGHT)
@@ -193,7 +183,7 @@ func uso() -> void:
 	await tecla(KEY_W)
 	comprobar("W lo sube", barra.value == 0.0)
 
-	await pulsar(album.escuchar_voz)
+	await clic(album.escuchar_voz)
 	await esperar(0.5)
 	comprobar("la voz suena al pedirla", album.voz.playing and album.escuchar_voz.text == "Detener la voz")
 	comprobar("y baja la música de fondo", db(&"Musica") < -20.0, db(&"Musica"))
@@ -208,12 +198,12 @@ func uso() -> void:
 	comprobar("y la detiene", not album.voz.playing)
 
 	await ir_a(cancion_id)
-	await pulsar(album.escuchar_cancion)
+	await clic(album.escuchar_cancion)
 	await esperar(1.2)
 	comprobar("la canción suena y el fondo calla", album.musica.playing and Configuracion.reproductor.stream_paused)
-	await pulsar(album.escuchar_voz)
+	await clic(album.escuchar_voz)
 	comprobar("la voz detiene la canción", album.voz.playing and not album.musica.playing and reproducciones_activas() == 1)
-	await pulsar(album.escuchar_cancion)
+	await clic(album.escuchar_cancion)
 	comprobar("y la canción detiene la voz", album.musica.playing and not album.voz.playing)
 
 	await tecla(KEY_K)
@@ -263,17 +253,17 @@ func danados() -> void:
 	var pantalla := await inicio()
 	await abrir_album(pantalla)
 	comprobar("una foto dañada se explica y se ve la original", album.imagen.texture != null and "no se pudo abrir" in album.aviso.text, album.aviso.text)
-	await pulsar(album.escuchar_voz)
+	await clic(album.escuchar_voz)
 	comprobar("una voz dañada se explica", not album.voz.playing and "voz no se pudo" in album.aviso.text, album.aviso.text)
 	await tecla(KEY_RIGHT)
 	comprobar("no impide seguir, y el aviso desaparece", album.actual == 1 and not album.aviso.visible)
 	await ir_a(id)
-	await pulsar(album.escuchar_cancion)
+	await clic(album.escuchar_cancion)
 	comprobar("una canción dañada se explica", not album.musica.playing and "canción no se pudo" in album.aviso.text, album.aviso.text)
 	DirAccess.remove_absolute(biblioteca.ruta(id))
 	DirAccess.remove_absolute(Configuracion.imagenes[claves[0]])
 	await esperar(0.35)
-	await pulsar(album.escuchar_cancion)
+	await clic(album.escuchar_cancion)
 	comprobar("tampoco si el archivo falta", "canción no se pudo" in album.aviso.text)
 	await ir_a(claves[0])
 	comprobar("ni si falta la foto", album.imagen.texture != null and album.aviso.visible)

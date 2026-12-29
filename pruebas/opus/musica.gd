@@ -176,6 +176,8 @@ func panel() -> void:
 	# La única voz era de una canción que ya no está: no se debe proponer escucharla.
 	Configuracion.descripciones.clear()
 	vaciar()
+	for clave in Configuracion.CUADROS.map(func(d): return d.clave) + Configuracion.OBJETOS.keys():
+		Voz.eliminar(clave)
 	var unica := agregar("panel voz.wav", 2.0, 420.0)
 	Voz.guardar_toma(unica, tono(1.0))
 	Objetivos.revisar_recuerdos()

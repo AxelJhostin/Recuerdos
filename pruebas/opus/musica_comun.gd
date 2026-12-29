@@ -73,10 +73,12 @@ func inventario(carpetas := ["user://canciones", "user://voces", "user://cuadros
 	return datos
 
 func clic(control: Control) -> void:
+	# Un botón que actúa al pulsar puede desaparecer antes de soltar.
+	var punto := get_viewport().get_screen_transform() * control.get_global_transform_with_canvas() * (control.size / 2)
 	for pulsado in [true, false]:
 		var evento := InputEventMouseButton.new()
 		evento.button_index = MOUSE_BUTTON_LEFT
-		evento.position = get_viewport().get_screen_transform() * control.get_global_transform_with_canvas() * (control.size / 2)
+		evento.position = punto
 		evento.global_position = evento.position
 		evento.pressed = pulsado
 		Input.parse_input_event(evento)
