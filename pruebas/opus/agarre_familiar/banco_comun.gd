@@ -151,7 +151,7 @@ func sujetar(id: String, cierre := 1.0) -> Dictionary:
 	_posar(objeto)
 	var datos := perfil_de(objeto)
 	var hombro := marco().affine_inverse() * esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone("mixamorig_RightArm")).origin
-	var contacto := marco() * (hombro + Vector3(-0.045, -0.245, 0.265))
+	var contacto := marco() * (hombro + Vector3(-0.045, -0.245, 0.235))
 	objeto.global_basis = (marco().basis * (datos.giro as Basis)).scaled_local(objeto.scale)
 	objeto.global_position = contacto - objeto.global_basis * (datos.derecha as Transform3D).origin
 	dedos.manos = {"Right": _destino(datos, contacto, false)}

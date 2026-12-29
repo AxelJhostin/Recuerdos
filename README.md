@@ -8,6 +8,12 @@ La familia puede preparar fotografías, textos, voces y música antes de jugar. 
 
 Para elegir una tarea y saber cómo comprobarla, consulta el [estado del proyecto y las prioridades de pulido](ESTADO_PROYECTO.md).
 
+## Explorar los recuerdos
+
+Desde el inicio o la pausa, abre **Álbum de recuerdos** para ver los ocho cuadros y los objetos y canciones que tienen texto o voz. Pulsa **Escuchar la voz** o **R** para oír una grabación. Pasar de página deja intacto el progreso del recorrido.
+
+En la casa, usa **E** para recoger y **E** o **Q** para colocar. Cada personaje adapta las manos al objeto. Junto a la puerta, pulsa **G** para abrir o cerrar. Si llevas la bandeja, puedes seguir usando la puerta sin soltarla.
+
 ## Abrir el proyecto
 
 Usa **Godot 4.7.2** con soporte para Forward+. Blender solo hace falta para editar las fuentes 3D. El proyecto ya incluye Sky3D y TerraBrush.

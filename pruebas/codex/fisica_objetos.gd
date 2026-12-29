@@ -60,8 +60,8 @@ func _probar() -> void:
 		await _esperar_gesto()
 		await _esperar(15)
 		_comprobar(nivel.objeto_en_manos == bandeja, "Agarre")
-		# El borde exterior de la bandeja sobresale del cuerpo del personaje.
-		var pared := _obstaculo(Vector3(0.68, 0.9, -9), Vector3(0.66, 2, 0.1))
+		# Con dos manos la bandeja sobresale hacia delante. La cápsula por sí sola no frenaría a tiempo.
+		var pared := _obstaculo(Vector3(0, 0.9, -9), Vector3(0.66, 2, 0.1))
 		await _esperar(3)
 		Input.action_press("ui_up")
 		Input.action_press("correr")

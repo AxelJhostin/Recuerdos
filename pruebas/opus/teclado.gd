@@ -75,6 +75,10 @@ func probar() -> void:
 	await esperar(0.3)
 	var inicio := get_tree().current_scene
 	comprobar("foco inicial en el personaje", foco() == inicio.botones[inicio.elegido])
+	# Al continuar se enfoca el personaje guardado, que puede ser el Abuelito.
+	if inicio.elegido == "Abuelito":
+		await tecla(KEY_LEFT)
+		comprobar("Cambio desde el personaje guardado", inicio.elegido == "Abuelita")
 	await tecla(KEY_RIGHT)
 	comprobar("→ elige al Abuelito", inicio.elegido == "Abuelito")
 	await tecla(KEY_LEFT)
@@ -82,11 +86,19 @@ func probar() -> void:
 	await tecla(KEY_TAB)
 	comprobar("Tab lleva a Comenzar", foco() == inicio.boton_comenzar)
 	await tecla(KEY_TAB)
+	if inicio.boton_nueva.visible:
+		comprobar("Tab lleva a Nueva partida", foco() == inicio.boton_nueva)
+		await tecla(KEY_TAB)
 	comprobar("Tab lleva al álbum", foco() == inicio.boton_album)
 	await tecla(KEY_TAB, true)
+	if inicio.boton_nueva.visible:
+		comprobar("Mayús+Tab vuelve a Nueva partida", foco() == inicio.boton_nueva)
+		await tecla(KEY_TAB, true)
 	comprobar("Mayús+Tab vuelve a Comenzar", foco() == inicio.boton_comenzar)
 	await tecla(KEY_TAB)
 	await tecla(KEY_TAB)
+	if inicio.boton_nueva.visible:
+		await tecla(KEY_TAB)
 	comprobar("y después a Personalizar", foco() == inicio.boton_configurar)
 	await tecla(KEY_ENTER)
 	comprobar("Intro abre Cuadros", menu.abierto() and menu.pestanas.current_tab == menu.PESTANA_CUADROS)

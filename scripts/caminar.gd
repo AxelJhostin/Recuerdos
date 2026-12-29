@@ -32,6 +32,7 @@ var anim_correr: StringName
 var anim_reposo: StringName
 var anim_sentarse: StringName
 
+var usando_puerta := false
 var gesticulando := false
 const Postura := preload("res://scripts/postura_asiento.gd")
 const TIEMPO_FLEXION := 0.88
@@ -76,7 +77,7 @@ func _physics_process(delta: float) -> void:
 	if transicion_asiento:
 		_avanzar_asiento(delta)
 		return
-	if gesticulando:
+	if gesticulando or usando_puerta:
 		velocity = Vector3.ZERO
 		return
 	var giro := Input.get_axis("ui_right", "ui_left")
@@ -179,7 +180,7 @@ func _fraccion_libre(paso: Vector3) -> float:
 	libre = minf(libre, espacio.cast_motion(volumen_carga)[0])
 	return clampf((libre * (distancia + MARGEN_MANO) - MARGEN_MANO) / distancia, 0.0, 1.0)
 
-func preparar_transporte(asa: bool, fino: bool) -> void:
+func preparar_transporte(asa: bool, fino: bool, perfil := {}) -> void:
 	# Los dos modelos comparten este clip con los brazos relajados.
 	var pose := Partida.animacion(animaciones, "pose_transporte")
 	if pose.is_empty():
@@ -190,7 +191,8 @@ func preparar_transporte(asa: bool, fino: bool) -> void:
 	_ubicar_agarre(asa, fino)
 	pose_transporte.modelo = personaje
 	pose_transporte.palma = punto_agarre.position
-	pose_transporte.tomar_pose(asa, fino)
+	pose_transporte.tomar_pose(perfil)
+	punto_agarre.position = pose_transporte.palma
 	# El clip solo aporta la orientación de la mano y el brazo.
 	quedarse_quieta()
 
@@ -228,7 +230,7 @@ func posicion_de_pie() -> Vector3:
 	return _posicion_antes_de_sentarse if sentada else global_position
 
 func sentarse(asiento: Node3D, restaurando := false) -> void:
-	if sentada or not asiento or gesticulando or volumen_carga or anim_sentarse.is_empty():
+	if sentada or not asiento or gesticulando or usando_puerta or volumen_carga or anim_sentarse.is_empty():
 		return
 	var destino := _calcular_asiento(asiento)
 	_posicion_antes_de_sentarse = global_position

@@ -27,6 +27,12 @@ func _tecla(codigo: Key) -> void:
 	evento.pressed = false
 	root.push_input(evento, true)
 	await _esperar(3)
+	if codigo == KEY_G:
+		var puerta = nivel.get_node("CasaYPatio/Fachada")
+		for i in 240:
+			if not jugador.usando_puerta and puerta.progreso == (1.0 if puerta.abierta else 0.0):
+				break
+			await _esperar(1)
 	if codigo in [KEY_E, KEY_Q, KEY_F] and is_instance_valid(nivel):
 		await _esperar_gesto()
 
@@ -84,7 +90,21 @@ func _colocar(objeto: Node3D, original: Transform3D) -> void:
 	_verificar(objeto.global_basis.is_equal_approx(original.basis), "Orientación alterada " + objeto.name)
 	objeto.global_transform = original
 
+var error_apoyo := 0.0
+
+func _medir_apoyo() -> void:
+	var pose = jugador.pose_transporte
+	if not pose.dos_manos or jugador.gesticulando or not nivel.objeto_en_manos:
+		return
+	# Medir ambas palmas en el mismo fotograma, antes de RemoteTransform3D.
+	var s: Skeleton3D = pose.get_skeleton()
+	var izquierda: Vector3 = s.global_transform * s.get_bone_global_pose(pose.huesos.LeftHand) * pose.apoyo_izquierdo.origin
+	var derecha: Vector3 = s.global_transform * s.get_bone_global_pose(pose.huesos.RightHand) * pose.palma
+	var objetivo: Vector3 = derecha + nivel.objeto_en_manos.global_basis * pose.separacion
+	error_apoyo = maxf(error_apoyo, izquierda.distance_to(objetivo))
+
 func _transporte() -> void:
+	jugador.pose_transporte.get_skeleton().skeleton_updated.connect(_medir_apoyo)
 	var total := 0
 	for objeto: Node3D in get_nodes_in_group("objetos_transportables"):
 		var original := objeto.global_transform
@@ -92,10 +112,12 @@ func _transporte() -> void:
 		await _situar(Vector3(0, 0.05, -8), PI)
 		nivel._recoger_objeto(nivel._area_de(objeto))
 		await _esperar_gesto()
+		error_apoyo = 0.0
 		var acciones := ["ui_up", "correr", "ui_left"]
 		for accion in acciones:
 			Input.action_press(accion)
-		await _esperar(8)
+		await _esperar(18)
+		_verificar(error_apoyo < 0.01, "Apoyo izquierdo %s: %.3f m" % [objeto.name, error_apoyo])
 		for accion in acciones:
 			Input.action_release(accion)
 		_verificar(nivel.objeto_en_manos == objeto and jugador.pose_transporte.active,

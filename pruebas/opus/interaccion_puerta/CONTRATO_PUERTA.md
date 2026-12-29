@@ -161,4 +161,4 @@ No quedan nodos, objetos ni recursos acumulados, y los huesos no se estiran ni c
 - Al recibir la hoja, la mano la toca al final y no la acompaña.
 - El tiempo de retirada es 0,52 s, más que los 0,25 a 0,40 de referencia. Más rápido se veía brusco. Con recorridos largos llega a 0,7 s.
 - Los pies no se ajustan al suelo ni dan pasos durante el gesto.
-- La conexión con el `puerta_portico.gd` real, la cámara y el guardado no está hecha. Las cargas se probaron con el sistema de transporte real y un objeto vacío, no con cada recuerdo.
+- Las mediciones anteriores corresponden al banco de prueba aislado. La integración en `puerta_portico.gd` se comprueba con el osito y la bandeja en `pruebas/codex/puerta_agarre.gd`. Falta revisar cada carga junto al marco.

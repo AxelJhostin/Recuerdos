@@ -38,6 +38,12 @@ func _tecla(codigo: Key) -> void:
 	evento.pressed = false
 	root.push_input(evento, true)
 	await _esperar(3)
+	if codigo == KEY_G:
+		var puerta = nivel.get_node("CasaYPatio/Fachada")
+		for i in 240:
+			if not jugador.usando_puerta and puerta.progreso == (1.0 if puerta.abierta else 0.0):
+				break
+			await _esperar(1)
 	if codigo in [KEY_E, KEY_Q, KEY_F] and is_instance_valid(nivel):
 		await _esperar_gesto()
 

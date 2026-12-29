@@ -7,17 +7,30 @@ var objetivo := Vector3.ZERO
 var palma := Vector3.ZERO
 var modelo: Node3D
 var huesos := {}
-var lateral := 0.0
+const Perfiles := preload("res://scripts/agarre_familiar/perfiles.gd")
+var dos_manos := false
+var separacion := Vector3.ZERO
+var radio_izquierdo := 0.0
+var base_objeto := Basis.IDENTITY
+var giro := Basis.IDENTITY
+var triciclo := false
+var apoyo_izquierdo := Transform3D.IDENTITY
+var preparaciones: Array[Dictionary] = []
 var base_mano := Basis.IDENTITY
 
 var brazo := {}
-var rotaciones := {}
 
-func tomar_pose(asa: bool, fino: bool) -> void:
-	rotaciones.clear()
+func liberar() -> void:
+	active = false
+	preparaciones.clear()
+	dos_manos = false
+	triciclo = false
+
+func tomar_pose(perfil: Dictionary) -> void:
+	liberar()
 	var esqueleto := get_skeleton()
 	for nombre in ["Hips", "Spine", "RightShoulder", "Neck", "RightUpLeg", "RightLeg",
-			"RightFoot", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightArm", "RightForeArm", "RightHand"]:
+			"RightFoot", "LeftArm", "LeftForeArm", "LeftHand", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightArm", "RightForeArm", "RightHand"]:
 		huesos[nombre] = esqueleto.find_bone("mixamorig_" + nombre)
 	base_mano = esqueleto.get_bone_global_pose(huesos.RightHand).basis.orthonormalized()
 	alcance = 0.0
@@ -25,41 +38,19 @@ func tomar_pose(asa: bool, fino: bool) -> void:
 	for parte in ["RightShoulder", "RightArm", "RightForeArm", "RightHand"]:
 		var indice: int = huesos[parte]
 		brazo[indice] = esqueleto.get_bone_pose_rotation(indice)
-	_ajustar_dedos(esqueleto, asa, fino)
+	if not perfil.is_empty():
+		var apoyo := Perfiles.apoyo_palma(esqueleto, perfil, false)
+		var marco := esqueleto.global_transform.affine_inverse() * marco_personaje()
+		base_mano = marco.basis.orthonormalized() * apoyo.basis.inverse()
+		palma = apoyo.origin
+		preparaciones.append(Perfiles.preparar(esqueleto, perfil, false))
+		giro = perfil.giro
+		dos_manos = perfil.dos_manos
+		if dos_manos:
+			radio_izquierdo = esqueleto.get_bone_rest(huesos.LeftForeArm).origin.length() + esqueleto.get_bone_rest(huesos.LeftHand).origin.length() - 0.001
+			apoyo_izquierdo = Perfiles.apoyo_palma(esqueleto, perfil, true)
+			preparaciones.append(Perfiles.preparar(esqueleto, perfil, true))
 	active = true
-
-func _ajustar_dedos(esqueleto: Skeleton3D, asa: bool, fino: bool) -> void:
-	# Las orientaciones locales de los huesos difieren entre los dos modelos.
-	# Construir el plano de la palma a partir de los nudillos en la pose de transporte.
-	var prefijo := "mixamorig_RightHand"
-	var puntos: Array[Vector3] = []
-	for parte in ["", "Index1", "Middle1", "Pinky1"]:
-		var hueso := esqueleto.find_bone(prefijo + parte)
-		if hueso < 0:
-			return
-		puntos.append(esqueleto.get_bone_global_pose(hueso).origin)
-	var eje := (puntos[1] - puntos[3]).normalized()
-	var avance := (puntos[2] - puntos[0]).slide(eje).normalized()
-	var angulos := Vector3(24, 57, 80)
-	if asa:
-		angulos = Vector3(54, 124, 172)
-	elif fino:
-		angulos = Vector3(38, 83, 111)
-	for dedo in ["Index", "Middle", "Ring", "Pinky"]:
-		var padre := esqueleto.get_bone_global_pose(esqueleto.find_bone(prefijo)).basis.orthonormalized()
-		for tramo in 3:
-			var id := esqueleto.find_bone(prefijo + dedo + str(tramo + 1))
-			var hijo := esqueleto.find_bone(prefijo + dedo + str(tramo + 2))
-			if id < 0 or hijo < 0:
-				break
-			var local := esqueleto.get_bone_pose_rotation(id)
-			var direccion := padre * (local * esqueleto.get_bone_rest(hijo).origin.normalized())
-			var objetivo := avance.rotated(eje, deg_to_rad(angulos[tramo]))
-			var ajuste := Quaternion(direccion.normalized(), objetivo)
-			var resultado := (padre.inverse() * Basis(ajuste) * padre * Basis(local)).orthonormalized()
-			rotaciones[id] = resultado.get_rotation_quaternion()
-			padre = padre * resultado
-
 
 func _process_modification() -> void:
 	var s := get_skeleton()
@@ -71,19 +62,45 @@ func _process_modification() -> void:
 		_inclinar(s, marco)
 	for indice in brazo:
 		s.set_bone_pose_rotation(indice, brazo[indice])
-	for indice in rotaciones:
-		s.set_bone_pose_rotation(indice, s.get_bone_pose_rotation(indice).slerp(rotaciones[indice], cierre))
 	var hombro := s.get_bone_global_pose(huesos.RightArm).origin
 	var frente := marco.basis.z
 	var derecha := -marco.basis.x
 	var arriba := marco.basis.y
 	# Estabilizar la carga sin congelar el balanceo del brazo libre.
-	var reposo := hombro + frente * 0.265 - arriba * 0.245 + derecha * (0.045 + lateral)
+	var reposo := hombro + frente * 0.235 - arriba * 0.245 + derecha * 0.045
+	if triciclo:
+		reposo += arriba * 0.14 + derecha * 0.20
 	var destino := reposo.lerp(marco * objetivo, alcance)
 	destino += arriba * (0.075 * sin(PI * alcance))
-	var muneca := destino - base_mano * palma
+	var orientacion_mano := base_mano
+	# Al recoger una pieza del suelo, inclinar la pinza hacia el contacto.
+	var inclinacion := alcance * (1.0 - smoothstep(0.02, 0.30, objetivo.y))
+	if inclinacion > 0.0 and not palma.is_zero_approx():
+		var ajuste := Quaternion((base_mano * palma).normalized(), -arriba.normalized())
+		orientacion_mano = Basis(Quaternion.IDENTITY.slerp(ajuste, inclinacion * 0.75)) * base_mano
+	var base := Basis.IDENTITY
+	var diferencia := Vector3.ZERO
+	if dos_manos:
+		# Durante la zancada los hombros se alternan. Acercar la carga al
+		# hombro izquierdo si su muñeca quedaría fuera de alcance.
+		var orientacion := giro.slerp(base_objeto.orthonormalized(), alcance)
+		base = marco.basis.orthonormalized() * apoyo_izquierdo.basis.inverse()
+		diferencia = marco.basis * (orientacion.scaled_local(base_objeto.get_scale()) * separacion)
+		diferencia -= base * apoyo_izquierdo.origin
+		var brazo_izq := destino + diferencia - s.get_bone_global_pose(huesos.LeftArm).origin
+		destino += (brazo_izq.limit_length(radio_izquierdo) - brazo_izq) * (1.0 - alcance)
+	var muneca := destino - orientacion_mano * palma
 	resolver(s, huesos.RightArm, huesos.RightForeArm, huesos.RightHand, muneca,
-			derecha * 0.6 - arriba - frente * 0.45, base_mano)
+			derecha * 0.6 - arriba - frente * 0.45, orientacion_mano)
+
+	if dos_manos:
+		var contacto := s.get_bone_global_pose(huesos.RightHand) * palma
+		resolver(s, huesos.LeftArm, huesos.LeftForeArm, huesos.LeftHand,
+				contacto + diferencia, -derecha * 0.6 - arriba - frente * 0.45, base)
+	for preparacion in preparaciones:
+		var dedos := Perfiles.rotaciones(preparacion, cierre)
+		for indice in dedos:
+			s.set_bone_pose_rotation(indice, dedos[indice])
 
 func marco_personaje() -> Transform3D:
 	return Transform3D(modelo.global_basis.orthonormalized(), modelo.global_position)

@@ -2,11 +2,17 @@
 
 [Plan de Sol y Opus, mensajes de relevo y pruebas de integración](RELEVO.md)
 
-## Animaciones de objetos en la rama de Codex
+## Agarres y puerta del pórtico
 
 La Abuelita y el Abuelito flexionan el torso y las rodillas según la altura del objeto. Al recogerlo extienden el brazo y lo levantan. Al colocarlo comprueban el apoyo antes de retirar la mano. Se mantienen las teclas E y Q y la inspección independiente de cuadros.
 
-En Godot 4.7.2 se probaron los 31 transportables con cada personaje, las colisiones de la bandeja y el contacto con una carta en el suelo. Falta integrar los perfiles de dedos y el apoyo de la segunda mano de Opus y revisar visualmente las piezas grandes y las asas con ambos personajes.
+En Godot 4.7.2 se probaron los 31 transportables con cada personaje, las colisiones de la bandeja y el contacto con una carta en el suelo. Los perfiles de agarre ajustan los dedos y los puntos de apoyo. La prueba de transporte mide también el contacto de la mano izquierda al girar y correr.
+
+Con G se prueba la apertura y el cierre desde los dos lados, con las manos libres, con el osito y con la bandeja. Si no hay un camino directo hasta el pomo o las dos manos están ocupadas, la puerta conserva su movimiento y sus colisiones sin forzar el gesto. Queda revisar visualmente los agarres grandes y el paso del brazo cerca del marco en más ángulos.
+
+## Álbum y radio
+
+El [álbum](pruebas/opus/ALBUM.md) permite repasar los recuerdos sin avanzar el recorrido. La radio responde al pulsar. Quitar y volver a añadir una canción conserva su texto y su voz. Borrar la última voz disponible retira la propuesta de escuchar un recuerdo.
 
 ## Asientos
 
@@ -14,7 +20,7 @@ La Abuelita y el Abuelito pueden sentarse y levantarse del banco, el sofá, la b
 
 ## Recorrido integrado
 
-La rama de integración incluye las rondas 4, 5 y 6, el guardado del nivel y los recuerdos de los ocho cuadros y 30 objetos. El recorrido acompañado propone ocho actividades opcionales. También se puede explorar libremente. La familia aporta la historia con sus propios recuerdos.
+La rama de integración incluye las rondas 4 a 7, el guardado del nivel y los recuerdos de los ocho cuadros y 30 objetos. El recorrido acompañado propone ocho actividades opcionales. También se puede explorar libremente. La familia aporta la historia con sus propios recuerdos.
 
 En Godot 4.7.2 para macOS, [recorrido real](pruebas/opus/recorrido_real.gd) pasó 16 comprobaciones por personaje con las teclas del juego. [Guardado del nivel](pruebas/codex/guardado_nivel.gd) pasó al cerrar y reabrir el juego con ambos personajes. Pasaron también 55 comprobaciones de objetivos simulados y 25 de archivos. La prueba de tonos pasó 17 comprobaciones en esta ejecución. Opus corrigió la prueba que podía perder tonos breves entre fotogramas.
 
@@ -41,7 +47,7 @@ El cierre normal de ambos guiones usa la notificación de cierre de ventana. Los
 Ya pasaron 38 casos por personaje en Godot. Se probaron 31 objetos transportables y ocho cuadros. El portarretrato pertenece a ambos conjuntos. Las pruebas partieron de posiciones cercanas a cada objeto.
 
 1. [x] **Recorrido continuo.** Ambos personajes pasaron del menú al pórtico, recogieron una carta, observaron y devolvieron un cuadro, llevaron el oso al patio, tomaron una taza, se sentaron y se levantaron del banco. Después cerraron y abrieron la puerta desde dentro, salieron, volvieron a entrar y regresaron al menú. Se comprobó la vista en 800 × 450. Repetir tras integrar cambios de interfaz.
-2. [x] **Agarre visual.** Se revisaron en movimiento las siete macetas, tres suculentas, la bandeja, el álbum, el bolígrafo, la carta, las cartas guardadas y las gafas con ambos personajes. Los cinco recuerdos pequeños tienen puntos de contacto individuales. Las macetas grandes siguen en una sola mano.
+2. [x] **Agarre visual.** Se revisaron en movimiento las siete macetas, tres suculentas, la bandeja, el álbum, el bolígrafo, la carta, las cartas guardadas y las gafas con ambos personajes. Los cinco recuerdos pequeños tienen puntos de contacto individuales. Las siete macetas grandes se sujetan por el borde con ambas manos.
 3. [ ] **Audio.** Escuchar voces reales con música y radio, repetir con R, denegar el micrófono y comprobar la salida con un dispositivo real. La prueba de agarre a velocidad normal terminó sin avisos.
 4. [ ] **Accesibilidad.** Validar con jugadores la lectura, el foco, los iconos y los avisos en silencio en ventana pequeña y maximizada. Probar el selector de archivos en Windows.
 5. [x] **Copia limpia en macOS.** El [ZIP del equipo](README.md#abrir-el-proyecto) se importó sin caché en Godot 4.7.2. Se verificaron 162 recursos LFS. Al reiniciar se conservaron los volúmenes de voz y música, los controles grandes, la imagen, la descripción y un WAV de prueba. Queda repetir en Windows.
